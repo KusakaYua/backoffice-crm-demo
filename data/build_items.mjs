@@ -1,0 +1,106 @@
+// 公開直前版HTML（calendar/）の52項目を読み、デモ用データ data/items.json を作る。
+// 分け方は docs/calendar-52-classification.md と docs/spec.md の3章に従う。
+// 使い方: node data/build_items.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const here = new URL('.', import.meta.url);
+const html = readFileSync(new URL('../calendar/backoffice-calendar-publish-ready-2026-12-16.html', here), 'utf8');
+const m = /const defaults=(\[[\s\S]*?\n\]);/.exec(html);
+if (!m) throw new Error('defaults が見つかりません');
+const src = vm.runInNewContext(m[1]);
+const byId = Object.fromEntries(src.map(i => [i.id, i]));
+
+// 条件: employees は「この人数ならこの項目を出す」の下限（min）か超過（over）。
+const ANY = {};
+const EMP = { employeesMin: 1 };
+
+// bucket: annual=年間一覧 / event=起きたら枠 / check=要確認 / excluded=法人デモでは外す
+// memoClass: 分類メモの A〜F
+// due: 日付の決め方。null は日付を計算しない
+const plan = {
+  // A. 毎月（条件なし）
+  d5: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: ANY },
+  d6: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: ANY },
+  d7: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: ANY },
+  // A. 固定月日（条件なし）
+  d8: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
+  d23: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
+  d24: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
+  // A. 従業員がいる場合・毎月
+  d2: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 10 }, cond: EMP },
+  d3: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 'end' }, cond: EMP },
+  d4: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: EMP },
+  // A. 従業員がいる場合・固定/時期固定
+  d22: { bucket: 'annual', memoClass: 'A', due: { type: 'period', from: { month: 12 }, to: { month: 1 } }, cond: EMP },
+  d13: { bucket: 'annual', memoClass: 'A', due: { type: 'period', from: { month: 6, day: 1 }, to: { month: 7, day: 10 } }, cond: EMP },
+  d28: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 5 }, cond: EMP },
+  d29: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 3 }, cond: EMP },
+  d30: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 4, day: 1 }, cond: EMP },
+  d31: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 9 }, cond: EMP },
+  d32: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 10 }, cond: EMP },
+  // B. 決算月で計算（fiscalEndMonth からの月数。day:'end' は月末）
+  d19: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 2, day: 'end' }, cond: ANY },
+  d35: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 2, day: 'end' }, cond: ANY },
+  d36: { bucket: 'annual', memoClass: 'B', due: null, cond: ANY },
+  d37: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 0, day: 'end' }, cond: ANY },
+  d34: { bucket: 'annual', memoClass: 'B', due: null, cond: ANY, needsCheck: true },
+  d33: { bucket: 'annual', memoClass: 'B', due: null, cond: ANY, needsCheck: true },
+  d52: { bucket: 'annual', memoClass: 'B', due: null, cond: ANY, needsCheck: true },
+  // C. 入力で出し入れ
+  d1: { bucket: 'annual', memoClass: 'C', due: { type: 'monthly', day: 10 }, cond: { withholdingSpecial: false },
+        title: '源泉所得税の納付', note: '元の題名「源泉所得税の納付（納期の特例なら 7/10・1/20）」から特例の注記を外した（特例ありは d9・d14b で出す）' },
+  d9: { bucket: 'annual', memoClass: 'C', due: { type: 'fixed', month: 1, day: 20 }, cond: { withholdingSpecial: true } },
+  d48: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 10 } },
+  d18: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 50 } },
+  d51: { bucket: 'annual', memoClass: 'C', due: { type: 'period', from: { month: 4, day: 1 }, to: { month: 5, day: 15 } }, cond: { employeesOver: 100 } },
+  d16: { bucket: 'annual', memoClass: 'C', due: null, cond: EMP },
+  d17: { bucket: 'annual', memoClass: 'C', due: null, cond: EMP },
+  d50: { bucket: 'annual', memoClass: 'C', due: null, cond: EMP },
+  // D. 起きたら枠（日付は計算しない）
+  ...Object.fromEntries(['d11', 'd20', 'd25', 'd21', 'd38', 'd39', 'd40', 'd41', 'd42', 'd43', 'd46', 'd47']
+    .map(id => [id, { bucket: 'event', memoClass: 'D', due: null, cond: ANY }])),
+  // E. 要確認（判定しない）
+  ...Object.fromEntries(['d12', 'd44', 'd26', 'd27', 'd49', 'd45']
+    .map(id => [id, { bucket: 'check', memoClass: 'E', due: null, cond: ANY, needsCheck: true }])),
+  // F. 法人デモでは外す
+  d10: { bucket: 'excluded', memoClass: 'F', due: null, cond: ANY },
+  d15: { bucket: 'excluded', memoClass: 'F', due: null, cond: ANY },
+};
+
+const pick = (i, over = {}) => ({
+  id: i.id, sourceId: i.id, title: i.title, category: i.category, when: i.when,
+  subtasks: i.subtasks, ...over,
+});
+
+const items = [];
+for (const s of src) {
+  if (s.id === 'd14') {
+    // 7/10 の合体項目を2つに分ける
+    items.push(pick(s, {
+      id: 'd14a', title: '算定基礎届', subtasks: ['4〜6月の報酬を確認', '算定基礎届を提出'],
+      bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 7, day: 10 }, conditions: EMP, needsCheck: false,
+      note: '元の d14「算定基礎届／源泉 納期特例分（1〜6月分）」から分割',
+    }));
+    items.push(pick(s, {
+      id: 'd14b', title: '源泉所得税 納期特例分（1〜6月分）', category: 'keiri', subtasks: ['源泉を納付'],
+      bucket: 'annual', memoClass: 'C', due: { type: 'fixed', month: 7, day: 10 }, conditions: { withholdingSpecial: true }, needsCheck: false,
+      note: '元の d14 から分割。分類は d9 に合わせ経理にした（元は労務）',
+    }));
+    continue;
+  }
+  const p = plan[s.id];
+  if (!p) throw new Error('分類が無い項目: ' + s.id);
+  const { cond, title, note, needsCheck = false, ...rest } = p;
+  items.push(pick(s, { ...(title ? { title } : {}), ...rest, conditions: cond, needsCheck, ...(note ? { note } : {}) }));
+}
+
+const out = {
+  source: 'calendar/backoffice-calendar-publish-ready-2026-12-16.html',
+  sourceItemCount: src.length,
+  generatedBy: 'data/build_items.mjs',
+  buckets: { annual: '年間一覧', event: '起きたら枠', check: '要確認', excluded: '法人デモでは外す' },
+  items,
+};
+writeFileSync(new URL('items.json', here), JSON.stringify(out, null, 2) + '\n');
+console.log(`source ${src.length} -> items ${items.length}`);
