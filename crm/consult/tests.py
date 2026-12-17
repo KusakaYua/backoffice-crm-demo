@@ -44,6 +44,12 @@ class DemoDataTests(TestCase):
         self.assertEqual(demo_data.urgency(None, t).code, "gray")
         self.assertEqual(demo_data.urgency(date(2026, 12, 1), t).code, "red")      # 過ぎている
 
+    def test_four_field_labels(self):
+        self.assertEqual(demo_data.fields(), ["税務", "労務", "社会保険", "総務"])
+        soumu = sorted(i["id"] for i in demo_data.load()["items"] if i["field"] == "総務")
+        self.assertEqual(soumu, sorted(["d7", "d21", "d36", "d38", "d39", "d40", "d41", "d42", "d43", "d49"]))
+        self.assertFalse(any(i["field"] == "その他" for i in demo_data.load()["items"]))
+
     def test_body_hints_do_not_repeat_main_field(self):
         self.assertEqual(demo_data.body_hints("残業代と社会保険の扱い", "社会保険"), ["労務"])
 
@@ -177,9 +183,9 @@ class FlowTests(TestCase):
     def test_filters(self):
         r = self.client.get(reverse("inbox") + "?urgency=red")
         self.assertTrue(all(x.urgency.code == "red" for x in r.context["rows"]))
-        r = self.client.get(reverse("inbox") + "?field=その他")
+        r = self.client.get(reverse("inbox") + "?field=総務")
         self.assertTrue(r.context["rows"])
-        self.assertTrue(all(x.field == "その他" for x in r.context["rows"]))
+        self.assertTrue(all(x.field == "総務" for x in r.context["rows"]))
 
     @override_settings(CONSULT_RATE_PER_SESSION=(2, 600))
     def test_rate_limit(self):

@@ -44,7 +44,7 @@
     "税務",
     "労務",
     "社会保険",
-    "その他"
+    "総務"
   ],
   "items": [
     {
@@ -197,7 +197,7 @@
       },
       "conditions": {},
       "needsCheck": false,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d8",
@@ -509,7 +509,7 @@
       "due": null,
       "conditions": {},
       "needsCheck": false,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d22",
@@ -829,7 +829,7 @@
       "due": null,
       "conditions": {},
       "needsCheck": false,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d37",
@@ -869,7 +869,7 @@
       "due": null,
       "conditions": {},
       "needsCheck": false,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d39",
@@ -886,7 +886,7 @@
       "due": null,
       "conditions": {},
       "needsCheck": false,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d40",
@@ -904,7 +904,7 @@
       "due": null,
       "conditions": {},
       "needsCheck": false,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d41",
@@ -921,7 +921,7 @@
       "due": null,
       "conditions": {},
       "needsCheck": false,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d42",
@@ -939,7 +939,7 @@
       "due": null,
       "conditions": {},
       "needsCheck": false,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d43",
@@ -957,7 +957,7 @@
       "due": null,
       "conditions": {},
       "needsCheck": false,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d44",
@@ -1068,7 +1068,7 @@
       "due": null,
       "conditions": {},
       "needsCheck": true,
-      "field": "その他"
+      "field": "総務"
     },
     {
       "id": "d50",
