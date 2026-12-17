@@ -1,0 +1,215 @@
+from datetime import date
+
+from django.conf import settings
+from django.core.cache import cache
+from django.core.management import call_command
+from django.test import Client, TestCase, override_settings
+from django.urls import reverse
+
+from . import demo_data
+from .models import Consultation, ConsultationState
+
+
+def new_url(**params):
+    q = {"fiscal_month": "3", "employees": "10-49", "item": "d14a", "kind": "deadline", **params}
+    return reverse("consult_new") + "?" + "&".join(f"{k}={v}" for k, v in q.items())
+
+
+def post_data(**params):
+    return {"fiscal_month": "3", "employees": "10-49", "item": "d14a", "kind": "deadline",
+            "nickname": "テスト", "body": "算定基礎届の残業代について", **params}
+
+
+class DemoDataTests(TestCase):
+    def test_next_due_matches_calendar_rules(self):
+        today = date(2026, 12, 17)
+        it = demo_data.item
+        self.assertEqual(demo_data.next_due(it("d1"), 3, today), date(2027, 1, 10))
+        self.assertEqual(demo_data.next_due(it("d3"), 3, today), date(2026, 12, 31))
+        self.assertEqual(demo_data.next_due(it("d8"), 3, today), date(2027, 1, 31))
+        self.assertEqual(demo_data.next_due(it("d14a"), 3, today), date(2027, 7, 10))
+        self.assertEqual(demo_data.next_due(it("d19"), 3, today), date(2027, 5, 31))
+        self.assertEqual(demo_data.next_due(it("d19"), 12, today), date(2027, 2, 28))
+        self.assertEqual(demo_data.next_due(it("d37"), 12, today), date(2026, 12, 31))
+        self.assertEqual(demo_data.next_due(it("d13"), 3, today), date(2027, 7, 10))
+        self.assertIsNone(demo_data.next_due(it("d4"), 3, today))
+        self.assertIsNone(demo_data.next_due(it("d11"), 3, today))  # 起きたら枠は日付を計算しない
+
+    def test_urgency_thresholds(self):
+        t = date(2026, 12, 17)
+        self.assertEqual(demo_data.urgency(date(2027, 1, 16), t).code, "red")      # 30日
+        self.assertEqual(demo_data.urgency(date(2027, 1, 17), t).code, "yellow")   # 31日
+        self.assertEqual(demo_data.urgency(date(2027, 3, 17), t).code, "yellow")   # 90日
+        self.assertEqual(demo_data.urgency(date(2027, 3, 18), t).code, "gray")     # 91日
+        self.assertEqual(demo_data.urgency(None, t).code, "gray")
+        self.assertEqual(demo_data.urgency(date(2026, 12, 1), t).code, "red")      # 過ぎている
+
+    def test_body_hints_do_not_repeat_main_field(self):
+        self.assertEqual(demo_data.body_hints("残業代と社会保険の扱い", "社会保険"), ["労務"])
+
+
+class FormValidationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_prefilled_form(self):
+        r = self.client.get(new_url())
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "算定基礎届")
+        self.assertContains(r, "本物の情報")
+        self.assertContains(r, "メールは送りません")
+
+    def test_rejects_out_of_range_values(self):
+        for bad in [dict(fiscal_month="0"), dict(fiscal_month="13"), dict(fiscal_month="x"),
+                    dict(employees="5"), dict(employees="1000"),
+                    dict(item="d10"),                      # 法人デモでは外す
+                    dict(item="d12"),                      # 要確認（ボタンを付けていない）
+                    dict(item="d999"), dict(item="<script>"),
+                    dict(item="d11"),                      # 起きたら枠なのに期限の相談
+                    dict(item="d51", employees="50-100"),  # その従業員数では一覧に出ない
+                    dict(kind="other")]:
+            with self.subTest(bad=bad):
+                self.assertEqual(self.client.get(new_url(**bad)).status_code, 400)
+                self.assertEqual(self.client.post(reverse("consult_new"), post_data(**bad)).status_code, 400)
+        self.assertEqual(Consultation.objects.count(), 0)
+
+    def test_body_length_limit_and_required(self):
+        r = self.client.post(reverse("consult_new"), post_data(body="あ" * (settings.CONSULT_BODY_MAX + 1)))
+        self.assertEqual(r.status_code, 200)
+        r = self.client.post(reverse("consult_new"), post_data(body="   "))
+        self.assertEqual(r.status_code, 200)
+        r = self.client.post(reverse("consult_new"), post_data(nickname="名" * 31))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(Consultation.objects.count(), 0)
+
+    def test_csrf_required(self):
+        c = Client(enforce_csrf_checks=True)
+        self.assertEqual(c.post(reverse("consult_new"), post_data()).status_code, 403)
+
+
+class FlowTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        call_command("seed_samples", stdout=open("/dev/null", "w"))
+
+    def submit(self, client, **params):
+        r = client.post(reverse("consult_new"), post_data(**params))
+        self.assertEqual(r.status_code, 302, getattr(r, "content", b"")[:500])
+        return Consultation.objects.filter(is_sample=False).latest("id")
+
+    def test_submit_shows_labels(self):
+        c = self.submit(self.client, body="残業代を含めるか")
+        self.assertEqual(c.field, "社会保険")
+        self.assertEqual(c.body_hints, "労務")
+        r = self.client.get(reverse("sent", args=[c.pk]))
+        self.assertContains(r, "分野：社会保険")
+        self.assertContains(r, "緊急度：")
+        self.assertContains(r, "本文から：労務？")
+
+    def test_procedure_kind_has_no_deadline(self):
+        c = self.submit(self.client, item="d25", kind="procedure")
+        self.assertIsNone(c.deadline)
+        r = self.client.get(reverse("inbox"))
+        self.assertContains(r, "手続きの相談")
+
+    def test_body_is_escaped(self):
+        c = self.submit(self.client, body="<script>alert(1)</script>", nickname="<b>x</b>")
+        for url in [reverse("sent", args=[c.pk]), reverse("inbox")]:
+            r = self.client.get(url)
+            self.assertNotContains(r, "<script>alert(1)</script>")
+            self.assertContains(r, "&lt;script&gt;alert(1)&lt;/script&gt;")
+            self.assertNotContains(r, "<b>x</b>")
+
+    def test_other_browsers_cannot_see_my_input(self):
+        a, b = Client(), Client()
+        mine = self.submit(a, body="Aさんの相談です")
+        self.assertContains(a.get(reverse("inbox")), "Aさんの相談です")
+        self.assertNotContains(b.get(reverse("inbox")), "Aさんの相談です")
+        self.assertEqual(b.get(reverse("sent", args=[mine.pk])).status_code, 404)
+        self.assertEqual(b.post(reverse("update", args=[mine.pk]),
+                                {"status": "done", "field": "税務"}).status_code, 404)
+        mine.refresh_from_db()
+        self.assertEqual(mine.status, "new")
+
+    def test_sample_edits_stay_in_this_browser(self):
+        a, b = Client(), Client()
+        sample = Consultation.objects.filter(is_sample=True, item_id="d22").get()
+        self.assertEqual(sample.field, "労務")
+        r = a.post(reverse("update", args=[sample.pk]),
+                   {"status": "doing", "field": "税務", "assignee": "経理", "memo": "源泉の話"})
+        self.assertEqual(r.status_code, 302)
+        sample.refresh_from_db()
+        self.assertEqual((sample.status, sample.field), ("done", "労務"))  # 見本そのものは変わらない
+        self.assertEqual(ConsultationState.objects.count(), 1)
+        ra = a.get(reverse("inbox") + "?field=税務")
+        self.assertContains(ra, "年末調整")
+        rb = b.get(reverse("inbox") + "?field=税務")
+        self.assertNotContains(rb, "年末調整")
+
+    def test_update_own_status_label_and_handoff(self):
+        c = self.submit(self.client)
+        self.client.post(reverse("update", args=[c.pk]),
+                         {"status": "doing", "field": "労務", "assignee": "人事", "memo": "社労士に確認"})
+        c.refresh_from_db()
+        self.assertEqual((c.status, c.field, c.assignee, c.memo), ("doing", "労務", "人事", "社労士に確認"))
+        r = self.client.get(reverse("inbox"))
+        self.assertContains(r, "項目：算定基礎届")
+        self.assertContains(r, "担当：人事")
+        self.assertContains(r, "メモ：社労士に確認")
+
+    def test_update_rejects_unknown_values(self):
+        c = self.submit(self.client)
+        self.client.post(reverse("update", args=[c.pk]), {"status": "deleted", "field": "税務"})
+        self.client.post(reverse("update", args=[c.pk]), {"status": "done", "field": "経営"})
+        c.refresh_from_db()
+        self.assertEqual((c.status, c.field), ("new", "社会保険"))
+
+    def test_inbox_summary_and_order(self):
+        r = self.client.get(reverse("inbox"))
+        rows = r.context["rows"]
+        self.assertEqual(r.context["summary"]["total"], len(rows))
+        self.assertEqual(r.context["summary"]["urgent"], sum(x.urgency.code == "red" for x in rows))
+        dated = [x.c.deadline for x in rows if x.c.deadline]
+        self.assertEqual(dated, sorted(dated))
+        self.assertTrue(all(x.c.deadline is None for x in rows[len(dated):]))  # 期限なしは最後
+        self.assertContains(r, "相談 <b>")
+
+    def test_filters(self):
+        r = self.client.get(reverse("inbox") + "?urgency=red")
+        self.assertTrue(all(x.urgency.code == "red" for x in r.context["rows"]))
+        r = self.client.get(reverse("inbox") + "?field=その他")
+        self.assertTrue(r.context["rows"])
+        self.assertTrue(all(x.field == "その他" for x in r.context["rows"]))
+
+    @override_settings(CONSULT_RATE_PER_SESSION=(2, 600))
+    def test_rate_limit(self):
+        self.submit(self.client)
+        self.submit(self.client)
+        r = self.client.post(reverse("consult_new"), post_data())
+        self.assertEqual(r.status_code, 429)
+        self.assertEqual(Consultation.objects.filter(is_sample=False).count(), 2)
+
+    def test_expired_input_is_purged(self):
+        c = self.submit(self.client)
+        Consultation.objects.filter(pk=c.pk).update(created_at=c.created_at.replace(year=2020))
+        self.client.get(reverse("inbox"))
+        self.assertFalse(Consultation.objects.filter(pk=c.pk).exists())
+
+    def test_seed_is_idempotent(self):
+        call_command("seed_samples", stdout=open("/dev/null", "w"))
+        self.assertEqual(Consultation.objects.filter(is_sample=True).count(), 8)
+
+
+class SecuritySettingsTests(TestCase):
+    def test_admin_is_not_exposed(self):
+        self.assertEqual(self.client.get("/admin/").status_code, 404)
+        self.assertNotIn("django.contrib.admin", settings.INSTALLED_APPS)
+
+    def test_debug_off_by_default(self):
+        self.assertFalse(settings.DEBUG)
+
+    def test_404_does_not_show_settings(self):
+        r = self.client.get("/no-such-page/")
+        self.assertEqual(r.status_code, 404)
+        self.assertNotContains(r, "SECRET_KEY", status_code=404)
+        self.assertNotContains(r, "urlpatterns", status_code=404)

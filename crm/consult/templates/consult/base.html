@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}問い合わせ管理（デモ）{% endblock %}</title>
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f6f4ef;color:#222;line-height:1.6}
+main{max-width:960px;margin:auto;padding:20px 16px 64px}
+h1{font-size:22px;margin:8px 0 4px}h2{font-size:18px;margin:24px 0 8px}
+a{color:#175c9c}nav a{margin-right:14px}
+.card{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 6px #0001}
+.notice{background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:10px 14px;font-size:14px}
+.notice.strong{background:#fdecea;border-color:#e8a39b}
+.muted,small{color:#555}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;color:#fff;background:#666;white-space:nowrap}
+.f-税務{background:#2f6f5e}.f-労務{background:#7a5aa6}.f-社会保険{background:#1f5f8f}.f-その他{background:#8a6a3c}
+.u-red{background:#b03a2e}.u-yellow{background:#e0b020;color:#3a2c00}.u-gray{background:#888}
+.tag.hint{background:#fff;color:#444;border:1px dashed #999}
+.tag.sample{background:#e8efe9;color:#2f4f3e;border:1px solid #c9d8cc}.tag.mine{background:#234}
+label{font-weight:700;font-size:14px;display:block;margin-top:10px}
+input,select,textarea{box-sizing:border-box;width:100%;padding:8px;margin-top:4px;border:1px solid #bbb;border-radius:8px;font:inherit}
+button,.btn{border:1px solid #234;background:#fff;color:#234;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px;text-decoration:none;display:inline-block}
+button.primary{background:#234;color:#fff}
+dl.kv{display:grid;grid-template-columns:9em 1fr;gap:4px 12px;margin:0}dl.kv dt{color:#555}dl.kv dd{margin:0}
+.errorlist{color:#b03a2e;margin:4px 0;padding-left:18px}
+</style>
+</head>
+<body><main>
+<nav><a href="{% url 'inbox' %}">相談一覧</a></nav>
+<h1>{% block heading %}問い合わせ管理（デモ）{% endblock %}</h1>
+<div class="notice">
+これはデモです。メールは送りません（通知は画面の表示だけです）。<br>
+あなたが送った相談と、一覧で変えた内容は<strong>このブラウザだけ</strong>に表示され、他の人には見えません。他の人の入力もあなたには見えません。<br>
+あなたの入力は<strong>{{ keep_hours }}時間</strong>たつと消えます。サーバーが再起動したときも消えます。見本データは全員に共通です。
+</div>
+{% block content %}{% endblock %}
+</main>
+{% block script %}{% endblock %}
+</body>
+</html>

@@ -46,6 +46,7 @@ d48・d51 は、会社全体の人数だけでは正確に決まらない（就�
 - `memoClass`: 分類メモの A〜F
 - `conditions`: `employeesMin`（以上）、`employeesOver`（超）、`withholdingSpecial`（特例の有無）。空なら条件なし
 - `due`: 日付の決め方。`monthly`（毎月。day は数字、`end`、null のいずれか）、`fixed`（月日）、`month`（月だけ）、`period`（期間）、`fiscal`（決算月から何か月後か）、null（日付を計算しない）
+- `field`: CRMの分野ラベル（税務・労務・社会保険・その他）。社会保険の言葉が題名にあれば社会保険、分類が経理か題名に「税」があれば税務、分類が労務なら労務、それ以外はその他（2026-12-17 追加。詳しくは `crm/README.md`）
 - `needsCheck`: 「要確認」バッジを付けるか。`checkNote` はその理由（ある項目だけ）
 
 ## 自分で決めたこと（違っていれば直します）

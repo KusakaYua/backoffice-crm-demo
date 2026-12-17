@@ -108,12 +108,24 @@ const employeeBands = [
   { code: '101+', label: '101人以上', min: 101, max: null },
 ];
 
+// CRMの分野ラベル。項目名と分類（経理・労務・総務）から機械的に決める。
+// 仕様の3ラベル（税務・労務・社会保険）に当たらない総務の項目は「その他」にする。
+const SOCIAL = /社会保険|健康保険|介護保険|雇用保険|労働保険|算定基礎|賞与支払届|月額変更|定時改定|被扶養者/;
+function fieldOf(i) {
+  if (SOCIAL.test(i.title)) return '社会保険';
+  if (i.category === 'keiri' || /税/.test(i.title)) return '税務';
+  if (i.category === 'roumu') return '労務';
+  return 'その他';
+}
+for (const i of items) i.field = fieldOf(i);
+
 const out = {
   source: 'calendar/backoffice-calendar-publish-ready-2026-12-16.html',
   sourceItemCount: src.length,
   generatedBy: 'data/build_items.mjs',
   buckets: { annual: '年間一覧', event: '起きたら枠', check: '要確認', excluded: '法人デモでは外す' },
   employeeBands,
+  fields: ['税務', '労務', '社会保険', 'その他'],
   items,
 };
 writeFileSync(new URL('items.json', here), JSON.stringify(out, null, 2) + '\n');
