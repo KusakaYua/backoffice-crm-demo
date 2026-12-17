@@ -1,0 +1,90 @@
+// カレンダー（calendar/index.html）をブラウザで開いて、仕様書4章と10章のカレンダー側の条件を確かめる。
+// 使い方: node calendar/check_calendar.cjs   （Playwright が必要）
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  // 日付を固定して、次の期限の計算を確かめられるようにする
+  await page.clock.setFixedTime(new Date('2026-12-17T10:00:00+09:00'));
+  await page.goto('file://' + path.join(__dirname, 'index.html'));
+
+  const set = async (fiscal, employees, special) => {
+    await page.selectOption('#pfFiscal', String(fiscal));
+    await page.selectOption('#pfEmployees', employees);
+    await page.selectOption('#pfSpecial', special ? 'yes' : 'no');
+  };
+  const state = async () => {
+    const summary = await page.textContent('#summary');
+    const next = await page.textContent('#nextDue');
+    const count = Number(/52項目中 (\d+)項目/.exec(summary)[1]);
+    // 畳んであるグループも含めて数えるため、データの判定結果を直接読む
+    const ids = await page.evaluate(() => shownItems().filter(i => i.bucket === 'annual').map(i => i.id));
+    return { count, next, ids };
+  };
+
+  // 条件を変えると、項目数と次の期限が変わる
+  await set(3, '0', false);
+  const a = await state();
+  await set(3, '101+', false);
+  const b = await state();
+  assert.ok(b.count > a.count, '従業員数で項目数が変わらない');
+  await set(12, '101+', false);
+  const c = await state();
+  assert.match(c.next, /実地棚卸/, '12月決算で実地棚卸（12/31）が次の期限に出ない');
+  await set(6, '101+', false);
+  const d = await state();
+  assert.notEqual(c.next, d.next, '決算月で次の期限が変わらない');
+
+  // 源泉所得税が二重に表示されない（すべての区分と特例の組み合わせ）
+  for (const band of ['0', '1-9', '10-49', '50-100', '101+']) {
+    for (const special of [false, true]) {
+      await set(3, band, special);
+      const { ids } = await state();
+      const gensen = ids.filter(id => ['d1', 'd9', 'd14b'].includes(id));
+      assert.deepEqual(gensen, special ? ['d9', 'd14b'] : ['d1'], `${band} 特例${special}`);
+    }
+  }
+
+  // 境目の項目が区分で加わる
+  const has = async (band, id) => { await set(3, band, false); return (await state()).ids.includes(id); };
+  assert.ok(!(await has('0', 'd2')) && (await has('1-9', 'd2')));
+  assert.ok(!(await has('1-9', 'd48')) && (await has('10-49', 'd48')));
+  assert.ok(!(await has('10-49', 'd18')) && (await has('50-100', 'd18')));
+  assert.ok(!(await has('50-100', 'd51')) && (await has('101+', 'd51')));
+
+  // 相談ボタン：年間一覧は「期限の相談」、起きたら枠は「手続きの相談」。URLに決算月・従業員数・項目・種類が載る
+  await set(9, '10-49', false);
+  const links = await page.$$eval('.consult-btn', es => es.map(e => [e.textContent, e.getAttribute('href')]));
+  const deadline = links.filter(([t]) => t === '期限の相談');
+  const procedure = links.filter(([t]) => t === '手続きの相談');
+  assert.equal(procedure.length, 12);
+  assert.ok(deadline.length > 0);
+  const u = new URL(deadline[0][1]);
+  assert.equal(u.searchParams.get('fiscal_month'), '9');
+  assert.equal(u.searchParams.get('employees'), '10-49');
+  assert.equal(u.searchParams.get('kind'), 'deadline');
+  assert.ok(/^d\d+[ab]?$/.test(u.searchParams.get('item')));
+  assert.equal(new URL(procedure[0][1]).searchParams.get('kind'), 'procedure');
+
+  // 法人デモでは外す項目は出ない
+  const all = await page.evaluate(() => allItems().map(i => i.id));
+  assert.ok(!all.includes('d10') && !all.includes('d15'));
+
+  // 入力は再読み込みしても残る
+  await page.reload();
+  assert.equal(await page.inputValue('#pfFiscal'), '9');
+  assert.equal(await page.inputValue('#pfEmployees'), '10-49');
+
+  // 書き出しがエラーにならない
+  await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
+
+  assert.deepEqual(errors, []);
+  console.log('OK', { '0人': a.count, '101人以上': b.count });
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });

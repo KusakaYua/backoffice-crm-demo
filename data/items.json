@@ -8,6 +8,38 @@
     "check": "要確認",
     "excluded": "法人デモでは外す"
   },
+  "employeeBands": [
+    {
+      "code": "0",
+      "label": "0人",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "code": "1-9",
+      "label": "1〜9人",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "code": "10-49",
+      "label": "10〜49人",
+      "min": 10,
+      "max": 49
+    },
+    {
+      "code": "50-100",
+      "label": "50〜100人",
+      "min": 50,
+      "max": 100
+    },
+    {
+      "code": "101+",
+      "label": "101人以上",
+      "min": 101,
+      "max": null
+    }
+  ],
   "items": [
     {
       "id": "d1",
@@ -391,10 +423,11 @@
       "bucket": "annual",
       "memoClass": "C",
       "due": null,
+      "checkNote": "50人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない",
       "conditions": {
         "employeesMin": 50
       },
-      "needsCheck": false
+      "needsCheck": true
     },
     {
       "id": "d19",
@@ -958,10 +991,11 @@
       "bucket": "annual",
       "memoClass": "C",
       "due": null,
+      "checkNote": "常時10人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない",
       "conditions": {
         "employeesMin": 10
       },
-      "needsCheck": false
+      "needsCheck": true
     },
     {
       "id": "d49",
@@ -1023,10 +1057,11 @@
           "day": 15
         }
       },
+      "checkNote": "数えるのは常用雇用労働者のため、従業員数の区分だけでは決まらない",
       "conditions": {
         "employeesOver": 100
       },
-      "needsCheck": false
+      "needsCheck": true
     },
     {
       "id": "d52",

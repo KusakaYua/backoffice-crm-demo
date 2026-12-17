@@ -51,9 +51,12 @@ const plan = {
   d1: { bucket: 'annual', memoClass: 'C', due: { type: 'monthly', day: 10 }, cond: { withholdingSpecial: false },
         title: '源泉所得税の納付', note: '元の題名「源泉所得税の納付（納期の特例なら 7/10・1/20）」から特例の注記を外した（特例ありは d9・d14b で出す）' },
   d9: { bucket: 'annual', memoClass: 'C', due: { type: 'fixed', month: 1, day: 20 }, cond: { withholdingSpecial: true } },
-  d48: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 10 } },
-  d18: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 50 } },
-  d51: { bucket: 'annual', memoClass: 'C', due: { type: 'period', from: { month: 4, day: 1 }, to: { month: 5, day: 15 } }, cond: { employeesOver: 100 } },
+  d48: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 10 }, needsCheck: true,
+         checkNote: '常時10人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない' },
+  d18: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 50 }, needsCheck: true,
+         checkNote: '50人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない' },
+  d51: { bucket: 'annual', memoClass: 'C', due: { type: 'period', from: { month: 4, day: 1 }, to: { month: 5, day: 15 } }, cond: { employeesOver: 100 }, needsCheck: true,
+         checkNote: '数えるのは常用雇用労働者のため、従業員数の区分だけでは決まらない' },
   d16: { bucket: 'annual', memoClass: 'C', due: null, cond: EMP },
   d17: { bucket: 'annual', memoClass: 'C', due: null, cond: EMP },
   d50: { bucket: 'annual', memoClass: 'C', due: null, cond: EMP },
@@ -95,12 +98,26 @@ for (const s of src) {
   items.push(pick(s, { ...(title ? { title } : {}), ...rest, conditions: cond, needsCheck, ...(note ? { note } : {}) }));
 }
 
+// 従業員数の入力は5区分から選ぶ（カレンダーとCRMで同じ区分を使う）。
+// 境目は 1人・10人・50人・100人超 の4つだけなので、区分はこの5つで足りる。
+const employeeBands = [
+  { code: '0', label: '0人', min: 0, max: 0 },
+  { code: '1-9', label: '1〜9人', min: 1, max: 9 },
+  { code: '10-49', label: '10〜49人', min: 10, max: 49 },
+  { code: '50-100', label: '50〜100人', min: 50, max: 100 },
+  { code: '101+', label: '101人以上', min: 101, max: null },
+];
+
 const out = {
   source: 'calendar/backoffice-calendar-publish-ready-2026-12-16.html',
   sourceItemCount: src.length,
   generatedBy: 'data/build_items.mjs',
   buckets: { annual: '年間一覧', event: '起きたら枠', check: '要確認', excluded: '法人デモでは外す' },
+  employeeBands,
   items,
 };
 writeFileSync(new URL('items.json', here), JSON.stringify(out, null, 2) + '\n');
+// カレンダー（静的HTML）から file:// でも読めるように、同じ中身を JS としても書き出す
+writeFileSync(new URL('../calendar/items.js', here),
+  '// data/build_items.mjs が生成。手で直さない\nwindow.DEMO_DATA = ' + JSON.stringify(out) + ';\n');
 console.log(`source ${src.length} -> items ${items.length}`);
