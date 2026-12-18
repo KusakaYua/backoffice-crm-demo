@@ -52,6 +52,9 @@ jobs:
       - name: データ検査
         run: node data/check_items.mjs
 
+      - name: 共通の見た目の検査（カレンダーの写しが CRM と同じか）
+        run: node tools/design/check_design.mjs
+
       - name: Playwright を入れる
         run: |
           npm install --no-audit --no-fund
