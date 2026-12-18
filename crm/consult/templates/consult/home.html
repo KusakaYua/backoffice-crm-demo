@@ -1,0 +1,49 @@
+{% extends "consult/base.html" %}
+{% block title %}期限と相談を一か所に（制作事例のデモ）{% endblock %}
+{% block heading %}期限と相談を一か所に（制作事例のデモ）{% endblock %}
+{% block content %}
+<div class="card" id="pitch">
+<p style="font-size:17px;margin-top:0"><strong>経理・労務・総務を一人で抱える小さな会社が、期限と相談に振り回されず、「いつ、何を、誰がやるか」を一か所で見られるようにするアプリ</strong>の制作事例です。</p>
+<p class="muted" style="margin-bottom:0">キーワードは「切り替え回数を減らす」。導入した会社の事例ではなく、作れることを見ていただくための見本です。</p>
+</div>
+
+<h2>だれが、何に困っているか</h2>
+<div class="card">
+<ul style="margin:0;padding-left:1.2em">
+<li>総務・経理・労務を一人か少人数で回している小さな会社の担当者</li>
+<li>税金・社会保険・労務の期限が、毎月のもの、年1回のもの、決算月で変わるもの、人数で変わるものと混ざっていて、自社に関係あるものを毎回探し直している</li>
+<li>期限を思い出すたびに「いつまでだったか」を逆算し直し、ほかの仕事との間を何度も行き来している（切り替えが多い）</li>
+<li>だれに聞くか、だれがやるか、どこまで進んだかが、頭の中やチャットに散らばっている</li>
+</ul>
+</div>
+
+<h2>何をしたか</h2>
+<div class="card">
+<ol style="margin:0;padding-left:1.4em">
+<li><strong>カレンダー（無料版）</strong>：決算月・従業員数・源泉所得税の納期の特例の3つを選ぶだけで、自社に関係する期限の目安だけに絞り込む。Excel・カレンダー（.ics）へ書き出せる。ログインなし、入力はブラウザにだけ保存</li>
+<li><strong>相談の自動仕分け（相談CRM）</strong>：カレンダーの各期限から相談を送ると、分野（税務・労務・社会保険・総務）と緊急度（期限までの日数）が自動で付いて一覧に届く。状態・担当・メモ・引き継ぎ文面のコピー・CSV出力</li>
+<li><strong>法人タスク</strong>：会社全体の期限と自社のタスクを1つのリストで管理。担当・状態・タグ・毎週／毎月の繰り返し・絞り込み。編集者と閲覧専用のアカウントを分け、閲覧専用には金額と社内メモを見せない。CSV、カレンダー転記（.ics）、ゴミ箱</li>
+</ol>
+</div>
+
+<h2>デモを触る</h2>
+<div class="card" id="demos">
+<ul style="margin:0;padding-left:1.2em">
+<li>カレンダー（無料版）：{% if calendar_url %}<a href="{{ calendar_url }}">開く</a>{% else %}<span class="muted">公開先の準備中です</span>{% endif %}</li>
+<li>相談CRM：<a href="{{ consult_sample }}">相談フォームの見本</a>（本来はカレンダーの各期限から開きます）／<a href="{% url 'inbox' %}">相談一覧</a></li>
+<li>法人タスク：<a href="{% url 'tasks:dashboard' %}">デモを始める</a>（このブラウザ専用の見本の会社を作ります。24時間で消えます）</li>
+</ul>
+<p class="muted" style="margin-bottom:0">中身はすべて架空です。本物の会社のデータ・金額・個人情報は入れないでください。デモから送った相談は、本当の相談としては受け付けていません。</p>
+</div>
+
+<h2>このような仕組みを自社用に作りたい場合</h2>
+<div class="card" id="contact">
+<p style="margin-top:0">2つの形をご用意する予定です（料金は準備中です）。</p>
+<dl class="kv">
+<dt>パッケージ納品</dt><dd>会社に合わせて小さな変更や調整をして納品します。納品後の運用は会社側で行っていただき、制度の更新や追加の修正は別に承ります。</dd>
+<dt>完全月額</dt><dd>運用、制度の更新、通知、障害の対応まで提供側が引き受けます。その代わり、会社ごとの大きな作り変えはお受けしません。</dd>
+</dl>
+<p>どちらの場合も、税金・社会保険・労務の判断そのものはお受けしません。期限・担当・資料の置き場所・引き継ぎを、会社用に整理するところまでです。</p>
+<p style="margin-bottom:0">{% if contact_url %}<a class="btn primary" href="{{ contact_url }}">相談する</a>{% else %}<span class="muted">相談の受付先は準備中です。</span>{% endif %}</p>
+</div>
+{% endblock %}

@@ -22,7 +22,14 @@ def _common():
 
 @require_GET
 def index(request):
-    return redirect("inbox")
+    """公開デモの入口。一言説明、だれが何に困っているか、何をしたか、デモへの道、相談への道（Issue #7）。"""
+    return render(request, "consult/home.html", {
+        **_common(),
+        "calendar_url": settings.PUBLIC_CALENDAR_URL,
+        "contact_url": settings.PUBLIC_CONTACT_URL,
+        "consult_sample": reverse("consult_new") + "?" + urlencode(
+            {"fiscal_month": 3, "employees": "10-49", "item": "d19", "kind": "deadline"}),
+    })
 
 
 def consult_new(request):

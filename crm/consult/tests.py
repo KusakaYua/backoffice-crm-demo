@@ -315,3 +315,21 @@ class SecuritySettingsTests(TestCase):
         self.assertEqual(r.status_code, 404)
         self.assertNotContains(r, "SECRET_KEY", status_code=404)
         self.assertNotContains(r, "urlpatterns", status_code=404)
+
+
+class HomeTests(TestCase):
+    """公開デモの入口（Issue #7）。"""
+
+    def test_home(self):
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        for text in ("切り替え回数を減らす", "制作事例", "パッケージ納品", "完全月額", "相談の受付先は準備中", "デモを始める"):
+            self.assertContains(r, text)
+        for text in ("導入実績", "円"):
+            self.assertNotContains(r, text)
+
+    @override_settings(PUBLIC_CONTACT_URL="https://example.com/contact", PUBLIC_CALENDAR_URL="https://example.com/cal")
+    def test_home_links(self):
+        r = self.client.get("/")
+        self.assertContains(r, 'href="https://example.com/contact"')
+        self.assertContains(r, 'href="https://example.com/cal"')

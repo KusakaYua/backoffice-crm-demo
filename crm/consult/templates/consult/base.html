@@ -28,9 +28,10 @@ dl.kv{display:grid;grid-template-columns:9em 1fr;gap:4px 12px;margin:0}dl.kv dt{
 </style>
 </head>
 <body><main>
-<nav><a href="{% url 'inbox' %}">相談一覧</a></nav>
+<nav><a href="{% url 'index' %}">このデモについて</a><a href="{% url 'inbox' %}">相談一覧</a><a href="{% url 'tasks:dashboard' %}">法人タスク</a></nav>
 <h1>{% block heading %}問い合わせ管理（デモ）{% endblock %}</h1>
 <div class="notice">
+<strong>制作事例のデモです。</strong>見本の相談はすべて架空です。ここから送った相談は、本当の相談として受け付けていません（だれにも届きません）。<br>
 これはデモです。メールは送りません（通知は画面の表示だけです）。<br>
 あなたが送った相談と、一覧で変えた内容は<strong>このブラウザだけ</strong>に表示され、他の人には見えません。他の人の入力もあなたには見えません。<br>
 あなたの入力は<strong>{{ keep_hours }}時間</strong>たつと消えます。サーバーが再起動したときも消えます。見本データは全員に共通です。
