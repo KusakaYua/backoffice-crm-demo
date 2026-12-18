@@ -4,6 +4,8 @@
 
 置き場所はA案（2026-12-17 確定）：カレンダー（無料版）は Cloudflare Pages、CRM（相談CRMデモと法人タスク）は Render。
 
+2026-12-18 の運用決定（Issue #10）：個人事業のうちは Render を使い、法人化の際に Google Cloud か Azure へ移す。Django と Postgres の標準の形に寄せ、Render だけの機能を増やさない。移す時の手順は `docs/migration.md`、計測は `docs/analytics.md`。
+
 ## 1. 公開の前に決めること（ゆあさんの判断）
 
 - **法人タスクのデータをどこに保存するか。** 後で決める（2026-12-18 ゆあさん）。それまでは「見本だけのデモ」として公開する形にした（Issue #7、下の「見本だけのデモ」）。 Render の無料枠ではファイルが残らない前提（仕様書8章。Museの情報で、Claudeは公式では未確認）。今のCRMは SQLite（ファイル1つ）にデータを置くので、再起動や再デプロイのたびに、法人タスクの会社・アカウント・タスクが消える。相談CRMデモは「起動のたびに見本を入れ直す」前提なので困らないが、月1,000円版として会社のデータを預かるなら、消えない保存先（有料のディスクか、データベースのサービス）が要る。お金がかかる可能性があり、会社データの預かり範囲に関わるので、ここで止めている
@@ -41,7 +43,13 @@ Render の設定の下書きは `render.yaml`（未登録）。ビルドは `pip
 | `PUBLIC_CALENDAR_URL` | カレンダーの公開URL | 入口ページのリンク。未設定なら「公開先の準備中」 |
 | `PUBLIC_CONTACT_URL` | 入れない | 本当の相談の受付先。未決なので入れない。未設定なら「相談の受付先は準備中です。」 |
 | `TASKS_SEED_DEMO` | 入れない | ローカルで試す用の見本の会社。公開デモでは使わない |
+| `DATABASE_URL` | 入れない（今は） | 入れると Postgres を使う（`postgres://ユーザー:パスワード@ホスト:ポート/DB名?sslmode=require`）。無ければ SQLite。保存先を決めるまでは入れない（1の判断。Issue #10） |
+| `DJANGO_DB_CONN_MAX_AGE` | 入れない | Postgres の接続を使い回す秒数。既定60 |
 | `DJANGO_DB_PATH` | 入れない | SQLite の置き場所。1の判断で保存先が決まったら変える |
+| `GA_MEASUREMENT_ID` | 公開時に入れる | Google アナリティクス 4 の測定ID（`G-`）。無ければ計測しない（`docs/analytics.md`）。リポジトリには入れない |
+| `RUN_MIGRATIONS_ON_START` | 入れない | 既定 `True`。`False` にすると起動時に `migrate` をしない（複数の台で動かす事業者向け。`docs/migration.md`） |
+| `DEMO_RESET_ON_START` | 入れない | 既定 `True`。`False` にすると起動時に `reset_demo` をしない（同上） |
+| `DJANGO_STATIC_ROOT` | 入れない | `collectstatic` の置き場所。既定 `crm/staticfiles/`（今は集めるファイルが無い） |
 | `DEMO_ITEMS_PATH` | 入れない | `data/items.json` を読めないときだけ |
 | `GUNICORN_THREADS` | 入れない | 既定4 |
 | `DJANGO_LOG_LEVEL` | 入れない | 既定 `WARNING` |
@@ -65,7 +73,7 @@ Render の設定の下書きは `render.yaml`（未登録）。ビルドは `pip
 
 ### 静的ファイル
 
-使っていない。画面のCSSはHTMLの中に書いてあり、画像もない。`django.contrib.staticfiles` は入れていないので、`collectstatic` は要らない。
+使っていない。画面のCSSはHTMLの中に書いてあり、画像もない。`django.contrib.staticfiles` は入れていないので、`collectstatic` は要らない。事業者によってはビルドのときに `collectstatic` を動かすので、失敗しないよう置き場所（`STATIC_ROOT`）だけ決めてある（Issue #10）。
 
 ### プロセスの数と定期実行で変わる所
 
@@ -85,11 +93,15 @@ Django の管理画面は入れていない（`/admin/` は404）。会社とア
 ## 3. カレンダー（Cloudflare Pages）
 
 - `calendar/build_pages.sh` を動かすと、公開するファイルだけを `dist/pages/` に集める（`index.html`、`items.js`、`config.js`、`_headers`）。元の公開直前版のコピーと検査用のファイルは入れない
-- 公開する前に `calendar/config.js` の `window.CRM_FORM_URL` を、Render のCRMの `https://…/consult/new/` に書き換える。書き換えないと、相談ボタンが `http://127.0.0.1:8000` を開く
+- 公開先の値は、`build_pages.sh` を動かすときの環境変数で渡す（Issue #10。リポジトリの `calendar/config.js` はローカル用で、値を書かない）。`dist/pages/config.js` と、`index.html` の canonical・og:url が作られる
+  - `CRM_PUBLIC_ORIGIN`：CRM の公開URL（`https://ホスト名`）。相談ボタンと順路のリンク先。入れないと相談ボタンが `http://127.0.0.1:8000` を開く
+  - `CALENDAR_PUBLIC_URL`：カレンダーの公開URL（`https://ホスト名/`）
+  - `GA_MEASUREMENT_ID`：計測の測定ID。無ければ計測しない
+  - 形が違う値（`https://` で始まらない、パスや記号が付いている、`G-` で始まらない）は止まる
 - `_headers` は Cloudflare Pages の応答ヘッダーの下書き（`nosniff`、`DENY`、`same-origin`）。Pages がこのファイルを読むかは未確認
 - ログインは無い。入力はそのブラウザにだけ保存する
 
-ローカルで確かめたこと：`build_pages.sh` で4ファイルが集まること、`config.js` を足したあともカレンダー検査が通ること。
+ローカルで確かめたこと：`build_pages.sh` で4ファイルが集まること、`config.js` を足したあともカレンダー検査が通ること。2026-12-18（Issue #10）：環境変数なしで空の `config.js` ができること、3つ入れると `CRM_FORM_URL`・`GA_MEASUREMENT_ID`・canonical・og:url が入ること、`'` を含む値で止まること。
 
 ## 4. CI
 
@@ -98,7 +110,9 @@ Django の管理画面は入れていない（`/admin/` は404）。会社とア
 1. Django のテスト（相談CRM・法人タスク）
 2. 本番向け設定の検査（`check --deploy --fail-level WARNING`。https・クッキー・HSTS などの警告が出たら失敗）
 3. データ検査（`data/check_items.mjs`）
-4. カレンダー検査（`calendar/check_calendar.cjs`、Playwright）
-5. 期限計算の突き合わせ（`tools/due_parity/`）
+4. 共通の見た目と計測のコードの写しの検査（`tools/design/check_design.mjs`、Issue #9・#10）
+5. カレンダー検査（`calendar/check_calendar.cjs`、Playwright）
+6. 期限計算の突き合わせ（`tools/due_parity/`）
+7. 別の段階（`postgres`）：Postgres 16 を立てて、Django のテストを Postgres で通す（Issue #10）
 
 2026-12-18 に PR #2 で全段階が成功した（突き合わせ 4284件で違い0件）。

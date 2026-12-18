@@ -4,6 +4,8 @@
 - `index.html`：デモ版。上のコピーに、仕様書4章の絞り込みと日付計算を足したもの
 - `items.js`：`data/build_items.mjs` が作る。手で直さない
 - `check_calendar.cjs`：ブラウザで開いて確かめる検査。`node calendar/check_calendar.cjs`
+- `config.js`：ローカル用の設定（空）。公開用は `build_pages.sh` が環境変数 `CRM_PUBLIC_ORIGIN`・`CALENDAR_PUBLIC_URL`・`GA_MEASUREMENT_ID` から作る（Issue #10、`docs/deploy.md` の3）
+- 計測（Issue #10）：測定IDがあるときだけ Google アナリティクス 4 で、閲覧と「相談」「.ics」「Excel」のボタンを数える。入力した内容は送らない（`docs/analytics.md`）
 
 ## 足したこと
 

@@ -38,6 +38,8 @@ cd crm && .venv/bin/python manage.py runserver 127.0.0.1:8000
 
 本番（Render を想定）での起動手順・環境変数・プロセス数・定期実行は `docs/deploy.md`。起動は `bin/start.sh`（gunicorn、1プロセス）。
 
+データベースは、環境変数 `DATABASE_URL`（`postgres://…`）があれば Postgres、無ければ SQLite（Issue #10。Google Cloud・Azure へ移す時の手順は `docs/migration.md`）。Postgres でテストするときは `DATABASE_URL` を入れて同じコマンドを動かす。計測（Google アナリティクス 4）は、`GA_MEASUREMENT_ID` があるときだけ（`docs/analytics.md`）。
+
 テスト:
 
 ```bash

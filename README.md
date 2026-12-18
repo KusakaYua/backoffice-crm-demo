@@ -28,6 +28,8 @@
 | `docs/release-checklist.md` | 公開前チェックリスト |
 | `docs/design.md` | 見た目の決まり（色・文字・ボタン・画面の上の並び） |
 | `docs/official-check.md` | 期限情報の公式照合（52項目の根拠・確認日・対象・要確認の範囲） |
+| `docs/analytics.md` | 計測（Google アナリティクス 4。測定IDがあるときだけ。送るもの・送らないもの） |
+| `docs/migration.md` | 移しやすさの点検と、Google Cloud・Azure へ移す時の手順、独自ドメイン |
 | `docs/public/` | 公開文面・操作動画の台本・相談への道の文面 |
 | `docs/worklog.md` | 作業時間の記録 |
 
