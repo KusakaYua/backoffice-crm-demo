@@ -7,6 +7,7 @@ from tasks import views as task_views
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("about/external/", views.external, name="external"),  # 外部送信の説明（Issue #11）
     path("consult/new/", views.consult_new, name="consult_new"),
     path("consult/<int:pk>/sent/", views.sent, name="sent"),
     path("inbox/", views.inbox, name="inbox"),

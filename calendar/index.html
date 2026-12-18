@@ -48,6 +48,7 @@ button.danger{border-color:var(--danger);color:var(--danger)}
 button:focus-visible,.btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fb3d9;outline-offset:2px}
 .errorlist{color:var(--danger);margin:4px 0;padding-left:18px;font-size:14px}
 @media(max-width:640px){main{padding:12px 12px 48px}h1{font-size:21px}h2{font-size:17px}.card{padding:14px}}
+.site-foot{margin-top:32px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 /* design:end */
 
 /* カレンダーだけの見た目 */
@@ -83,7 +84,7 @@ h1{word-break:keep-all}.sub{font-size:15px;color:#444;margin-top:-6px}.pill{disp
 </ol></nav>
 <h1>忘れないための<br>年間カレンダー</h1>
 <p class="sub">経理・労務・総務の期限一覧（全52項目）</p>
-<div class="demo-note" id="demo-notice"><strong>制作事例のデモです。</strong>期限は目安で、土日祝の調整はしていません。入力はこのブラウザにだけ保存され、サーバーには送られません。各期限の「相談」から送った相談は<strong>だれにも届きません</strong>。<span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。</span></div>
+<div class="demo-note" id="demo-notice"><strong>制作事例のデモです。</strong>期限は目安で、土日祝の調整はしていません。入力はこのブラウザにだけ保存され、サーバーには送られません。各期限の「相談」から送った相談は<strong>だれにも届きません</strong>。<span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。<a href="external.html">外部送信について</a></span></div>
 <p class="lead">小さな会社のバックオフィスが、期限を忘れないための一般形の一覧です。源泉所得税・住民税・社会保険・年末調整・労働保険年度更新・算定基礎届・償却資産申告など、毎月と年間の期限を月ごとに並べました。会社ごとの決算月や締め日に合わせて、社内の作業日に直して使ってください。</p>
 <p><span class="pill">無料</span><span class="pill">登録不要</span><span class="pill">入力はブラウザ内保存</span><span class="pill">Excel出力</span><span class="pill">カレンダー出力（.ics）</span></p>
 <div class="card">
@@ -206,6 +207,7 @@ async function copyFeedback(){
 <p>忘れないための年間カレンダー（経理・労務・総務の期限一覧）／最終更新：2026-12-16</p>
 <p>このページは一般的な情報提供を目的としたもので、税務・労務の個別判断を提供するものではありません。制度・期限は改正されることがあります。最新の内容は国税庁・厚生労働省・自治体等の公式情報で確認してください。</p>
 <p>入力データはブラウザ内にのみ保存され、外部へ送信されません。広告を掲載する場合は、このページ内に表示されます。</p>
+<p data-analytics-note hidden>閲覧数とボタンの押された回数を数えるため、Google アナリティクスを使っています（入力した内容は送りません）。<a href="external.html">外部送信について</a></p>
 </footer>
 </main>
 <script src="config.js"></script>
@@ -229,9 +231,14 @@ async function copyFeedback(){
   window.dataLayer = window.dataLayer || [];
   function gtag(){ window.dataLayer.push(arguments); }
   gtag('js', new Date());
-  gtag('set', page);
-  gtag('config', id, { page_location: page.page_location, page_referrer: page.page_referrer, page_title: page.page_title,
-    allow_google_signals: false, allow_ad_personalization_signals: false });
+  // 設定の名前と書き方は、公式の設定一覧（GA4 Configuration reference）にある gtag('set', 名前, 値) の形にそろえる。
+  // gtag('config') に値を渡す書き方は、同じ文書で非推奨とされている（Issue #11 で照合）。文字数の上限も同じ文書のもの
+  gtag('set', 'page_location', page.page_location.slice(0, 1000));
+  gtag('set', 'page_referrer', page.page_referrer.slice(0, 420));
+  gtag('set', 'page_title', page.page_title.slice(0, 300));
+  gtag('set', 'allow_google_signals', false);
+  gtag('set', 'allow_ad_personalization_signals', false);
+  gtag('config', id);
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);

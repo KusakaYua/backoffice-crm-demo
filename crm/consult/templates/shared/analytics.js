@@ -17,9 +17,14 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){ window.dataLayer.push(arguments); }
   gtag('js', new Date());
-  gtag('set', page);
-  gtag('config', id, { page_location: page.page_location, page_referrer: page.page_referrer, page_title: page.page_title,
-    allow_google_signals: false, allow_ad_personalization_signals: false });
+  // 設定の名前と書き方は、公式の設定一覧（GA4 Configuration reference）にある gtag('set', 名前, 値) の形にそろえる。
+  // gtag('config') に値を渡す書き方は、同じ文書で非推奨とされている（Issue #11 で照合）。文字数の上限も同じ文書のもの
+  gtag('set', 'page_location', page.page_location.slice(0, 1000));
+  gtag('set', 'page_referrer', page.page_referrer.slice(0, 420));
+  gtag('set', 'page_title', page.page_title.slice(0, 300));
+  gtag('set', 'allow_google_signals', false);
+  gtag('set', 'allow_ad_personalization_signals', false);
+  gtag('config', id);
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);

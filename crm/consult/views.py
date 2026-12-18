@@ -32,6 +32,12 @@ def index(request):
     })
 
 
+@require_GET
+def external(request):
+    """外部送信の説明（Issue #11）。測定IDが無い間は「計測していない」と出す。"""
+    return render(request, "consult/external.html", _common())
+
+
 def consult_new(request):
     """カレンダーの「相談する」から開くフォーム。決算月・従業員数・項目・種類は入った状態にする。"""
     services.purge_expired()

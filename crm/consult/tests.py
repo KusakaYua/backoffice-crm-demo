@@ -429,6 +429,36 @@ class AnalyticsTests(TestCase):
         self.assertTrue(company)
         self.assertNotIn(company, head)
 
+    @override_settings(GA_MEASUREMENT_ID="")
+    def test_external_page_without_id(self):
+        """測定IDが無い間は、計測していないことが分かる形で出し、どの画面からもリンクしない（Issue #11）。"""
+        r = self.client.get(reverse("external"))
+        self.assertEqual(r.status_code, 200)
+        body = r.content.decode()
+        self.assertIn('id="external-off"', body)
+        self.assertIn("計測をしていません", body)
+        self.assertNotIn('id="external-on"', body)
+        self.assertNotIn("googletagmanager", body)
+        pages = [self.client.get(u) for u in self.PAGES] + [self.tasks_client().get(reverse("tasks:dashboard"))]
+        for page in pages:
+            self.assertNotIn('href="/about/external/"', page.content.decode())
+
+    @override_settings(GA_MEASUREMENT_ID="G-TEST1234")
+    def test_external_page_with_id(self):
+        body = self.client.get(reverse("external")).content.decode()
+        self.assertIn('id="external-on"', body)
+        self.assertNotIn('id="external-off"', body)
+        for word in ("送信先", "Google（サービスの名前：Google アナリティクス）", "送る情報", "目的", "送らない情報",
+                     "相談の内容", "会社名", "メールアドレス", "_ga", "オプトアウト"):
+            self.assertIn(word, body)
+        self.assertIn('data-screen="external" data-screen-title="外部送信について"', body)
+        # フッターと注意書きから辿れる
+        pages = [self.client.get(u) for u in self.PAGES] + [self.tasks_client().get(reverse("tasks:dashboard"))]
+        for page in pages:
+            text = page.content.decode()
+            self.assertIn('<footer class="site-foot"><a href="/about/external/">外部送信について</a></footer>', text)
+            self.assertIn('くわしくは<a href="/about/external/">外部送信について</a>', text)
+
     def test_clean_ga_id(self):
         from config.settings import clean_ga_id
         self.assertEqual(clean_ga_id(" G-ABC1234 "), "G-ABC1234")

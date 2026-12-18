@@ -9,7 +9,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="$here/../dist/pages"
 rm -rf "$out" && mkdir -p "$out"
-cp "$here/index.html" "$here/items.js" "$here/_headers" "$out/"
+cp "$here/index.html" "$here/external.html" "$here/items.js" "$here/_headers" "$out/"
 
 crm="${CRM_PUBLIC_ORIGIN:-}"
 cal="${CALENDAR_PUBLIC_URL:-}"

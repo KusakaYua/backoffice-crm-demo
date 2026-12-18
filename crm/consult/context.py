@@ -10,6 +10,7 @@ SAMPLE_QUERY = {"fiscal_month": 3, "employees": "10-49", "item": "d19", "kind": 
 # 計測で送る画面の種類と名前（Issue #10）。実際のページ名やURLの中身ではなく、この決まった名前だけを送る
 SCREENS = {
     "index": ("intro", "入口"),
+    "external": ("external", "外部送信について"),
     "consult_new": ("consult_form", "相談フォーム"),
     "sent": ("consult_sent", "相談の送信完了"),
     "inbox": ("inbox", "相談一覧"),

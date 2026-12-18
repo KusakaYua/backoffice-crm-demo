@@ -14,6 +14,7 @@ const calText = readFileSync('calendar/index.html', 'utf8');
 const shared = block(readFileSync('crm/consult/templates/shared/design.css', 'utf8'), 'shared/design.css');
 const cal = block(calText, 'calendar/index.html');
 assert.equal(cal, shared, 'calendar/index.html の共通の見た目が shared/design.css と違う。shared/design.css の中身を写し直す');
+assert.equal(block(readFileSync('calendar/external.html', 'utf8'), 'calendar/external.html'), shared, 'calendar/external.html の共通の見た目が shared/design.css と違う。写し直す');
 
 // 計測のコード（Issue #10）。測定IDが無いと何も読まないことを、コードの中の決まった行で確かめる
 const sharedJs = block(readFileSync('crm/consult/templates/shared/analytics.js', 'utf8'), 'shared/analytics.js', 'analytics');

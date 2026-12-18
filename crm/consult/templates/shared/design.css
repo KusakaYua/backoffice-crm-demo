@@ -34,4 +34,5 @@ button.danger{border-color:var(--danger);color:var(--danger)}
 button:focus-visible,.btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fb3d9;outline-offset:2px}
 .errorlist{color:var(--danger);margin:4px 0;padding-left:18px;font-size:14px}
 @media(max-width:640px){main{padding:12px 12px 48px}h1{font-size:21px}h2{font-size:17px}.card{padding:14px}}
+.site-foot{margin-top:32px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 /* design:end */
