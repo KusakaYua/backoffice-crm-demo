@@ -72,6 +72,19 @@ const { chromium } = require('playwright');
   assert.ok(/^d\d+[ab]?$/.test(u.searchParams.get('item')));
   assert.equal(new URL(procedure[0][1]).searchParams.get('kind'), 'procedure');
 
+  // 分類メモBの7項目は日付が出る。d33・d52 は「確認日」で、注記が出る（2026-12-18 Issue #1）
+  await set(3, '1-9', false);
+  const due = await page.evaluate(() => Object.fromEntries(['d19', 'd33', 'd34', 'd35', 'd36', 'd37', 'd52']
+    .map(id => { const x = nextDue(defaults.find(i => i.id === id)); return [id, x && fmtDate(x)]; })));
+  assert.deepEqual(due, { d19: '2027/5/31', d33: '2027/8/31', d34: '2027/11/30', d35: '2027/5/31', d36: '2027/6/30', d37: '2027/3/31', d52: '2027/2/28' });
+  const d52 = await page.evaluate(() => { const i = defaults.find(x => x.id === 'd52'); return dueHtml(i); });
+  assert.match(d52, /確認日：2027\/2\/28/);
+  assert.match(d52, /法定の期限は決算日/);
+  // 1月決算：決算日の1か月前は12月末（マイナスの月数）
+  await set(1, '1-9', false);
+  assert.equal(await page.evaluate(() => fmtDate(nextDue(defaults.find(i => i.id === 'd52')))), '2026/12/31');
+  await set(9, '10-49', false); // 後ろの「再読み込みしても入力が残る」確認の条件に戻す
+
   // 法人デモでは外す項目は出ない
   const all = await page.evaluate(() => allItems().map(i => i.id));
   assert.ok(!all.includes('d10') && !all.includes('d15'));

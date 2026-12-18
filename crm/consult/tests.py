@@ -35,6 +35,37 @@ class DemoDataTests(TestCase):
         self.assertIsNone(demo_data.next_due(it("d4"), 3, today))
         self.assertIsNone(demo_data.next_due(it("d11"), 3, today))  # 起きたら枠は日付を計算しない
 
+    def test_all_seven_fiscal_items_have_dates(self):
+        """分類メモBの7項目は、すべて決算月から日付を出す（2026-12-18 Issue #1）。"""
+        b_items = [i for i in demo_data.load()["items"] if i["memoClass"] == "B"]
+        self.assertEqual(sorted(i["id"] for i in b_items), ["d19", "d33", "d34", "d35", "d36", "d37", "d52"])
+        for i in b_items:
+            self.assertEqual(i["due"]["type"], "fiscal", i["id"])
+        # 該当する場合だけの項目・定款による項目には要確認を付ける
+        for i in ("d33", "d34", "d36", "d52"):
+            self.assertTrue(demo_data.item(i)["needsCheck"], i)
+            self.assertTrue(demo_data.item(i)["dueNote"], i)
+        self.assertEqual(demo_data.item("d33")["dateLabel"], "確認日")
+        self.assertEqual(demo_data.item("d52")["dateLabel"], "確認日")
+
+    def test_added_fiscal_dates(self):
+        today = date(2026, 12, 17)
+        it = demo_data.item
+        # 3月決算：事業年度は4月開始
+        self.assertEqual(demo_data.next_due(it("d34"), 3, today), date(2027, 11, 30))  # 決算月の8か月後の月末
+        self.assertEqual(demo_data.next_due(it("d33"), 3, today), date(2027, 8, 31))   # 事業年度開始から5か月目の末日
+        self.assertEqual(demo_data.next_due(it("d36"), 3, today), date(2027, 6, 30))   # 決算後3か月以内の月末
+        self.assertEqual(demo_data.next_due(it("d52"), 3, today), date(2027, 2, 28))   # 決算日の1か月前
+        # 12月決算
+        self.assertEqual(demo_data.next_due(it("d34"), 12, today), date(2027, 8, 31))
+        self.assertEqual(demo_data.next_due(it("d33"), 12, today), date(2027, 5, 31))
+        self.assertEqual(demo_data.next_due(it("d36"), 12, today), date(2027, 3, 31))
+        self.assertEqual(demo_data.next_due(it("d52"), 12, today), date(2027, 11, 30))
+        # 1月決算：決算日の1か月前は前の年の12月末
+        self.assertEqual(demo_data.next_due(it("d52"), 1, today), date(2026, 12, 31))
+        # うるう年の2月
+        self.assertEqual(demo_data.next_due(it("d52"), 3, date(2028, 1, 10)), date(2028, 2, 29))
+
     def test_urgency_thresholds(self):
         t = date(2026, 12, 17)
         self.assertEqual(demo_data.urgency(date(2027, 1, 16), t).code, "red")      # 30日

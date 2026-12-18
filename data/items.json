@@ -768,7 +768,14 @@
       ],
       "bucket": "annual",
       "memoClass": "B",
-      "due": null,
+      "due": {
+        "type": "fiscal",
+        "monthsAfterFiscalEnd": 5,
+        "day": "end"
+      },
+      "dateLabel": "確認日",
+      "checkNote": "該当する場合だけ必要な項目です",
+      "dueNote": "年3回の場合の最初の期限（事業年度開始から5か月目の末日）を確認日として出しています。回数は前期の確定消費税額で決まります。年1回の場合の期限は事業年度開始から8か月目の末日です",
       "conditions": {},
       "needsCheck": true,
       "field": "税務"
@@ -786,7 +793,13 @@
       ],
       "bucket": "annual",
       "memoClass": "B",
-      "due": null,
+      "due": {
+        "type": "fiscal",
+        "monthsAfterFiscalEnd": 8,
+        "day": "end"
+      },
+      "checkNote": "該当する場合だけ必要な項目です",
+      "dueNote": "決算月の8か月後の月末を目安として出しています",
       "conditions": {},
       "needsCheck": true,
       "field": "税務"
@@ -826,9 +839,15 @@
       ],
       "bucket": "annual",
       "memoClass": "B",
-      "due": null,
+      "due": {
+        "type": "fiscal",
+        "monthsAfterFiscalEnd": 3,
+        "day": "end"
+      },
+      "checkNote": "開催時期は定款の定めによります",
+      "dueNote": "決算後3か月以内の月末を目安として出しています。定款の定めが優先します",
       "conditions": {},
-      "needsCheck": false,
+      "needsCheck": true,
       "field": "総務"
     },
     {
@@ -1134,7 +1153,14 @@
       ],
       "bucket": "annual",
       "memoClass": "B",
-      "due": null,
+      "due": {
+        "type": "fiscal",
+        "monthsAfterFiscalEnd": -1,
+        "day": "end"
+      },
+      "dateLabel": "確認日",
+      "checkNote": "届出が要るかどうかは会社ごとに違います",
+      "dueNote": "決算日の1か月前を確認日として出しています。法定の期限は決算日です",
       "conditions": {},
       "needsCheck": true,
       "field": "税務"

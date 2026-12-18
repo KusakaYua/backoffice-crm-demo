@@ -79,7 +79,19 @@ class Row:
             return "期限なし（起きたときの手続き）" if self.c.kind == "procedure" else "日付は会社による"
         d = self.c.deadline
         left = "今日" if self.days_left == 0 else (f"あと{self.days_left}日" if self.days_left > 0 else f"{-self.days_left}日過ぎ")
-        return f"{d.year}/{d.month}/{d.day}（{left}）"
+        mark = "確認日 " if self.date_label == "確認日" else ""
+        return f"{mark}{d.year}/{d.month}/{d.day}（{left}）"
+
+    @property
+    def date_label(self):
+        """法定の期限そのものではなく確認するための日を出す項目は「確認日」（data/items.json の dateLabel）。"""
+        it = demo_data.item(self.c.item_id)
+        return (it or {}).get("dateLabel", "")
+
+    @property
+    def due_note(self):
+        it = demo_data.item(self.c.item_id)
+        return (it or {}).get("dueNote", "")
 
     @property
     def hints(self):
@@ -136,3 +148,4 @@ def update(owner, c, *, status, field, assignee, memo):
     else:
         c.status, c.field, c.assignee, c.memo = status, field, assignee, memo
         c.save(update_fields=["status", "field", "assignee", "memo"])
+

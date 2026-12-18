@@ -34,6 +34,7 @@ a{color:#175c9c}.empty{color:#777;padding:12px 0}
 @media(max-width:640px){main{padding:16px 12px 48px}h1{font-size:22px}.children{margin-left:0}.card{padding:14px}button{padding:8px 12px}.dayinput{width:58px!important}}
 h1{overflow-wrap:anywhere;word-break:keep-all}.sub{font-size:15px;color:#444;margin-top:-6px}.pill{display:inline-block;background:#e8efe9;border:1px solid #c9d8cc;border-radius:999px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}.consult{border:2px solid #234}.consult a.cta{display:inline-block;text-decoration:none;border-radius:999px;padding:9px 18px;margin-top:6px}.ad small{display:block;margin-top:4px}footer{margin-top:40px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:16px}details{margin:8px 0}summary{cursor:pointer;font-weight:700}
 .tag.check{background:#f3d36b;color:#3a2c00}.due{font-size:13px;color:#234;margin-top:2px}.due.soon{color:#b03a2e;font-weight:700}
+.due-note{font-size:12px;color:#555}
 .consult-btn{display:inline-block;font-size:12px;text-decoration:none;border:1px solid #234;color:#234;background:#fff;border-radius:999px;padding:2px 10px;margin-top:4px;white-space:nowrap}
 .consult-btn:hover{background:#234;color:#fff}#profile label{display:block}#profile select{display:block;max-width:240px}#summary{margin-top:12px;font-size:15px}#summary b{font-size:18px}#nextDue{margin-top:4px}
 </style></head><body><main>
@@ -188,7 +189,8 @@ function applies(i){
 }
 function today0(){const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
 function dateOf(y,m,day){const last=new Date(y,m+1,0);return day==='end'?last:new Date(y,m,Math.min(day,last.getDate()))}
-function fiscalDueMonth(d){return ((profile.fiscalMonth-1+d.monthsAfterFiscalEnd)%12)+1}
+// 決算月から数えた月（1〜12）。決算日の1か月前のように、マイナスの月数も扱う
+function fiscalDueMonth(d){return ((((profile.fiscalMonth-1+d.monthsAfterFiscalEnd)%12)+12)%12)+1}
 // 次に来る期限（原則の日付）。日付を決められない項目は null
 function nextDue(i){
  const d=i.due;if(!d)return null;const t=today0();
@@ -210,7 +212,9 @@ function dueHtml(i){
  else if(d&&d.type==='period')label=`${d.from.month}/${d.from.day||''}〜${d.to.month}/${d.to.day||''}`.replace(/\/(?=〜|$)/g,'月')+(x?`（締め ${fmtDate(x)}・${leftText(daysUntil(x))}）`:'');
  else if(x)label=`${fmtDate(x)}（${leftText(daysUntil(x))}）`;
  if(!label)return '';
- return `<div class="due${x&&daysUntil(x)<=30?' soon':''}">あなたの会社の目安：${esc(label)}</div>`;
+ const head=i.dateLabel==='確認日'?'確認日':'あなたの会社の目安';
+ const note=i.dueNote?`<div class="due-note">${esc(i.dueNote)}</div>`:'';
+ return `<div class="due${x&&daysUntil(x)<=30?' soon':''}">${head}：${esc(label)}</div>${note}`;
 }
 function crmUrl(i,kind){
  const q=new URLSearchParams({fiscal_month:String(profile.fiscalMonth),employees:profile.employees,item:i.id,kind});

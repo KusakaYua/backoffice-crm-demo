@@ -5,7 +5,7 @@
 <div class="card">
 <dl class="kv">
 <dt>項目</dt><dd>{{ preview.c.item_title }}</dd>
-<dt>期限の目安</dt><dd>{{ preview.deadline_text }}</dd>
+<dt>期限の目安</dt><dd>{{ preview.deadline_text }}{% if preview.due_note %}<br><small>{{ preview.due_note }}</small>{% endif %}</dd>
 <dt>決算月</dt><dd>{{ fiscal_month }}月</dd>
 <dt>従業員数</dt><dd>{{ preview.employees_label }}</dd>
 <dt>自動で付くラベル</dt><dd><span class="tag f-{{ preview.field }}">{{ preview.field }}</span> <span class="tag u-{{ preview.urgency.code }}">{{ preview.urgency.label }}</span></dd>

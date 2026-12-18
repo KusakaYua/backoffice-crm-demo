@@ -57,6 +57,16 @@ assert.ok(!ids(b1).includes('d48') && ids(b10).includes('d48'));
 assert.ok(!ids(b10).includes('d18') && ids(b50).includes('d18'));
 assert.ok(!ids(b50).includes('d51') && ids(b101).includes('d51'));
 
+// 分類メモBの7項目は、すべて決算月から日付を出す。d33・d52 は「確認日」（2026-12-18 Issue #1）
+const bItems = items.filter(i => i.memoClass === 'B');
+assert.deepEqual(bItems.map(i => i.id).sort(), ['d19', 'd33', 'd34', 'd35', 'd36', 'd37', 'd52']);
+for (const i of bItems) assert.equal(i.due?.type, 'fiscal', i.id);
+for (const id of ['d33', 'd34', 'd36', 'd52']) {
+  const i = items.find(x => x.id === id);
+  assert.ok(i.needsCheck && i.dueNote, id + ' に要確認と注記が無い');
+}
+assert.deepEqual(items.filter(i => i.dateLabel === '確認日').map(i => i.id).sort(), ['d33', 'd52']);
+
 const count = b => items.filter(i => i.bucket === b).length;
 console.log('年間一覧', count('annual'), '/ 起きたら枠', count('event'), '/ 要確認', count('check'), '/ 法人デモでは外す', count('excluded'), '/ 計', items.length);
 for (const band of bands) {

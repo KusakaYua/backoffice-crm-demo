@@ -32,7 +32,7 @@
 </div>
 <h2 style="margin:6px 0 2px">{{ r.c.item_title }}</h2>
 <dl class="kv">
-<dt>期限の目安</dt><dd>{{ r.deadline_text }}</dd>
+<dt>期限の目安</dt><dd>{{ r.deadline_text }}{% if r.due_note %}<br><small>{{ r.due_note }}</small>{% endif %}</dd>
 <dt>相談の種類</dt><dd>{{ r.kind_label }}（決算{{ r.c.fiscal_month }}月・{{ r.employees_label }}）</dd>
 <dt>呼び名</dt><dd>{{ r.c.nickname|default:"（なし）" }}</dd>
 <dt>相談内容</dt><dd>{{ r.c.body|linebreaksbr }}</dd>

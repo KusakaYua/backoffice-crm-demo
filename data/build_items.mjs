@@ -39,14 +39,23 @@ const plan = {
   d30: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 4, day: 1 }, cond: EMP },
   d31: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 9 }, cond: EMP },
   d32: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 10 }, cond: EMP },
-  // B. 決算月で計算（fiscalEndMonth からの月数。day:'end' は月末）
+  // B. 決算月で計算（決算月からの月数。day:'end' は月末）。7項目とも日付を出す（2026-12-18 Issue #1）
+  // dateLabel が '確認日' の項目は、法定の期限そのものではなく、確認するための日を出す。dueNote はその注記
   d19: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 2, day: 'end' }, cond: ANY },
   d35: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 2, day: 'end' }, cond: ANY },
-  d36: { bucket: 'annual', memoClass: 'B', due: null, cond: ANY },
+  d36: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 3, day: 'end' }, cond: ANY, needsCheck: true,
+         checkNote: '開催時期は定款の定めによります',
+         dueNote: '決算後3か月以内の月末を目安として出しています。定款の定めが優先します' },
   d37: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 0, day: 'end' }, cond: ANY },
-  d34: { bucket: 'annual', memoClass: 'B', due: null, cond: ANY, needsCheck: true },
-  d33: { bucket: 'annual', memoClass: 'B', due: null, cond: ANY, needsCheck: true },
-  d52: { bucket: 'annual', memoClass: 'B', due: null, cond: ANY, needsCheck: true },
+  d34: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 8, day: 'end' }, cond: ANY, needsCheck: true,
+         checkNote: '該当する場合だけ必要な項目です',
+         dueNote: '決算月の8か月後の月末を目安として出しています' },
+  d33: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 5, day: 'end' }, cond: ANY, needsCheck: true,
+         dateLabel: '確認日', checkNote: '該当する場合だけ必要な項目です',
+         dueNote: '年3回の場合の最初の期限（事業年度開始から5か月目の末日）を確認日として出しています。回数は前期の確定消費税額で決まります。年1回の場合の期限は事業年度開始から8か月目の末日です' },
+  d52: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: -1, day: 'end' }, cond: ANY, needsCheck: true,
+         dateLabel: '確認日', checkNote: '届出が要るかどうかは会社ごとに違います',
+         dueNote: '決算日の1か月前を確認日として出しています。法定の期限は決算日です' },
   // C. 入力で出し入れ
   d1: { bucket: 'annual', memoClass: 'C', due: { type: 'monthly', day: 10 }, cond: { withholdingSpecial: false },
         title: '源泉所得税の納付', note: '元の題名「源泉所得税の納付（納期の特例なら 7/10・1/20）」から特例の注記を外した（特例ありは d9・d14b で出す）' },
