@@ -1,0 +1,74 @@
+{% extends "tasks/base.html" %}
+{% block content %}
+<h1>期限とタスクの一覧</h1>
+<p><strong>未完了 {{ summary.open }}件</strong>・うち30日以内（過ぎたものを含む）<strong>{{ summary.urgent }}件</strong>
+{% if not can_edit %}<br><small>閲覧専用のアカウントです。追加・編集はできません。</small>{% endif %}</p>
+
+{% if can_edit %}
+<form class="card" method="post" action="{% url 'tasks:quick_add' %}" id="quick">{% csrf_token %}
+<input type="hidden" name="back" value="{{ query }}">
+<div class="grid" style="grid-template-columns:3fr 1.3fr 1fr 1fr auto;align-items:end">
+<div><label for="q-title">タスク名</label>{{ quick.title }}</div>
+<div><label for="q-due">期限</label>{{ quick.due_date }}</div>
+<div><label>分野</label>{{ quick.field }}</div>
+<div><label>繰り返し</label>{{ quick.repeat }}</div>
+<div><button class="primary">追加</button></div>
+</div>
+<small>名前と期限だけで追加できます。担当・金額・メモ・タグは、追加した行の「編集」から入れます。</small>
+{% if not has_legal %}<p style="margin:8px 0 0">まだ法定の期限が入っていません。</p>{% endif %}
+</form>
+{% if can_edit %}<form method="post" action="{% url 'tasks:import_legal' %}" style="margin:-4px 0 8px">{% csrf_token %}
+<button>会社の条件で法定の期限を取り込む</button>
+<small>決算月・従業員数・納期の特例（設定で変えられます）から、カレンダーの年間一覧と同じ項目を入れます。同じ項目の未完了タスクがあれば入れません。入れた後は自由に直せます。</small></form>{% endif %}
+{% endif %}
+
+<form class="card" method="get" id="filters">
+<div class="grid" style="grid-template-columns:repeat(5,1fr) auto;align-items:end">
+<div><label>分野</label><select name="field"><option value="">すべて</option>{% for f in fields %}<option{% if chosen.field == f %} selected{% endif %}>{{ f }}</option>{% endfor %}</select></div>
+<div><label>担当</label><select name="assignee"><option value="">すべて</option><option value="-"{% if chosen.assignee == "-" %} selected{% endif %}>担当なし</option>{% for a in assignees %}<option{% if chosen.assignee == a %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+<div><label>状態</label><select name="status">{% for v,l in status_filters %}<option value="{{ v }}"{% if chosen.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div><label>タグ</label><select name="tag"><option value="">すべて</option>{% for tg in tags %}<option value="{{ tg.id }}"{% if chosen.tag == tg.id|stringformat:"s" %} selected{% endif %}>{{ tg.name }}</option>{% endfor %}</select></div>
+<div><label>期限の近さ</label><select name="near"><option value="">すべて</option>{% for v,l in near_choices %}<option value="{{ v }}"{% if chosen.near == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div><button class="primary">絞り込む</button> <a href="{% url 'tasks:dashboard' %}">戻す</a></div>
+</div>
+</form>
+
+<div class="card">
+<table id="list">
+<thead><tr><th>期限</th><th>タスク</th><th>分野・タグ</th><th>担当</th><th>状態</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+<tbody>
+{% for r in rows %}
+<tr data-id="{{ r.t.id }}">
+<td style="white-space:nowrap">{% if r.t.due_date %}{{ r.t.due_date|date:"Y/n/j" }}<br><span class="tag u-{{ r.u.code }}">{% if r.days == 0 %}今日{% elif r.days > 0 %}あと{{ r.days }}日{% else %}{{ r.days|stringformat:"d"|slice:"1:" }}日過ぎ{% endif %}</span>{% else %}<span class="tag u-gray">期限なし</span>{% endif %}</td>
+<td><strong>{{ r.t.title }}</strong>
+{% if r.t.kind == "legal" %} <span class="tag legal">法定の期限</span>{% endif %}
+{% if r.info.needsCheck %} <span class="tag check" title="{{ r.info.checkNote }}">要確認</span>{% endif %}
+{% if r.t.repeat != "none" %} <small>（{{ r.t.get_repeat_display }}）</small>{% endif %}
+{% if r.info.dueNote %}<br><small>{{ r.info.dueNote }}</small>{% endif %}
+{% if r.t.memo and can_edit %}<br><small>メモ：{{ r.t.memo|truncatechars:60 }}</small>{% endif %}
+{% if r.t.amount is not None %}<br><small>金額：{{ r.amount }}円</small>{% endif %}</td>
+<td><span class="tag f-{{ r.t.field }}">{{ r.t.field }}</span>{% for tg in r.tags %} <a class="tag free" href="?tag={{ tg.id }}">{{ tg.name }}</a>{% endfor %}</td>
+<td>{{ r.t.assignee|default:"—" }}</td>
+<td>{% if can_edit %}<form method="post" action="{% url 'tasks:status' r.t.id %}">{% csrf_token %}<input type="hidden" name="back" value="{{ query }}">
+<select name="status" aria-label="状態" onchange="this.form.submit()">{% for v,l in status_choices %}<option value="{{ v }}"{% if r.t.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<noscript><button>変える</button></noscript></form>{% else %}{{ r.t.get_status_display }}{% endif %}</td>
+{% if can_edit %}<td class="edit"><a href="{% url 'tasks:edit' r.t.id %}">編集</a></td>{% endif %}
+</tr>
+{% empty %}
+<tr><td colspan="6" class="muted">この条件のタスクはありません。</td></tr>
+{% endfor %}
+</tbody></table>
+</div>
+
+<form class="card" method="get" action="{% url 'tasks:export_ics' %}" id="ics">
+<h2 style="margin-top:0">カレンダーへ書き出す（.ics）</h2>
+{% for k,v in chosen.items %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<p style="margin:0 0 6px">いまの絞り込みで出ている、完了していないタスクを書き出します。Googleカレンダー・Outlookに取り込めます。同期はしません（変えたら書き出し直してください）。繰り返しのタスクは1年先までの回を入れます。</p>
+<small>担当・社内メモ・金額は、初期設定では入れません。入れたいものだけ選んでください。</small><br>
+<label style="display:inline;font-weight:400"><input type="checkbox" name="with_assignee" value="1"> 担当</label>
+<label style="display:inline;font-weight:400;margin-left:10px"><input type="checkbox" name="with_memo" value="1"> 社内メモ</label>
+<label style="display:inline;font-weight:400;margin-left:10px"><input type="checkbox" name="with_amount" value="1"> 金額</label>
+<div style="margin-top:8px"><button class="primary">書き出す</button></div>
+<small>同じタスクは毎回同じID（UID）で書き出すので、取り込み直したときに重複しにくくしてあります。取り込む側が同じIDの予定をどう扱うかは、カレンダーのアプリによります。</small>
+</form>
+{% endblock %}

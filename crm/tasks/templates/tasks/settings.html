@@ -1,0 +1,32 @@
+{% extends "tasks/base.html" %}
+{% block content %}
+<h1>設定</h1>
+<form class="card" method="post">{% csrf_token %}<input type="hidden" name="which" value="company">
+<h2 style="margin-top:0">会社の条件</h2>
+<p class="muted" style="margin:0">法定の期限を取り込むときに使います。変えても、すでに入っているタスクは変わりません。</p>
+{{ cform.as_div }}
+<p><button class="primary">保存</button></p>
+</form>
+
+<form class="card" method="post" id="notify">{% csrf_token %}<input type="hidden" name="which" value="notify">
+<h2 style="margin-top:0">毎週月曜の通知</h2>
+<p class="muted" style="margin:0">今後30日以内に期限がある未完了のタスクを、月曜にまとめて1通送る想定です。<strong>この試作では送信しません。</strong>宛先は会社で1つです。金額・社内メモ・担当は入れません。</p>
+{{ nform.as_div }}
+{% if ns.last_error %}<p class="notice err">前回の送信に失敗しました（{{ ns.last_error }}）。続けて{{ max_fails }}回失敗すると、通知は自動でオフになります。</p>{% endif %}
+<p><button class="primary">保存</button></p>
+<details><summary>今日の時点の中身（見本）</summary><pre style="white-space:pre-wrap;font-size:13px">件名：{{ preview_subject }}
+
+{{ preview_body }}</pre></details>
+</form>
+
+<div class="card">
+<h2 style="margin-top:0">タグ</h2>
+{% for tg in tags %}
+<div style="display:flex;gap:8px;align-items:center;margin:4px 0">
+<form method="post" action="{% url 'tasks:tag_rename' tg.id %}" style="display:flex;gap:6px;flex:1">{% csrf_token %}<input name="name" value="{{ tg.name }}" maxlength="20" aria-label="タグの名前"><button>名前を変える</button></form>
+<form method="post" action="{% url 'tasks:tag_delete' tg.id %}" onsubmit="return confirm('タグ「{{ tg.name|escapejs }}」を消します。タスクは消えません。')">{% csrf_token %}<button class="danger">消す</button></form>
+</div>
+{% empty %}<p class="muted">まだタグがありません。タスクの編集で付けられます。</p>{% endfor %}
+<small>同じ名前に変えると、2つのタグは1つにまとまります。</small>
+</div>
+{% endblock %}

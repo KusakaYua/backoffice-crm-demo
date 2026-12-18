@@ -1,0 +1,20 @@
+{% extends "tasks/base.html" %}
+{% block content %}
+<h1>{% if new %}タスクを追加{% else %}タスクを編集{% endif %}</h1>
+{% if info %}<p class="notice">元の項目：{{ info.title }}{% if info.needsCheck %}（要確認：{{ info.checkNote }}）{% endif %}{% if info.dueNote %}<br>{{ info.dueNote }}{% endif %}<br>法定の期限も、ここで自由に直せます。</p>{% endif %}
+<form class="card" method="post">{% csrf_token %}
+{{ form.non_field_errors }}
+<div class="grid" style="grid-template-columns:1fr 1fr">
+{% for f in form %}
+<div{% if f.name == "title" or f.name == "memo" or f.name == "tags_text" %} style="grid-column:1/-1"{% endif %}>
+<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>
+{% endfor %}
+</div>
+<p style="margin-top:12px"><button class="primary">保存</button> <a href="{% url 'tasks:dashboard' %}">戻る</a></p>
+<small>繰り返しのタスクを「完了」にすると、次の回（毎週は7日後、毎月は翌月の同じ日。月末は翌月の月末）が1つできます。</small>
+</form>
+{% if task %}
+<form method="post" action="{% url 'tasks:delete' task.id %}" onsubmit="return confirm('このタスクを削除します。元に戻せません。')">{% csrf_token %}
+<button class="danger">このタスクを削除</button></form>
+{% endif %}
+{% endblock %}

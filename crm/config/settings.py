@@ -42,12 +42,15 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
-# 管理画面（django.contrib.admin）は入れない。ログインと権限も作らない（仕様 7・8章）
+# 管理画面（django.contrib.admin）は入れない（仕様 7章）。
+# 相談CRMデモにはログインが無い。ログインは法人タスク（tasks、Issue #3）だけで使う
 INSTALLED_APPS = [
+    "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "consult",
+    "tasks",
 ]
 
 MIDDLEWARE = [
@@ -55,6 +58,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -70,6 +74,7 @@ TEMPLATES = [
             # autoescape は既定（オン）のまま。切らない
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
         },
@@ -123,6 +128,20 @@ CONSULT_BODY_MAX = 1000
 CONSULT_RATE_PER_SESSION = (5, 10 * 60)   # 1つのブラウザから 10分に5件まで
 CONSULT_RATE_GLOBAL = (300, 60 * 60)      # 全体で 1時間に300件まで
 CONSULT_KEEP_SECONDS = SESSION_COOKIE_AGE  # 自分の入力を残す時間
+
+# 法人タスク（Issue #3）
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/tasks/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"
+TASKS_LOGIN_FAIL_LIMIT = (5, 10 * 60)  # 同じ名前と接続元から 10分に5回失敗したら止める
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+]
+# 毎週月曜の通知。本番送信はしない。既定では送らず、送る場合もメールは画面（標準出力）に出すだけ
+TASKS_DIGEST_SEND = env_bool("TASKS_DIGEST_SEND", False)
+TASKS_DIGEST_FROM = os.environ.get("TASKS_DIGEST_FROM", "noreply@backoffice-crm-demo.invalid")
+EMAIL_BACKEND = os.environ.get("DJANGO_EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 
 LOGGING = {
     "version": 1,

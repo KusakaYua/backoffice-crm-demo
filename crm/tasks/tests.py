@@ -1,0 +1,438 @@
+from datetime import date, datetime, timezone as dt_timezone
+from unittest import mock
+
+from django.contrib.auth import get_user_model
+from django.core import mail
+from django.core.cache import cache
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from . import notify, services
+from .models import (ROLE_EDITOR, ROLE_VIEWER, VISIBILITY_PRIVATE, Company, Membership, NotificationSetting, Tag,
+                     Task)
+
+PW = "correct-horse-battery-1"
+TODAY = date(2026, 12, 18)  # 金曜
+
+
+def make_company(name="A社", **kw):
+    return Company.objects.create(name=name, **kw)
+
+
+def make_user(company, username, role):
+    u = get_user_model().objects.create_user(username=username, password=PW)
+    Membership.objects.create(user=u, company=company, role=role)
+    return u
+
+
+class Base(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.c = make_company(fiscal_month=3, employees="10-49", withholding_special=False)
+        self.editor = make_user(self.c, "ed", ROLE_EDITOR)
+        self.viewer = make_user(self.c, "vw", ROLE_VIEWER)
+        self.t1 = Task.objects.create(company=self.c, owner=self.editor, title="請求書", field="総務",
+                                      due_date=date(2026, 12, 25), assignee="佐藤", amount=50000, memo="社内だけ")
+
+    def login(self, user):
+        self.client.force_login(user)
+
+
+class AccessTests(Base):
+    def test_login_required(self):
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("/accounts/login/", r["Location"])
+
+    def test_viewer_sees_list_without_edit_controls(self):
+        self.login(self.viewer)
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertContains(r, "請求書")
+        self.assertContains(r, "閲覧専用")
+        self.assertNotContains(r, 'id="quick"')
+        self.assertNotContains(r, reverse("tasks:edit", args=[self.t1.id]))
+        self.assertNotContains(r, "社内だけ")  # 社内メモは閲覧では一覧に出さない
+
+    def test_viewer_cannot_change_anything(self):
+        self.login(self.viewer)
+        posts = [
+            (reverse("tasks:quick_add"), {"title": "x", "field": "総務", "repeat": "none"}),
+            (reverse("tasks:new"), {"title": "x"}),
+            (reverse("tasks:edit", args=[self.t1.id]), {"title": "x"}),
+            (reverse("tasks:delete", args=[self.t1.id]), {}),
+            (reverse("tasks:status", args=[self.t1.id]), {"status": "done"}),
+            (reverse("tasks:import_legal"), {}),
+            (reverse("tasks:settings"), {"which": "company"}),
+        ]
+        for url, data in posts:
+            self.assertEqual(self.client.post(url, data).status_code, 403, url)
+        for url in (reverse("tasks:new"), reverse("tasks:edit", args=[self.t1.id]), reverse("tasks:settings")):
+            self.assertEqual(self.client.get(url).status_code, 403, url)
+        self.t1.refresh_from_db()
+        self.assertEqual((self.t1.title, self.t1.status), ("請求書", "todo"))
+        self.assertEqual(Task.objects.count(), 1)
+
+    def test_private_tasks_hidden_from_viewer(self):
+        """将来の個人タスク（所有者だけ）は、法人閲覧には誰のものでも見えない。編集者は自分のものだけ見える。"""
+        other_editor = make_user(self.c, "ed2", ROLE_EDITOR)
+        Task.objects.create(company=self.c, owner=self.editor, title="私のメモA", field="総務", visibility=VISIBILITY_PRIVATE)
+        Task.objects.create(company=self.c, owner=self.viewer, title="私のメモB", field="総務", visibility=VISIBILITY_PRIVATE)
+        vm, em, e2 = self.viewer.membership, self.editor.membership, other_editor.membership
+        self.assertEqual({t.title for t in services.visible_tasks(vm)}, {"請求書"})
+        self.assertEqual({t.title for t in services.visible_tasks(em)}, {"請求書", "私のメモA"})
+        self.assertEqual({t.title for t in services.visible_tasks(e2)}, {"請求書"})
+        self.login(self.viewer)
+        self.assertNotContains(self.client.get(reverse("tasks:dashboard")), "私のメモ")
+        self.assertNotIn("私のメモ", self.client.get(reverse("tasks:export_ics")).content.decode())
+
+    def test_other_company_invisible(self):
+        c2 = make_company("B社")
+        e2 = make_user(c2, "b-ed", ROLE_EDITOR)
+        self.login(e2)
+        self.assertNotContains(self.client.get(reverse("tasks:dashboard")), "請求書")
+        self.assertEqual(self.client.get(reverse("tasks:edit", args=[self.t1.id])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("tasks:delete", args=[self.t1.id])).status_code, 404)
+        self.assertTrue(Task.objects.filter(pk=self.t1.pk).exists())
+
+    def test_user_without_company_forbidden(self):
+        u = get_user_model().objects.create_user(username="lone", password=PW)
+        self.login(u)
+        self.assertEqual(self.client.get(reverse("tasks:dashboard")).status_code, 403)
+
+
+class LoginTests(Base):
+    def test_login_and_throttle(self):
+        url = reverse("login")
+        r = self.client.post(url, {"username": "vw", "password": PW})
+        self.assertEqual(r.status_code, 302)
+        self.client.logout()
+        for _ in range(5):
+            self.assertEqual(self.client.post(url, {"username": "ed", "password": "wrong"}).status_code, 200)
+        r = self.client.post(url, {"username": "ed", "password": PW})
+        self.assertEqual(r.status_code, 429)  # 正しいパスワードでも、しばらくは受け付けない
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_logout_is_post(self):
+        self.login(self.editor)
+        self.client.post(reverse("logout"))
+        self.assertEqual(self.client.get(reverse("tasks:dashboard")).status_code, 302)
+
+
+class EditTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.login(self.editor)
+
+    def test_quick_add(self):
+        r = self.client.post(reverse("tasks:quick_add"), {"title": "棚の整理", "due_date": "2027-01-10", "field": "総務",
+                                                          "repeat": "none", "back": "field=総務&evil=1"})
+        self.assertEqual(r.status_code, 302)
+        self.assertNotIn("evil", r["Location"])
+        t = Task.objects.get(title="棚の整理")
+        self.assertEqual((t.company, t.owner, t.due_date, t.kind), (self.c, self.editor, date(2027, 1, 10), "own"))
+
+    def test_quick_add_repeat_needs_due(self):
+        self.client.post(reverse("tasks:quick_add"), {"title": "x", "field": "総務", "repeat": "weekly"})
+        self.assertFalse(Task.objects.filter(title="x").exists())
+
+    def test_full_add_with_tags_and_edit(self):
+        data = {"title": "保険の更新", "kind": "own", "field": "総務", "due_date": "2027-02-01", "status": "todo",
+                "assignee": "", "amount": "120000", "memo": "見積を2社", "repeat": "none", "tags_text": "保険、車 保険"}
+        self.assertEqual(self.client.post(reverse("tasks:new"), data).status_code, 302)
+        t = Task.objects.get(title="保険の更新")
+        self.assertEqual(sorted(x.name for x in t.tags.all()), ["保険", "車"])
+        self.assertEqual(t.amount, 120000)
+        data.update(title="保険の更新（2社比較）", tags_text="保険", assignee="田中")
+        self.client.post(reverse("tasks:edit", args=[t.id]), data)
+        t.refresh_from_db()
+        self.assertEqual((t.title, t.assignee, [x.name for x in t.tags.all()]), ("保険の更新（2社比較）", "田中", ["保険"]))
+
+    def test_legal_task_is_freely_editable(self):
+        services.import_legal(self.c, TODAY, owner=self.editor)
+        t = Task.objects.get(source_item_id="d19")
+        data = {"title": "決算の申告（税理士へ依頼）", "kind": "legal", "field": "税務", "due_date": "2027-05-20",
+                "status": "doing", "assignee": "", "amount": "", "memo": "", "repeat": "none", "tags_text": "決算"}
+        self.client.post(reverse("tasks:edit", args=[t.id]), data)
+        t.refresh_from_db()
+        self.assertEqual((t.title, t.due_date, t.status), ("決算の申告（税理士へ依頼）", date(2027, 5, 20), "doing"))
+
+    def test_delete(self):
+        self.client.post(reverse("tasks:delete", args=[self.t1.id]))
+        self.assertFalse(Task.objects.filter(pk=self.t1.pk).exists())
+        self.assertEqual(self.client.get(reverse("tasks:delete", args=[self.t1.id])).status_code, 405)
+
+    def test_status_inline(self):
+        self.client.post(reverse("tasks:status", args=[self.t1.id]), {"status": "doing"})
+        self.t1.refresh_from_db()
+        self.assertEqual(self.t1.status, "doing")
+        self.assertEqual(self.client.post(reverse("tasks:status", args=[self.t1.id]), {"status": "zzz"}).status_code, 400)
+
+    def test_tag_rename_merge_delete(self):
+        a, b = Tag.objects.create(company=self.c, name="経費"), Tag.objects.create(company=self.c, name="けいひ")
+        self.t1.tags.add(b)
+        self.client.post(reverse("tasks:tag_rename", args=[b.id]), {"name": "経費"})
+        self.assertFalse(Tag.objects.filter(pk=b.pk).exists())
+        self.assertEqual([x.name for x in self.t1.tags.all()], ["経費"])
+        self.client.post(reverse("tasks:tag_delete", args=[a.id]))
+        self.assertTrue(Task.objects.filter(pk=self.t1.pk).exists())
+        self.assertEqual(self.t1.tags.count(), 0)
+
+    def test_settings_company_and_notification(self):
+        url = reverse("tasks:settings")
+        self.client.post(url, {"which": "company", "c-name": "A社", "c-fiscal_month": "9", "c-employees": "50-100"})
+        self.c.refresh_from_db()
+        self.assertEqual((self.c.fiscal_month, self.c.employees), (9, "50-100"))
+        r = self.client.post(url, {"which": "notify", "n-enabled": "on", "n-recipient": ""})
+        self.assertContains(r, "宛先を入れてください")
+        self.client.post(url, {"which": "notify", "n-enabled": "on", "n-recipient": "office@example.com"})
+        self.assertTrue(NotificationSetting.objects.get(company=self.c).enabled)
+
+
+class FilterTests(Base):
+    def setUp(self):
+        super().setUp()
+        tag = Tag.objects.create(company=self.c, name="月次")
+        self.t2 = Task.objects.create(company=self.c, title="給与計算", field="労務", due_date=date(2027, 2, 10))
+        self.t2.tags.add(tag)
+        self.t3 = Task.objects.create(company=self.c, title="規程の見直し", field="総務", due_date=None)
+        self.t4 = Task.objects.create(company=self.c, title="終わった件", field="税務", due_date=date(2026, 12, 1), status="done")
+        self.t5 = Task.objects.create(company=self.c, title="過ぎた件", field="税務", due_date=date(2026, 12, 1))
+        self.t6 = Task.objects.create(company=self.c, title="来年の件", field="税務", due_date=date(2027, 6, 1), status="doing")
+        self.tag = tag
+
+    def titles(self, **params):
+        qs, _ = services.filter_tasks(services.visible_tasks(self.editor.membership), params, TODAY)
+        return {t.title for t in qs}
+
+    def test_default_hides_done(self):
+        self.assertEqual(self.titles(), {"請求書", "給与計算", "規程の見直し", "過ぎた件", "来年の件"})
+        self.assertIn("終わった件", self.titles(status="all"))
+        self.assertEqual(self.titles(status="done"), {"終わった件"})
+        self.assertEqual(self.titles(status="doing"), {"来年の件"})
+
+    def test_field_assignee_tag(self):
+        self.assertEqual(self.titles(field="労務"), {"給与計算"})
+        self.assertEqual(self.titles(assignee="佐藤"), {"請求書"})
+        self.assertNotIn("請求書", self.titles(assignee="-"))
+        self.assertEqual(self.titles(tag=str(self.tag.id)), {"給与計算"})
+
+    def test_near(self):
+        self.assertEqual(self.titles(near="red"), {"請求書", "過ぎた件"})
+        self.assertEqual(self.titles(near="yellow"), {"給与計算"})
+        self.assertEqual(self.titles(near="later"), {"来年の件"})
+        self.assertEqual(self.titles(near="none"), {"規程の見直し"})
+
+    def test_bad_values_ignored(self):
+        self.assertEqual(self.titles(field="zzz", near="x", tag="abc", status="??"), self.titles())
+
+    def test_dashboard_page(self):
+        self.login(self.editor)
+        r = self.client.get(reverse("tasks:dashboard"), {"field": "労務"})
+        self.assertContains(r, "給与計算")
+        self.assertNotContains(r, "請求書</strong>")
+
+
+class RepeatTests(Base):
+    def test_add_month(self):
+        cases = [(date(2027, 1, 31), date(2027, 2, 28)), (date(2027, 2, 28), date(2027, 3, 31)),
+                 (date(2027, 1, 30), date(2027, 2, 28)), (date(2027, 1, 10), date(2027, 2, 10)),
+                 (date(2027, 12, 15), date(2028, 1, 15)), (date(2028, 1, 31), date(2028, 2, 29))]
+        for a, b in cases:
+            self.assertEqual(services.add_month(a), b, a)
+
+    def test_complete_creates_next_once(self):
+        t = Task.objects.create(company=self.c, title="週報", field="総務", due_date=date(2026, 12, 21), repeat="weekly")
+        t.tags.add(Tag.objects.create(company=self.c, name="定例"))
+        nxt = services.complete(t)
+        self.assertEqual((nxt.due_date, nxt.status, nxt.series), (date(2026, 12, 28), "todo", t.series))
+        self.assertEqual([x.name for x in nxt.tags.all()], ["定例"])
+        t.status = "todo"
+        t.save()
+        self.assertIsNone(services.complete(t))  # 完了を付け外ししても二重に作らない
+        self.assertEqual(Task.objects.filter(series=t.series).count(), 2)
+
+    def test_complete_monthly_via_inline_status(self):
+        self.login(self.editor)
+        t = Task.objects.create(company=self.c, title="月末締め", field="税務", due_date=date(2027, 1, 31), repeat="monthly")
+        self.client.post(reverse("tasks:status", args=[t.id]), {"status": "done"})
+        self.assertTrue(Task.objects.filter(series=t.series, due_date=date(2027, 2, 28), status="todo").exists())
+
+    def test_non_repeating_complete(self):
+        self.assertIsNone(services.complete(self.t1))
+        self.assertEqual(Task.objects.count(), 1)
+
+
+class ImportLegalTests(Base):
+    def test_import_is_idempotent_and_uses_profile(self):
+        made = services.import_legal(self.c, TODAY, owner=self.editor)
+        self.assertTrue(made)
+        self.assertEqual(services.import_legal(self.c, TODAY), [])
+        ids = set(Task.objects.filter(kind="legal").values_list("source_item_id", flat=True))
+        self.assertIn("d19", ids)
+        # 法人デモでは外す・要確認・起きたら枠の項目は入れない
+        from consult import demo_data
+        for i in ids:
+            self.assertEqual(demo_data.item(i)["bucket"], "annual")
+        d33 = Task.objects.get(source_item_id="d33")
+        self.assertTrue(d33.title.endswith("（確認日）"))
+        self.assertEqual(d33.due_date, date(2027, 8, 31))
+        self.assertEqual(Task.objects.get(source_item_id="d19").due_date, date(2027, 5, 31))
+
+    def test_monthly_items_repeat(self):
+        services.import_legal(self.c, TODAY)
+        monthly = Task.objects.filter(kind="legal", repeat="monthly")
+        self.assertTrue(monthly.exists())
+
+    def test_done_item_can_be_imported_again(self):
+        services.import_legal(self.c, TODAY)
+        Task.objects.filter(source_item_id="d19").update(status="done")
+        again = services.import_legal(self.c, TODAY)
+        self.assertEqual([t.source_item_id for t in again], ["d19"])
+
+    def test_withholding_special_changes_items(self):
+        services.import_legal(self.c, TODAY)
+        normal = set(Task.objects.values_list("source_item_id", flat=True))
+        c2 = make_company("C社", fiscal_month=3, employees="10-49", withholding_special=True)
+        services.import_legal(c2, TODAY)
+        special = set(Task.objects.filter(company=c2).values_list("source_item_id", flat=True))
+        self.assertNotEqual(normal - {""}, special)
+
+
+class IcsTests(Base):
+    NOW = datetime(2026, 12, 18, 0, 0, tzinfo=dt_timezone.utc)
+
+    def ics(self, tasks, **opts):
+        return services.build_ics(tasks, TODAY, services.IcsOptions(**opts), now=self.NOW)
+
+    def test_basic_event_and_privacy_default(self):
+        s = self.ics([self.t1])
+        self.assertIn("BEGIN:VCALENDAR\r\n", s)
+        self.assertIn("DTSTART;VALUE=DATE:20261225", s)
+        self.assertIn("DTEND;VALUE=DATE:20261226", s)
+        self.assertIn(f"UID:{self.t1.series}-20261225@", s)
+        for secret in ("社内だけ", "50,000", "佐藤"):
+            self.assertNotIn(secret, s)
+
+    def test_opt_in_fields(self):
+        s = self.ics([self.t1], assignee=True, memo=True, amount=True).replace("\r\n ", "")
+        for v in ("担当：佐藤", "メモ：社内だけ", "金額：50\\,000円"):
+            self.assertIn(v, s)
+
+    def test_done_and_undated_skipped(self):
+        done = Task.objects.create(company=self.c, title="済", field="総務", due_date=date(2027, 1, 5), status="done")
+        nodue = Task.objects.create(company=self.c, title="日付なし", field="総務")
+        s = self.ics([done, nodue])
+        self.assertNotIn("BEGIN:VEVENT", s)
+
+    def test_uid_stable_across_completion(self):
+        """繰り返しの次の回は同じ series なので、書き出し直しても同じ日の予定は同じ UID になる。"""
+        t = Task.objects.create(company=self.c, title="週報", field="総務", due_date=date(2026, 12, 21), repeat="weekly")
+        before = self.ics([t])
+        self.assertEqual(before.count("BEGIN:VEVENT"), len(services.occurrences(t, TODAY)))
+        self.assertGreater(before.count("BEGIN:VEVENT"), 50)
+        nxt = services.complete(t)
+        after = self.ics([t, nxt])
+        uid = f"UID:{t.series}-20261228@"
+        self.assertIn(uid, before)
+        self.assertIn(uid, after)
+        self.assertNotIn(f"UID:{t.series}-20261221@", after)
+
+    def test_escape_and_fold(self):
+        t = Task.objects.create(company=self.c, title="A,B;C\\D\n改行" + "あ" * 40, field="総務", due_date=date(2027, 1, 5))
+        s = self.ics([t])
+        for line in s.split("\r\n"):
+            self.assertLessEqual(len(line.encode("utf-8")), 75)
+        self.assertIn("A\\,B\\;C\\\\D\\n改行", s.replace("\r\n ", ""))
+
+    def test_export_view_follows_filters(self):
+        Task.objects.create(company=self.c, title="給与計算", field="労務", due_date=date(2027, 1, 10))
+        self.login(self.viewer)
+        r = self.client.get(reverse("tasks:export_ics"), {"field": "労務"})
+        self.assertEqual(r["Content-Type"], "text/calendar; charset=utf-8")
+        self.assertIn("attachment;", r["Content-Disposition"])
+        body = r.content.decode()
+        self.assertIn("給与計算", body)
+        self.assertNotIn("請求書", body)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class NotifyTests(Base):
+    MONDAY = date(2026, 12, 21)
+
+    def setUp(self):
+        super().setUp()
+        self.ns = NotificationSetting.objects.create(company=self.c, enabled=True, recipient="office@example.com")
+        Task.objects.create(company=self.c, title="遠い件", field="総務", due_date=date(2027, 3, 1))
+        Task.objects.create(company=self.c, title="済んだ件", field="総務", due_date=date(2026, 12, 22), status="done")
+        Task.objects.create(company=self.c, title="過ぎた件", field="総務", due_date=date(2026, 12, 1))
+        Task.objects.create(company=self.c, owner=self.editor, title="私の件", field="総務", due_date=date(2026, 12, 22),
+                            visibility=VISIBILITY_PRIVATE)
+
+    def test_digest_content(self):
+        subject, body = notify.build_digest(self.c, self.MONDAY)
+        self.assertIn("2件", subject)
+        self.assertIn("請求書", body)
+        self.assertIn("過ぎた件", body)
+        for x in ("遠い件", "済んだ件", "私の件", "社内だけ", "50000", "50,000", "佐藤"):
+            self.assertNotIn(x, body)
+        self.assertIn("止めるには", body)
+
+    def test_monday_only_and_dry_run_by_default(self):
+        self.assertFalse(notify.run_weekly(TODAY).previews)  # 金曜は何もしない
+        res = notify.run_weekly(self.MONDAY)
+        self.assertEqual(len(res.previews), 1)
+        self.assertEqual(len(mail.outbox), 0)  # 既定では送らない
+        self.ns.refresh_from_db()
+        self.assertIsNone(self.ns.last_sent_on)
+
+    def test_send_once_per_week(self):
+        res = notify.run_weekly(self.MONDAY, send=True)
+        self.assertEqual(res.sent, [self.c])
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["office@example.com"])
+        res = notify.run_weekly(date(2026, 12, 23), send=True, force=True)
+        self.assertEqual(res.skipped[0][1], "今週は送信済み")
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_disabled_or_no_recipient(self):
+        self.ns.enabled = False
+        self.ns.save()
+        self.assertFalse(notify.run_weekly(self.MONDAY, send=True).sent)
+        self.ns.enabled, self.ns.recipient = True, ""
+        self.ns.save()
+        self.assertEqual(notify.run_weekly(self.MONDAY, send=True).skipped[0][1], "宛先が空")
+
+    def test_failures_recorded_then_auto_off(self):
+        with mock.patch("tasks.notify.send_mail", side_effect=OSError("smtp down")):
+            for i, monday in enumerate([date(2026, 12, 21), date(2026, 12, 28), date(2027, 1, 4)], 1):
+                res = notify.run_weekly(monday, send=True)
+                self.assertEqual(len(res.failed), 1)
+                self.ns.refresh_from_db()
+                self.assertEqual(self.ns.fail_count, i)
+                # 同じ週は再送しない
+                self.assertFalse(notify.run_weekly(monday, send=True, force=True).failed)
+        self.assertFalse(self.ns.enabled)
+        self.assertIn("OSError", self.ns.last_error)
+
+    def test_command_dry_run(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+        out = StringIO()
+        call_command("send_weekly_digest", "--force", "--send", stdout=out)
+        self.assertIn("TASKS_DIGEST_SEND が False", out.getvalue())
+        self.assertEqual(len(mail.outbox), 0)
+
+
+class SeedTests(TestCase):
+    def test_seed(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+        with mock.patch.dict("os.environ", {"TASKS_DEMO_EDITOR_PASSWORD": "editor-pass-123456", "TASKS_DEMO_VIEWER_PASSWORD": "viewer-pass-123456"}):
+            call_command("seed_company_demo", stdout=StringIO())
+            call_command("seed_company_demo", stdout=StringIO())
+        self.assertEqual(Company.objects.count(), 1)
+        self.assertTrue(self.client.login(username="demo-viewer", password="viewer-pass-123456"))
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertContains(r, "見本株式会社")
