@@ -113,6 +113,7 @@ class ViewerPrivacyTests(Base):
     def test_list_hides_amount_and_memo(self):
         r = self.client.get(reverse("tasks:dashboard"))
         self.assertContains(r, "請求書")
+        self.assertContains(r, "<td>佐藤</td>", html=False)  # 担当は見せる（Issue #5）
         for x in ("社内だけ", "50,000", "50000", "金額："):
             self.assertNotContains(r, x)
         self.assertNotContains(r, 'name="with_amount"')
@@ -176,6 +177,72 @@ class CsvTests(Base):
         for r in rows[2:]:
             for col in (1, 5, 7):
                 self.assertTrue(r[col].startswith("'"), r)
+
+
+class TrashPurgeTests(Base):
+    """ゴミ箱へ移してから30日を過ぎたら自動で完全に削除する（Issue #5）。"""
+
+    NOW = datetime(2027, 1, 31, 12, 0, tzinfo=dt_timezone.utc)
+
+    def trashed(self, title, ago):
+        return Task.objects.create(company=self.c, title=title, field="総務", deleted_at=self.NOW - ago)
+
+    def test_purge_boundary(self):
+        from datetime import timedelta as td
+        keep = [self.trashed("29日", td(days=29)), self.trashed("29日23時間", td(days=29, hours=23, minutes=59)),
+                self.trashed("ちょうど30日", td(days=30))]
+        gone = [self.trashed("30日と1分", td(days=30, minutes=1)), self.trashed("45日", td(days=45))]
+        self.assertEqual(services.purge_trash(self.NOW), 2)
+        for t in keep:
+            self.assertTrue(Task.objects.filter(pk=t.pk).exists(), t.title)
+        for t in gone:
+            self.assertFalse(Task.objects.filter(pk=t.pk).exists(), t.title)
+        self.assertTrue(Task.objects.filter(pk=self.t1.pk).exists())  # ゴミ箱に入っていないものは消さない
+
+    def test_purge_only_given_company(self):
+        from datetime import timedelta as td
+        c2 = make_company("B社")
+        other = Task.objects.create(company=c2, title="B社の古いゴミ", field="総務", deleted_at=self.NOW - td(days=40))
+        mine = self.trashed("A社の古いゴミ", td(days=40))
+        services.purge_trash(self.NOW, self.c)
+        self.assertFalse(Task.objects.filter(pk=mine.pk).exists())
+        self.assertTrue(Task.objects.filter(pk=other.pk).exists())
+
+    def test_trash_page_purges_and_shows_deadline(self):
+        from datetime import timedelta as td
+        from django.utils import timezone as dj_tz
+        now = dj_tz.now()
+        old = Task.objects.create(company=self.c, title="古いゴミ", field="総務", deleted_at=now - td(days=31))
+        new = Task.objects.create(company=self.c, title="新しいゴミ", field="総務", deleted_at=now - td(days=1))
+        self.login(self.editor)
+        r = self.client.get(reverse("tasks:trash"))
+        self.assertContains(r, "30日")
+        self.assertContains(r, "自動で削除される日時")
+        self.assertContains(r, "新しいゴミ")
+        self.assertNotContains(r, "古いゴミ")
+        self.assertFalse(Task.objects.filter(pk=old.pk).exists())
+        self.assertTrue(Task.objects.filter(pk=new.pk).exists())
+
+    def test_restore_within_30_days(self):
+        from datetime import timedelta as td
+        from django.utils import timezone as dj_tz
+        t = Task.objects.create(company=self.c, title="戻すゴミ", field="総務", deleted_at=dj_tz.now() - td(days=29))
+        self.login(self.editor)
+        self.client.post(reverse("tasks:restore", args=[t.id]))
+        t.refresh_from_db()
+        self.assertIsNone(t.deleted_at)
+
+    def test_command(self):
+        from datetime import timedelta as td
+        from io import StringIO
+
+        from django.core.management import call_command
+        from django.utils import timezone as dj_tz
+        Task.objects.create(company=self.c, title="古いゴミ", field="総務", deleted_at=dj_tz.now() - td(days=31))
+        out = StringIO()
+        call_command("purge_trash", stdout=out)
+        self.assertIn("完全に削除: 1件", out.getvalue())
+        self.assertFalse(Task.objects.filter(title="古いゴミ").exists())
 
 
 class LoginTests(Base):

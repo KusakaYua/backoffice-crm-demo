@@ -1,14 +1,16 @@
 {% extends "tasks/base.html" %}
 {% block content %}
 <h1>ゴミ箱</h1>
-<p class="muted">削除したタスクはここに入ります。一覧・書き出し・通知には出ません。「戻す」で一覧に戻せます。ゴミ箱は自動では空になりません。</p>
+<p class="muted">削除したタスクはここに入ります。一覧・書き出し・通知には出ません。「戻す」で一覧に戻せます。</p>
+<p class="notice" id="keep">ゴミ箱へ移してから<strong>{{ keep_days }}日</strong>を過ぎたタスクは、自動で完全に削除され、戻せなくなります。各行の「自動で削除される日時」までに戻してください。</p>
 <div class="card">
 <table id="trash">
-<thead><tr><th>削除した日時</th><th>タスク</th><th>期限</th><th></th><th>完全に削除（元に戻せません）</th></tr></thead>
+<thead><tr><th>削除した日時</th><th>自動で削除される日時</th><th>タスク</th><th>期限</th><th></th><th>完全に削除（元に戻せません）</th></tr></thead>
 <tbody>
-{% for t in tasks %}
+{% for r in rows %}{% with t=r.t %}
 <tr data-id="{{ t.id }}">
 <td style="white-space:nowrap">{{ t.deleted_at|date:"Y/n/j H:i" }}</td>
+<td style="white-space:nowrap">{{ r.purge_at|date:"Y/n/j H:i" }}以降</td>
 <td><strong>{{ t.title }}</strong>{% if t.kind == "legal" %} <span class="tag legal">法定の期限</span>{% endif %}</td>
 <td style="white-space:nowrap">{{ t.due_date|date:"Y/n/j"|default:"期限なし" }}</td>
 <td><form method="post" action="{% url 'tasks:restore' t.id %}">{% csrf_token %}<input type="hidden" name="next" value="trash"><button class="primary">戻す</button></form></td>
@@ -16,7 +18,7 @@
 <input name="confirm_title" placeholder="タスク名をそのまま入力" aria-label="確認のためタスク名を入力" autocomplete="off" style="max-width:16em">
 <button class="danger">完全に削除</button></form></td>
 </tr>
-{% empty %}<tr><td colspan="5" class="muted">ゴミ箱は空です。</td></tr>{% endfor %}
+{% endwith %}{% empty %}<tr><td colspan="6" class="muted">ゴミ箱は空です。</td></tr>{% endfor %}
 </tbody></table>
 </div>
 <p><small>完全に削除するときは、確認のためタスク名をそのまま打ち込んでください。完全に削除したタスクは戻せません。</small></p>

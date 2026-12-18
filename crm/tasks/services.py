@@ -12,6 +12,25 @@ from .models import ROLE_VIEWER, VISIBILITY_COMPANY, VISIBILITY_PRIVATE, Tag, Ta
 # ---- 見える範囲 -------------------------------------------------------------
 
 
+TRASH_KEEP_DAYS = 30  # ゴミ箱へ移してから30日を過ぎたら自動で完全に削除する（Issue #5）
+
+
+def trash_deadline(task):
+    """この日時を過ぎると自動で完全に削除される。"""
+    return task.deleted_at + timedelta(days=TRASH_KEEP_DAYS)
+
+
+def purge_trash(now, company=None):
+    """ゴミ箱へ移してから30日を過ぎたタスクを完全に削除する。消した件数を返す。
+
+    company を渡せばその会社だけ（画面を開いたときに呼ぶ）。渡さなければ全社（管理コマンドから呼ぶ）。
+    """
+    qs = Task.objects.filter(deleted_at__isnull=False, deleted_at__lt=now - timedelta(days=TRASH_KEEP_DAYS))
+    if company is not None:
+        qs = qs.filter(company=company)
+    return qs.delete()[1].get("tasks.Task", 0)
+
+
 def trashed_tasks(membership):
     """ゴミ箱のタスク（編集者だけが見る）。会社全体のものと、自分が所有者のもの。"""
     return (Task.objects.filter(company=membership.company, deleted_at__isnull=False)

@@ -102,6 +102,7 @@ def _task(request, pk):
 @require_GET
 @member_required
 def dashboard(request):
+    services.purge_trash(timezone.now(), request.membership.company)
     today = timezone.localdate()
     base = services.visible_tasks(request.membership)
     qs, chosen = services.filter_tasks(base, request.GET, today)
@@ -214,7 +215,9 @@ def task_delete(request, pk):
 @require_GET
 @editor_required
 def trash(request):
-    return render(request, "tasks/trash.html", _ctx(request, tasks=services.trashed_tasks(request.membership)))
+    services.purge_trash(timezone.now(), request.membership.company)
+    rows = [{"t": t, "purge_at": services.trash_deadline(t)} for t in services.trashed_tasks(request.membership)]
+    return render(request, "tasks/trash.html", _ctx(request, rows=rows, keep_days=services.TRASH_KEEP_DAYS))
 
 
 @require_POST
