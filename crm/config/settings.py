@@ -118,6 +118,12 @@ X_FRAME_OPTIONS = "DENY"
 if env_bool("DJANGO_BEHIND_HTTPS_PROXY", False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
+# HSTS は https で問題なく動くことを確かめてから、短い値で始める（docs/deploy.md）。既定は 0（使わない）
+SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "0") or 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_HSTS_INCLUDE_SUBDOMAINS", False)
+SECURE_HSTS_PRELOAD = False
+# サブドメインへの適用と preload は、独自ドメインを持つまで使わない（取り消しにくいため）。その警告だけ止める
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
 # デモ用データ（カレンダーと共通）
 DEMO_ITEMS_PATH = Path(os.environ.get("DEMO_ITEMS_PATH", str(REPO_DIR / "data" / "items.json")))
@@ -147,5 +153,5 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
-    "root": {"handlers": ["console"], "level": "WARNING"},
+    "root": {"handlers": ["console"], "level": os.environ.get("DJANGO_LOG_LEVEL", "WARNING")},
 }
