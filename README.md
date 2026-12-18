@@ -26,6 +26,7 @@
 | `docs/notification-design.md` | 毎週月曜の通知の設計（本番送信はしない） |
 | `docs/legal/` | 利用規約・プライバシーポリシー・特定商取引法に基づく表示の下書き |
 | `docs/release-checklist.md` | 公開前チェックリスト |
+| `docs/official-check.md` | 期限情報の公式照合（52項目の根拠・確認日・対象・要確認の範囲） |
 | `docs/public/` | 公開文面・操作動画の台本・相談への道の文面 |
 | `docs/worklog.md` | 作業時間の記録 |
 
