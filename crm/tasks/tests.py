@@ -113,7 +113,7 @@ class ViewerPrivacyTests(Base):
     def test_list_hides_amount_and_memo(self):
         r = self.client.get(reverse("tasks:dashboard"))
         self.assertContains(r, "請求書")
-        self.assertContains(r, "<td>佐藤</td>", html=False)  # 担当は見せる（Issue #5）
+        self.assertContains(r, "</span>佐藤</td>", html=False)  # 担当は見せる（Issue #5）
         for x in ("社内だけ", "50,000", "50000", "金額："):
             self.assertNotContains(r, x)
         self.assertNotContains(r, 'name="with_amount"')

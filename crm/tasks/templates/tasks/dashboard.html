@@ -43,17 +43,17 @@
 <tbody>
 {% for r in rows %}
 <tr data-id="{{ r.t.id }}">
-<td style="white-space:nowrap">{% if r.t.due_date %}{{ r.t.due_date|date:"Y/n/j" }}<br><span class="tag u-{{ r.u.code }}">{% if r.days == 0 %}今日{% elif r.days > 0 %}あと{{ r.days }}日{% else %}{{ r.days|stringformat:"d"|slice:"1:" }}日過ぎ{% endif %}</span>{% else %}<span class="tag u-gray">期限なし</span>{% endif %}</td>
-<td><strong>{{ r.t.title }}</strong>
+<td class="due" style="white-space:nowrap">{% if r.t.due_date %}{{ r.t.due_date|date:"Y/n/j" }}<br><span class="tag u-{{ r.u.code }}">{% if r.days == 0 %}今日{% elif r.days > 0 %}あと{{ r.days }}日{% else %}{{ r.days|stringformat:"d"|slice:"1:" }}日過ぎ{% endif %}</span>{% else %}<span class="tag u-gray">期限なし</span>{% endif %}</td>
+<td class="title"><strong>{{ r.t.title }}</strong>
 {% if r.t.kind == "legal" %} <span class="tag legal">法定の期限</span>{% endif %}
 {% if r.info.needsCheck %} <span class="tag check" title="{{ r.info.checkNote }}">要確認</span>{% endif %}
 {% if r.t.repeat != "none" %} <small>（{{ r.t.get_repeat_display }}）</small>{% endif %}
 {% if r.info.dueNote %}<br><small>{{ r.info.dueNote }}</small>{% endif %}
 {% if r.t.memo and can_edit %}<br><small>メモ：{{ r.t.memo|truncatechars:60 }}</small>{% endif %}
 {% if r.t.amount is not None and can_edit %}<br><small>金額：{{ r.amount }}円</small>{% endif %}</td>
-<td><span class="tag f-{{ r.t.field }}">{{ r.t.field }}</span>{% for tg in r.tags %} <a class="tag free" href="?tag={{ tg.id }}">{{ tg.name }}</a>{% endfor %}</td>
-<td>{{ r.t.assignee|default:"—" }}</td>
-<td>{% if can_edit %}<form method="post" action="{% url 'tasks:status' r.t.id %}">{% csrf_token %}<input type="hidden" name="back" value="{{ query }}">
+<td class="tags"><span class="tag f-{{ r.t.field }}">{{ r.t.field }}</span>{% for tg in r.tags %} <a class="tag free" href="?tag={{ tg.id }}">{{ tg.name }}</a>{% endfor %}</td>
+<td class="who"><span class="m-label">担当：</span>{{ r.t.assignee|default:"—" }}</td>
+<td class="st">{% if can_edit %}<form method="post" action="{% url 'tasks:status' r.t.id %}">{% csrf_token %}<input type="hidden" name="back" value="{{ query }}">
 <select name="status" aria-label="状態" onchange="this.form.submit()">{% for v,l in status_choices %}<option value="{{ v }}"{% if r.t.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
 <noscript><button>変える</button></noscript></form>{% else %}{{ r.t.get_status_display }}{% endif %}</td>
 {% if can_edit %}<td class="edit"><a href="{% url 'tasks:edit' r.t.id %}">編集</a></td>{% endif %}
