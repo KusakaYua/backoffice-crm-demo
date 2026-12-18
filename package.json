@@ -1,0 +1,8 @@
+{
+  "name": "backoffice-crm-demo-checks",
+  "private": true,
+  "description": "カレンダー検査と期限計算の突き合わせに使う Playwright だけを入れる（CI 用）",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

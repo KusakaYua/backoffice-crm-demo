@@ -1,0 +1,28 @@
+{% extends "tasks/base.html" %}
+{% block title %}法人タスク（制作事例のデモ）{% endblock %}
+{% block content %}
+<h1>法人タスク</h1>
+{% if demo_mode %}
+<div class="card" id="demo-start" style="max-width:620px">
+<h2 style="margin-top:0">デモを試す</h2>
+{% if demo_limited %}<p class="notice err">デモの作成が続いたため、しばらく受け付けません。時間をおいてお試しください。</p>{% endif %}
+<p>このブラウザ専用の見本の会社（架空）を作って、編集者として入ります。ほかの人からは見えません。<strong>24時間で会社ごと消えます。</strong>パスワードは要りません。</p>
+<p class="muted">実際の会社のデータ、金額、社内メモ、人の名前などの個人情報は入れないでください。</p>
+<form method="post" action="{% url 'tasks:demo_start' %}">{% csrf_token %}<button class="primary">デモを始める</button></form>
+</div>
+{% endif %}
+{% if form %}
+<div class="card" style="max-width:420px">
+<h2 style="margin-top:0">ログイン</h2>
+{% if locked %}<p class="notice err">失敗が続いたため、しばらくログインを受け付けません。10分ほどたってからお試しください。</p>{% endif %}
+<form method="post" action="{% url 'login' %}">{% csrf_token %}
+{% if form.errors and not locked %}<p class="notice err">名前かパスワードが違います。</p>{% endif %}
+<label for="id_username">名前</label>{{ form.username }}
+<label for="id_password">パスワード</label>{{ form.password }}
+<input type="hidden" name="next" value="{{ next }}">
+<p><button class="primary">ログイン</button></p>
+</form>
+<small>アカウントを渡された方のための入口です。法人閲覧のアカウントは見るだけです。追加・編集は編集者のアカウントで入ります。</small>
+</div>
+{% endif %}
+{% endblock %}

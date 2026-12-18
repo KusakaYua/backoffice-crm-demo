@@ -1,0 +1,30 @@
+# Render の設定の下書き（Issue #6）。まだ登録も公開もしていない。docs/deploy.md
+# Render だけの機能はこのファイルの中に留め、アプリ（crm/）からは読まない（Issue #10、docs/migration.md）
+# 書き方は Render の公式文書と照らし合わせていない（未確認）。登録の前に確かめる。
+services:
+  - type: web
+    name: backoffice-crm-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r crm/requirements.txt
+    startCommand: crm/bin/start.sh
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true        # 新しく作る。.env の値は使い回さない
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false                # 公開ホスト名（例：xxxx.onrender.com）を登録時に入れる
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false                # https://公開ホスト名
+      - key: DJANGO_BEHIND_HTTPS_PROXY
+        value: "True"
+      - key: DJANGO_HSTS_SECONDS
+        value: "0"                 # https で動くのを確かめてから短い値で始める
+      - key: TASKS_DEMO_MODE
+        value: "True"              # 見本だけのデモとして公開する（Issue #7）。訪問者ごとに見本の会社を作る
+      - key: PUBLIC_CALENDAR_URL
+        sync: false                # カレンダー（Cloudflare Pages）の公開URL。決まってから入れる
+      - key: PUBLIC_CONTACT_URL
+        sync: false                # 本当の相談の受付先。決まるまで空（画面には「準備中」と出る）
+      - key: GA_MEASUREMENT_ID
+        sync: false                # Google アナリティクス 4 の測定ID（G-）。公開時に入れる。無ければ計測しない（Issue #10）
+      # DATABASE_URL は入れない。保存先を決めるまでは SQLite のまま（docs/deploy.md 1・docs/migration.md）
