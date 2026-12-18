@@ -24,7 +24,9 @@ const plan = {
   d6: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: ANY },
   d7: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: ANY },
   // A. 固定月日（条件なし）
-  d8: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
+  // dueNote・checkNote のうち公式情報で足したもの（2026-12-18 Issue #8。根拠は docs/official-check.md）
+  d8: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY,
+        dueNote: '令和9年1月1日以後は、市区町村に給与支払報告書を出すと、給与所得の源泉徴収票は税務署に出したものとみなされます（国税庁の案内）' },
   d23: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
   d24: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
   // A. 従業員がいる場合・毎月
@@ -41,7 +43,8 @@ const plan = {
   d32: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 10 }, cond: EMP },
   // B. 決算月で計算（決算月からの月数。day:'end' は月末）。7項目とも日付を出す（2026-12-18 Issue #1）
   // dateLabel が '確認日' の項目は、法定の期限そのものではなく、確認するための日を出す。dueNote はその注記
-  d19: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 2, day: 'end' }, cond: ANY },
+  d19: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 2, day: 'end' }, cond: ANY,
+         dueNote: '申告期限の延長の特例を受けている会社は、法人税は延長された期限になり、消費税は届出をしていれば1か月延びます（国税庁の案内）' },
   d35: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 2, day: 'end' }, cond: ANY },
   d36: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 3, day: 'end' }, cond: ANY, needsCheck: true,
          checkNote: '開催時期は定款の定めによります',
@@ -63,7 +66,7 @@ const plan = {
   d48: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 10 }, needsCheck: true,
          checkNote: '常時10人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない' },
   d18: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 50 }, needsCheck: true,
-         checkNote: '50人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない' },
+         checkNote: '50人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない。令和10年4月1日からは50人未満の事業場も実施が義務になります（改正労働安全衛生法）' },
   d51: { bucket: 'annual', memoClass: 'C', due: { type: 'period', from: { month: 4, day: 1 }, to: { month: 5, day: 15 } }, cond: { employeesOver: 100 }, needsCheck: true,
          checkNote: '数えるのは常用雇用労働者のため、従業員数の区分だけでは決まらない' },
   d16: { bucket: 'annual', memoClass: 'C', due: null, cond: EMP },
@@ -73,8 +76,15 @@ const plan = {
   ...Object.fromEntries(['d11', 'd20', 'd25', 'd21', 'd38', 'd39', 'd40', 'd41', 'd42', 'd43', 'd46', 'd47']
     .map(id => [id, { bucket: 'event', memoClass: 'D', due: null, cond: ANY }])),
   // E. 要確認（判定しない）
-  ...Object.fromEntries(['d12', 'd44', 'd26', 'd27', 'd49', 'd45']
-    .map(id => [id, { bucket: 'check', memoClass: 'E', due: null, cond: ANY, needsCheck: true }])),
+  // checkNote は公式情報で確かめた範囲（2026-12-18 Issue #8）。日付は会社・自治体・条件で変わるため出さない
+  ...Object.fromEntries(Object.entries({
+    d12: '納期は5月中で、日は都道府県の条例で決まります',
+    d44: '納期は4月・7月・12月・2月中で、日は市町村の条例で決まります',
+    d26: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第2期の納期限は原則10月31日（事務組合に委託している場合は原則11月14日）',
+    d27: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第3期の納期限は原則1月31日（事務組合に委託している場合は原則2月14日）',
+    d49: '点検は機器点検が6か月に1回、総合点検が1年に1回。報告は特定防火対象物（飲食店・宿泊施設など）が1年に1回、それ以外（事務所など）が3年に1回です',
+    d45: '毎年6月1日現在の状況を報告します（令和8年の報告期限は7月15日）。報告が要るかは会社の規模によります',
+  }).map(([id, checkNote]) => [id, { bucket: 'check', memoClass: 'E', due: null, cond: ANY, needsCheck: true, checkNote }])),
   // F. 法人デモでは外す
   d10: { bucket: 'excluded', memoClass: 'F', due: null, cond: ANY },
   d15: { bucket: 'excluded', memoClass: 'F', due: null, cond: ANY },

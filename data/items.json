@@ -218,6 +218,7 @@
         "month": 1,
         "day": 31
       },
+      "dueNote": "令和9年1月1日以後は、市区町村に給与支払報告書を出すと、給与所得の源泉徴収票は税務署に出したものとみなされます（国税庁の案内）",
       "conditions": {},
       "needsCheck": false,
       "field": "税務"
@@ -297,6 +298,7 @@
       "bucket": "check",
       "memoClass": "E",
       "due": null,
+      "checkNote": "納期は5月中で、日は都道府県の条例で決まります",
       "conditions": {},
       "needsCheck": true,
       "field": "税務"
@@ -447,7 +449,7 @@
       "bucket": "annual",
       "memoClass": "C",
       "due": null,
-      "checkNote": "50人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない",
+      "checkNote": "50人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない。令和10年4月1日からは50人未満の事業場も実施が義務になります（改正労働安全衛生法）",
       "conditions": {
         "employeesMin": 50
       },
@@ -473,6 +475,7 @@
         "monthsAfterFiscalEnd": 2,
         "day": "end"
       },
+      "dueNote": "申告期限の延長の特例を受けている会社は、法人税は延長された期限になり、消費税は届出をしていれば1か月延びます（国税庁の案内）",
       "conditions": {},
       "needsCheck": false,
       "field": "税務"
@@ -617,6 +620,7 @@
       "bucket": "check",
       "memoClass": "E",
       "due": null,
+      "checkNote": "分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第2期の納期限は原則10月31日（事務組合に委託している場合は原則11月14日）",
       "conditions": {},
       "needsCheck": true,
       "field": "社会保険"
@@ -635,6 +639,7 @@
       "bucket": "check",
       "memoClass": "E",
       "due": null,
+      "checkNote": "分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第3期の納期限は原則1月31日（事務組合に委託している場合は原則2月14日）",
       "conditions": {},
       "needsCheck": true,
       "field": "社会保険"
@@ -992,6 +997,7 @@
       "bucket": "check",
       "memoClass": "E",
       "due": null,
+      "checkNote": "納期は4月・7月・12月・2月中で、日は市町村の条例で決まります",
       "conditions": {},
       "needsCheck": true,
       "field": "税務"
@@ -1010,6 +1016,7 @@
       "bucket": "check",
       "memoClass": "E",
       "due": null,
+      "checkNote": "毎年6月1日現在の状況を報告します（令和8年の報告期限は7月15日）。報告が要るかは会社の規模によります",
       "conditions": {},
       "needsCheck": true,
       "field": "労務"
@@ -1085,6 +1092,7 @@
       "bucket": "check",
       "memoClass": "E",
       "due": null,
+      "checkNote": "点検は機器点検が6か月に1回、総合点検が1年に1回。報告は特定防火対象物（飲食店・宿泊施設など）が1年に1回、それ以外（事務所など）が3年に1回です",
       "conditions": {},
       "needsCheck": true,
       "field": "総務"

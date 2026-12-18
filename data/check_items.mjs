@@ -72,4 +72,7 @@ console.log('年間一覧', count('annual'), '/ 起きたら枠', count('event')
 for (const band of bands) {
   console.log(`従業員${band.label}: 年間一覧 特例なし${ids(band, false).length}行・特例あり${ids(band, true).length}行`);
 }
+// 「要確認」を付けた項目には、理由（checkNote）を必ず入れる（2026-12-18 Issue #8）
+for (const i of items.filter(i => i.needsCheck)) assert.ok(i.checkNote, i.id + ' に要確認の理由（checkNote）が無い');
+
 console.log('OK');
