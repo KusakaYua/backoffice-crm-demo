@@ -62,6 +62,9 @@
 <div class="card">この条件に当てはまる相談はありません。</div>
 {% endfor %}
 <p><small>見本データの状態・ラベル・担当・メモを変えても、変わるのはあなたのブラウザでの表示だけです。</small></p>
+<div class="card" id="next-step">
+<strong>次は法人タスク</strong>：会社の期限と自社のタスクを1つのリストで見る画面です。<a class="btn primary" href="{% url 'tasks:dashboard' %}" style="margin-left:6px">法人タスクを見る</a>
+</div>
 {% endblock %}
 {% block script %}
 <script>

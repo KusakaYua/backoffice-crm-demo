@@ -18,5 +18,5 @@
 </dl>
 <small>分野は項目名から、緊急度は期限までの日数（30日以内は赤、90日以内は黄、それ以外は灰）から決めています。「本文から」の印は補助で、分野は変えません。</small>
 </div>
-<p><a class="btn" href="{% url 'inbox' %}#c{{ row.c.pk }}">相談一覧で見る</a></p>
+<p class="btn-row"><a class="btn primary" href="{% url 'inbox' %}#c{{ row.c.pk }}">次へ：相談一覧で仕分けを見る</a></p>
 {% endblock %}

@@ -1,0 +1,37 @@
+/* design:start — 共通の見た目（Issue #9）。元はこのファイル。カレンダー（calendar/index.html）は同じ中身を写して持つ。tools/design/check_design.mjs で一致を検査する */
+:root{--bg:#f6f4ef;--text:#222;--muted:#555;--line:#e6e1d6;--link:#175c9c;--primary:#234;--primary-ink:#fff;--card:#fff;--soft:#faf8f3;--danger:#b03a2e;--radius:14px;--shadow:0 1px 6px #0001}
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.7;font-size:16px}
+main{margin:auto;padding:16px 16px 64px}
+h1{font-size:24px;line-height:1.4;margin:10px 0 6px;overflow-wrap:anywhere}
+h2{font-size:18px;line-height:1.45;margin:24px 0 8px}
+a{color:var(--link)}
+.muted,small{color:var(--muted)}small{font-size:13px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+/* デモの順路（入口→カレンダー→相談→相談一覧→法人タスク） */
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none;font-size:13px}
+.flow li{display:flex}
+.flow a,.flow span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid #cfd6de;background:#fff;color:var(--primary);text-decoration:none;white-space:nowrap}
+.flow b{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e4e9ef;font-size:11px}
+.flow .now{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}.flow .now b{background:#fff;color:var(--primary)}
+.flow .off{color:#888;border-style:dashed}
+/* デモの注意：1行の要点を常に見せ、残りは開いて読む */
+.demo-note{background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0 12px}
+.demo-note summary{cursor:pointer;color:#6b4e00;font-size:13px;margin-top:2px}
+.demo-note[open] summary{margin-bottom:4px}
+.demo-note ul{margin:2px 0 2px;padding-left:1.2em;font-size:13px}
+.notice{background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;font-size:14px}
+.notice.err,.notice.strong{background:#fdecea;border-color:#e8a39b}
+.tag{display:inline-block;font-size:12px;line-height:1.6;border-radius:999px;padding:0 9px;color:#fff;background:#666;white-space:nowrap;text-decoration:none;vertical-align:1px}
+.f-税務,.keiri{background:#2f6f5e}.f-労務,.roumu{background:#7a5aa6}.f-社会保険{background:#1f5f8f}.f-総務,.soumu{background:#8a6a3c}.other{background:#666}
+.u-red{background:#b03a2e}.u-yellow{background:#e0b020;color:#3a2c00}.u-gray{background:#888}
+.tag.check{background:#fff4d6;color:#6b3d00;border:1px solid #d9a35b}
+label{font-weight:700;font-size:14px;display:block;margin-top:10px}
+input,select,textarea{box-sizing:border-box;width:100%;padding:8px 10px;margin-top:4px;border:1px solid #bbb;border-radius:8px;font:inherit;background:#fff}
+input[type=checkbox],input[type=radio]{width:auto}
+button,.btn{box-sizing:border-box;min-height:36px;border:1px solid var(--primary);background:#fff;color:var(--primary);border-radius:999px;padding:6px 15px;cursor:pointer;font:inherit;font-size:14px;line-height:1.5;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+button.primary,.btn.primary,button.on,.cta{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+button.danger{border-color:var(--danger);color:var(--danger)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fb3d9;outline-offset:2px}
+.errorlist{color:var(--danger);margin:4px 0;padding-left:18px;font-size:14px}
+@media(max-width:640px){main{padding:12px 12px 48px}h1{font-size:21px}h2{font-size:17px}.card{padding:14px}}
+/* design:end */

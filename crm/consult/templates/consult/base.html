@@ -6,35 +6,31 @@
 <meta name="robots" content="noindex">
 <title>{% block title %}問い合わせ管理（デモ）{% endblock %}</title>
 <style>
-body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f6f4ef;color:#222;line-height:1.6}
-main{max-width:960px;margin:auto;padding:20px 16px 64px}
-h1{font-size:22px;margin:8px 0 4px}h2{font-size:18px;margin:24px 0 8px}
-a{color:#175c9c}nav a{margin-right:14px}
-.card{background:#fff;border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 1px 6px #0001}
-.notice{background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:10px 14px;font-size:14px}
-.notice.strong{background:#fdecea;border-color:#e8a39b}
-.muted,small{color:#555}
-.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;color:#fff;background:#666;white-space:nowrap}
-.f-税務{background:#2f6f5e}.f-労務{background:#7a5aa6}.f-社会保険{background:#1f5f8f}.f-総務{background:#8a6a3c}
-.u-red{background:#b03a2e}.u-yellow{background:#e0b020;color:#3a2c00}.u-gray{background:#888}
+{% include "shared/design.css" %}
+/* 相談CRMだけの見た目 */
+main{max-width:960px}
 .tag.hint{background:#fff;color:#444;border:1px dashed #999}
-.tag.sample{background:#e8efe9;color:#2f4f3e;border:1px solid #c9d8cc}.tag.mine{background:#234}
-label{font-weight:700;font-size:14px;display:block;margin-top:10px}
-input,select,textarea{box-sizing:border-box;width:100%;padding:8px;margin-top:4px;border:1px solid #bbb;border-radius:8px;font:inherit}
-button,.btn{border:1px solid #234;background:#fff;color:#234;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px;text-decoration:none;display:inline-block}
-button.primary,.btn.primary{background:#234;color:#fff}
-dl.kv{display:grid;grid-template-columns:9em 1fr;gap:4px 12px;margin:0}dl.kv dt{color:#555}dl.kv dd{margin:0}
-.errorlist{color:#b03a2e;margin:4px 0;padding-left:18px}
+.tag.sample{background:#e8efe9;color:#2f4f3e;border:1px solid #c9d8cc}.tag.mine{background:var(--primary)}
+dl.kv{display:grid;grid-template-columns:9em 1fr;gap:4px 12px;margin:0}dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
+.btn-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:st 1}ol.steps li{counter-increment:st;position:relative;padding:8px 0 10px 34px;border-bottom:1px dashed var(--line)}ol.steps li:last-child{border-bottom:0}ol.steps li::before{content:counter(st);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;background:#e4e9ef;color:var(--primary);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}ol.steps .btn{margin:6px 0 0;display:flex;width:max-content}
+/* 携帯幅：項目名を上、中身を下にして、相談内容を横幅いっぱいで読めるようにする（Issue #9） */
+@media(max-width:640px){dl.kv{grid-template-columns:1fr;gap:0}dl.kv dt{font-size:13px;margin-top:6px}}
 </style>
 </head>
 <body><main>
-<nav><a href="{% url 'index' %}">このデモについて</a><a href="{% url 'inbox' %}">相談一覧</a><a href="{% url 'tasks:dashboard' %}">法人タスク</a></nav>
+{% include "shared/flow.html" %}
 <h1>{% block heading %}問い合わせ管理（デモ）{% endblock %}</h1>
-<div class="notice">
-<strong>制作事例のデモです。</strong>見本の相談はすべて架空です。ここから送った相談は、本当の相談として受け付けていません（だれにも届きません）。<br>
-これはデモです。メールは送りません（通知は画面の表示だけです）。<br>
-あなたが送った相談と、一覧で変えた内容は<strong>このブラウザだけ</strong>に表示され、他の人には見えません。他の人の入力もあなたには見えません。<br>
-あなたの入力は<strong>{{ keep_hours }}時間</strong>たつと消えます。サーバーが再起動したときも消えます。見本データは全員に共通です。
+<div class="demo-note" id="demo-notice">
+<strong>制作事例のデモです。</strong>中身はすべて架空で、ここから送った相談は<strong>だれにも届きません</strong>。入力は<strong>{{ keep_hours }}時間</strong>で消えます。本物の会社のデータ・金額・社内メモ・個人情報は入れないでください。
+<details><summary>デモについてくわしく</summary>
+<ul>
+<li>見本の相談はすべて架空です。本当の相談としては受け付けていません。</li>
+<li>メールは送りません（通知は画面の表示だけです）。</li>
+<li>あなたが送った相談と、一覧で変えた内容は<strong>このブラウザだけ</strong>に表示され、他の人には見えません。他の人の入力もあなたには見えません。</li>
+<li>サーバーが再起動したときも入力は消えます。見本データは全員に共通です。</li>
+</ul>
+</details>
 </div>
 {% block content %}{% endblock %}
 </main>

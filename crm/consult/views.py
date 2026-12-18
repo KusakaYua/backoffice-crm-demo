@@ -10,6 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import demo_data, services
 from .forms import ConsultForm, ContextForm, UpdateForm
+from .context import SAMPLE_QUERY
 from .models import Consultation
 
 
@@ -27,8 +28,7 @@ def index(request):
         **_common(),
         "calendar_url": settings.PUBLIC_CALENDAR_URL,
         "contact_url": settings.PUBLIC_CONTACT_URL,
-        "consult_sample": reverse("consult_new") + "?" + urlencode(
-            {"fiscal_month": 3, "employees": "10-49", "item": "d19", "kind": "deadline"}),
+        "consult_sample": reverse("consult_new") + "?" + urlencode(SAMPLE_QUERY),
     })
 
 

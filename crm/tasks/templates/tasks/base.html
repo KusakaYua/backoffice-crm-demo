@@ -6,35 +6,23 @@
 <meta name="robots" content="noindex">
 <title>{% block title %}法人タスク（試作）{% endblock %}</title>
 <style>
-body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f6f4ef;color:#222;line-height:1.6}
-main{max-width:1080px;margin:auto;padding:16px 16px 64px}
-h1{font-size:22px;margin:8px 0 4px}h2{font-size:17px;margin:20px 0 8px}
-a{color:#175c9c}
-header.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
-header.top .who{margin-left:auto;color:#555}
-.card{background:#fff;border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 6px #0001}
-.notice{background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;font-size:13px}
-.notice.err{background:#fdecea;border-color:#e8a39b}
-.muted,small{color:#555}
-.tag{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;color:#fff;background:#666;white-space:nowrap;text-decoration:none}
-.f-税務{background:#2f6f5e}.f-労務{background:#7a5aa6}.f-社会保険{background:#1f5f8f}.f-総務{background:#8a6a3c}
-.u-red{background:#b03a2e}.u-yellow{background:#e0b020;color:#3a2c00}.u-gray{background:#888}
-.tag.free{background:#eef2f6;color:#234;border:1px solid #c8d3de}
-.tag.check{background:#fff;color:#8a4b00;border:1px solid #d9a35b}
+{% include "shared/design.css" %}
+/* 法人タスクだけの見た目 */
+main{max-width:1080px}
+header.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;margin-bottom:4px}
+header.top .who{margin-left:auto;color:var(--muted)}
+header.top button{min-height:30px;padding:3px 12px;font-size:13px}
+.tag.free{background:#eef2f6;color:var(--primary);border:1px solid #c8d3de}
 .tag.legal{background:#fff;color:#2f4f3e;border:1px solid #9dbca8}
-label{font-weight:700;font-size:13px;display:block;margin-top:8px}
-input,select,textarea{box-sizing:border-box;width:100%;padding:6px 8px;margin-top:2px;border:1px solid #bbb;border-radius:8px;font:inherit}
-input[type=checkbox]{width:auto}
-button,.btn{border:1px solid #234;background:#fff;color:#234;border-radius:999px;padding:5px 13px;cursor:pointer;font:inherit;font-size:14px;text-decoration:none;display:inline-block}
-button.primary,.btn.primary{background:#234;color:#fff}
-button.danger{border-color:#b03a2e;color:#b03a2e}
-.errorlist{color:#b03a2e;margin:2px 0;padding-left:18px;font-size:13px}
+label{font-size:13px;margin-top:8px}
 table{border-collapse:collapse;width:100%}
-th,td{text-align:left;padding:6px 6px;border-bottom:1px solid #eee;vertical-align:top;font-size:14px}
-th{font-size:12px;color:#555;font-weight:600}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid #eee;vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--muted);font-weight:600}
+tbody tr:hover{background:var(--soft)}
 .grid{display:grid;gap:4px 10px}
-#list select{min-width:6.5em;width:auto}#list td.edit{white-space:nowrap}
+#list select{min-width:6.5em;width:auto;padding:4px 8px;margin-top:0}#list td.edit{white-space:nowrap}
 .table-wrap{overflow-x:auto}
+.role-switch{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eef2f6;border:1px solid #c8d3de;border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 12px}
 #list .m-label{display:none}
 @media(max-width:700px){.grid{grid-template-columns:1fr!important}
 /* 携帯幅：1件を1枚のカードにする。上の段に期限・状態・編集、タスク名は横幅いっぱい（Issue #8） */
@@ -50,18 +38,23 @@ th{font-size:12px;color:#555;font-weight:600}
 </style>
 </head>
 <body><main>
+{% include "shared/flow.html" %}
 <header class="top">
 <strong>法人タスク（試作）</strong>
 {% if m %}<a href="{% url 'tasks:dashboard' %}">一覧</a>{% if can_edit %}<a href="{% url 'tasks:new' %}">タスクを追加</a><a href="{% url 'tasks:trash' %}">ゴミ箱</a><a href="{% url 'tasks:settings' %}">設定</a>{% endif %}
 <span class="who">{{ company.name }}／{{ user.get_username }}（{{ m.get_role_display }}）
 <form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button>ログアウト</button></form></span>{% endif %}
 </header>
-<div class="notice" id="demo-notice">
-<strong>制作事例のデモです。</strong>会社名・タスクなどの中身はすべて架空です。実際の会社のデータ、金額、社内メモ、人の名前などの個人情報は入れないでください。<br>
-入力した内容は、{% if company.is_demo %}<strong>{{ company.demo_expires_at|date:"n/j H:i" }}ごろ</strong>（作ってから24時間）に会社ごと消えます。サーバーの再起動でも消えます{% else %}サーバーの再起動などで消えることがあります{% endif %}。課金はしていません。<br>
-期限は目安で、土日祝の調整はしていません。期限の意味や、自社が対象になるかどうかの個別のお答えはしていません。
+<div class="demo-note" id="demo-notice">
+<strong>制作事例のデモです。</strong>会社名・タスクなどの中身はすべて架空です。{% if company.is_demo %}入力は<strong>{{ company.demo_expires_at|date:"n/j H:i" }}ごろ</strong>（作ってから24時間）に会社ごと消えます。{% else %}入力はサーバーの再起動などで消えることがあります。{% endif %}実際の会社のデータ、金額、社内メモ、人の名前などの個人情報は入れないでください。
+<details><summary>デモについてくわしく</summary>
+<ul>
+<li>サーバーの再起動でも入力は消えます。課金はしていません。</li>
+<li>期限は目安で、土日祝の調整はしていません。期限の意味や、自社が対象になるかどうかの個別のお答えはしていません。</li>
+</ul>
+</details>
 </div>
-{% if company.is_demo %}<form method="post" action="{% url 'tasks:demo_switch' %}" class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eef2f6;border-color:#c8d3de">{% csrf_token %}
+{% if company.is_demo %}<form method="post" action="{% url 'tasks:demo_switch' %}" class="role-switch">{% csrf_token %}
 <span>いまは<strong>{{ m.get_role_display }}</strong>で見ています。{% if can_edit %}法人閲覧（見るだけ。金額・社内メモは出ない）の見え方も試せます。{% else %}編集者に戻すと追加・編集ができます。{% endif %}</span>
 <button>{% if can_edit %}法人閲覧に切り替える{% else %}編集者に切り替える{% endif %}</button></form>{% endif %}
 {% if messages %}{% for msg in messages %}<p class="notice{% if msg.level_tag == 'error' %} err{% endif %}">{{ msg }}</p>{% endfor %}{% endif %}

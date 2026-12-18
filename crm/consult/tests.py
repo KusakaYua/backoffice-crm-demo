@@ -333,3 +333,37 @@ class HomeTests(TestCase):
         r = self.client.get("/")
         self.assertContains(r, 'href="https://example.com/contact"')
         self.assertContains(r, 'href="https://example.com/cal"')
+
+
+class DesignTests(TestCase):
+    """見た目をそろえた画面の共通部分（Issue #9）。"""
+
+    def test_flow_and_note_on_pages(self):
+        pages = {"/": "1</b>このデモについて", "/inbox/": "4</b>仕分けを見る",
+                 "/consult/new/?fiscal_month=3&employees=10-49&item=d19&kind=deadline": "3</b>相談する",
+                 "/accounts/login/": "5</b>法人タスク"}
+        for url, now in pages.items():
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200, url)
+            body = r.content.decode()
+            self.assertIn('aria-label="デモの順路"', body, url)
+            # いまいる段だけが強調される
+            self.assertEqual(body.count('aria-current="page"'), 1, url)
+            i = body.index('aria-current="page"')
+            self.assertIn(now, body[i:i + 80], url)
+            self.assertIn('id="demo-notice"', body, url)
+            self.assertIn("制作事例のデモです", body, url)
+            self.assertIn("個人情報", body, url)
+            self.assertIn("design:start", body, url)
+
+    def test_calendar_step_without_url(self):
+        r = self.client.get("/inbox/")
+        self.assertContains(r, "期限を見る（準備中）")
+
+    @override_settings(PUBLIC_CALENDAR_URL="https://example.com/cal")
+    def test_calendar_step_with_url(self):
+        r = self.client.get("/inbox/")
+        self.assertContains(r, '<a href="https://example.com/cal"><b>2</b>期限を見る</a>', html=False)
+
+    def test_consult_note_says_not_delivered(self):
+        self.assertContains(self.client.get("/inbox/"), "だれにも届きません")

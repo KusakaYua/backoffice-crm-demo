@@ -12,34 +12,78 @@
 <!-- 公開時に差し替え: canonical / og:url / og:image を公開URLに合わせる -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"忘れないための年間カレンダー","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"経理・労務・総務の年間期限を一覧で確認し、Excelとカレンダー（.ics）に出力できる無料ツール"}</script>
 <style>
-body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f6f4ef;color:#222;line-height:1.6}
-main{max-width:880px;margin:auto;padding:24px 16px 64px}h1{font-size:26px;line-height:1.4}h2{margin-top:36px;font-size:20px;line-height:1.45;padding-top:2px;scroll-margin-top:16px}.lead,small{color:#555}
-.card{background:#fff;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 1px 6px #0001}
-button{border:1px solid #bbb;background:#fff;border-radius:999px;padding:7px 14px;margin:3px;cursor:pointer}button.on,.cta{background:#234;color:#fff;border-color:#234}
-.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;color:#fff}.keiri{background:#2f6f5e}.roumu{background:#7a5aa6}.soumu{background:#b06a2c}.other{background:#666}
+/* design:start — 共通の見た目（Issue #9）。元はこのファイル。カレンダー（calendar/index.html）は同じ中身を写して持つ。tools/design/check_design.mjs で一致を検査する */
+:root{--bg:#f6f4ef;--text:#222;--muted:#555;--line:#e6e1d6;--link:#175c9c;--primary:#234;--primary-ink:#fff;--card:#fff;--soft:#faf8f3;--danger:#b03a2e;--radius:14px;--shadow:0 1px 6px #0001}
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.7;font-size:16px}
+main{margin:auto;padding:16px 16px 64px}
+h1{font-size:24px;line-height:1.4;margin:10px 0 6px;overflow-wrap:anywhere}
+h2{font-size:18px;line-height:1.45;margin:24px 0 8px}
+a{color:var(--link)}
+.muted,small{color:var(--muted)}small{font-size:13px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+/* デモの順路（入口→カレンダー→相談→相談一覧→法人タスク） */
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none;font-size:13px}
+.flow li{display:flex}
+.flow a,.flow span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid #cfd6de;background:#fff;color:var(--primary);text-decoration:none;white-space:nowrap}
+.flow b{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e4e9ef;font-size:11px}
+.flow .now{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}.flow .now b{background:#fff;color:var(--primary)}
+.flow .off{color:#888;border-style:dashed}
+/* デモの注意：1行の要点を常に見せ、残りは開いて読む */
+.demo-note{background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0 12px}
+.demo-note summary{cursor:pointer;color:#6b4e00;font-size:13px;margin-top:2px}
+.demo-note[open] summary{margin-bottom:4px}
+.demo-note ul{margin:2px 0 2px;padding-left:1.2em;font-size:13px}
+.notice{background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;font-size:14px}
+.notice.err,.notice.strong{background:#fdecea;border-color:#e8a39b}
+.tag{display:inline-block;font-size:12px;line-height:1.6;border-radius:999px;padding:0 9px;color:#fff;background:#666;white-space:nowrap;text-decoration:none;vertical-align:1px}
+.f-税務,.keiri{background:#2f6f5e}.f-労務,.roumu{background:#7a5aa6}.f-社会保険{background:#1f5f8f}.f-総務,.soumu{background:#8a6a3c}.other{background:#666}
+.u-red{background:#b03a2e}.u-yellow{background:#e0b020;color:#3a2c00}.u-gray{background:#888}
+.tag.check{background:#fff4d6;color:#6b3d00;border:1px solid #d9a35b}
+label{font-weight:700;font-size:14px;display:block;margin-top:10px}
+input,select,textarea{box-sizing:border-box;width:100%;padding:8px 10px;margin-top:4px;border:1px solid #bbb;border-radius:8px;font:inherit;background:#fff}
+input[type=checkbox],input[type=radio]{width:auto}
+button,.btn{box-sizing:border-box;min-height:36px;border:1px solid var(--primary);background:#fff;color:var(--primary);border-radius:999px;padding:6px 15px;cursor:pointer;font:inherit;font-size:14px;line-height:1.5;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+button.primary,.btn.primary,button.on,.cta{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+button.danger{border-color:var(--danger);color:var(--danger)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fb3d9;outline-offset:2px}
+.errorlist{color:var(--danger);margin:4px 0;padding-left:18px;font-size:14px}
+@media(max-width:640px){main{padding:12px 12px 48px}h1{font-size:21px}h2{font-size:17px}.card{padding:14px}}
+/* design:end */
+
+/* カレンダーだけの見た目 */
+main{max-width:880px}
+h2{margin-top:32px;padding-top:2px;scroll-margin-top:16px}.lead{color:var(--muted)}
+#filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#filters button{border-color:#bbb}#filters button.on{border-color:var(--primary)}
 .row{border-bottom:1px solid #eee}.head{display:flex;gap:8px;padding:11px 0;cursor:pointer;align-items:flex-start}.grow{flex:1;min-width:0}.chev{color:#777}
-.group-head{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 2px;padding:7px 10px;background:#234;color:#fff;border-radius:9px;font-weight:700;font-size:17px;line-height:1.4}
+.group-head{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 2px;padding:7px 10px;background:var(--primary);color:#fff;border-radius:9px;font-weight:700;font-size:17px;line-height:1.4}
 .group-head:first-child{margin-top:0}.group-head small{color:#d7dee6;font-weight:400}
-.group-head{cursor:pointer}.group-head .gchev{font-weight:400;margin-left:8px}.period{font-size:13px;color:#555}.period.soon{color:#b06a2c;font-weight:700}.period.over{color:#b03a2e;font-weight:700}
-.daychip{display:inline-block;min-width:44px;text-align:center;font-size:12px;font-weight:700;border:1px solid #c9c2b2;background:#faf8f3;border-radius:999px;padding:1px 7px;margin-right:2px;vertical-align:1px}
+.group-head{cursor:pointer}.group-head .gchev{font-weight:400;margin-left:8px}.period{font-size:13px;color:var(--muted)}.period.soon{color:#b06a2c;font-weight:700}.period.over{color:var(--danger);font-weight:700}
+.daychip{display:inline-block;min-width:44px;text-align:center;font-size:12px;font-weight:700;border:1px solid #c9c2b2;background:var(--soft);border-radius:999px;padding:1px 7px;margin-right:2px;vertical-align:1px}
 .dayinput{width:64px!important;display:inline-block!important;text-align:center;padding:7px 4px!important}
-.weekday{color:#555;font-size:13px;white-space:nowrap}.weekday.weekend{color:#b03a2e;font-weight:700}
-.children{display:none;margin:0 0 12px 8px;padding:10px 12px;background:#faf8f3;border-radius:10px}.row.open .children{display:block}
+.weekday{color:var(--muted);font-size:13px;white-space:nowrap}.weekday.weekend{color:var(--danger);font-weight:700}
+.children{display:none;margin:0 0 12px 8px;padding:10px 12px;background:var(--soft);border-radius:10px}.row.open .children{display:block}
 .child{padding:5px 0;border-bottom:1px dashed #e5e0d5}.child:last-child{border-bottom:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}label{font-size:14px;font-weight:700}
-input,select,textarea{box-sizing:border-box;width:100%;padding:9px;margin-top:4px;border:1px solid #bbb;border-radius:8px;font:inherit}
-a{color:#175c9c}.empty{color:#777;padding:12px 0}
-#detailPanel{display:none;border:2px solid #234}
-.howto{margin:14px 0;padding-left:22px}.howto li{margin:4px 0}.ad{margin:28px 0;padding:18px;border:1px dashed #bbb;border-radius:14px;text-align:center;color:#777;background:#fff;font-size:13px}
-@media(max-width:640px){main{padding:16px 12px 48px}h1{font-size:22px}.children{margin-left:0}.card{padding:14px}button{padding:8px 12px}.dayinput{width:58px!important}}
-h1{overflow-wrap:anywhere;word-break:keep-all}.sub{font-size:15px;color:#444;margin-top:-6px}.pill{display:inline-block;background:#e8efe9;border:1px solid #c9d8cc;border-radius:999px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}.consult{border:2px solid #234}.consult a.cta{display:inline-block;text-decoration:none;border-radius:999px;padding:9px 18px;margin-top:6px}.ad small{display:block;margin-top:4px}footer{margin-top:40px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:16px}details{margin:8px 0}summary{cursor:pointer;font-weight:700}
-.tag.check{background:#f3d36b;color:#3a2c00}.due{font-size:13px;color:#234;margin-top:2px}.due.soon{color:#b03a2e;font-weight:700}
-.due-note{font-size:12px;color:#555}
-.consult-btn{display:inline-block;font-size:12px;text-decoration:none;border:1px solid #234;color:#234;background:#fff;border-radius:999px;padding:2px 10px;margin-top:4px;white-space:nowrap}
-.consult-btn:hover{background:#234;color:#fff}#profile label{display:block}#profile select{display:block;max-width:240px}#summary{margin-top:12px;font-size:15px}#summary b{font-size:18px}#nextDue{margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}label{margin-top:0}
+.empty{color:#777;padding:12px 0}
+#detailPanel{display:none;border:2px solid var(--primary)}
+.howto{margin:14px 0;padding-left:22px}.howto li{margin:4px 0}.ad{margin:28px 0;padding:18px;border:1px dashed #bbb;border-radius:var(--radius);text-align:center;color:#777;background:#fff;font-size:13px}
+@media(max-width:640px){.children{margin-left:0}.dayinput{width:58px!important}}
+h1{word-break:keep-all}.sub{font-size:15px;color:#444;margin-top:-6px}.pill{display:inline-block;background:#e8efe9;border:1px solid #c9d8cc;border-radius:999px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}.consult{border:2px solid var(--primary)}.consult a.cta{display:inline-block;text-decoration:none;border-radius:999px;padding:9px 18px;margin-top:6px}.ad small{display:block;margin-top:4px}footer{margin-top:40px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:16px}details{margin:8px 0}summary{cursor:pointer;font-weight:700}.demo-note summary{font-weight:400}
+.due{font-size:13px;color:var(--primary);margin-top:2px}.due.soon{color:var(--danger);font-weight:700}
+.due-note{font-size:12px;color:var(--muted)}
+.consult-btn{display:inline-block;font-size:12px;text-decoration:none;border:1px solid var(--primary);color:var(--primary);background:#fff;border-radius:999px;padding:2px 10px;margin-top:4px;white-space:nowrap}
+.consult-btn:hover{background:var(--primary);color:#fff}#profile label{display:block}#profile select{display:block;max-width:240px}#summary{margin-top:12px;font-size:15px}#summary b{font-size:18px}#nextDue{margin-top:4px}
 </style></head><body><main>
+<nav aria-label="デモの順路"><ol class="flow" id="demoFlow">
+<li><a data-crm="/"><b>1</b>このデモについて</a></li>
+<li><span class="now" aria-current="page"><b>2</b>期限を見る</span></li>
+<li><a data-crm="/consult/new/?fiscal_month=3&amp;employees=10-49&amp;item=d19&amp;kind=deadline"><b>3</b>相談する</a></li>
+<li><a data-crm="/inbox/"><b>4</b>仕分けを見る</a></li>
+<li><a data-crm="/tasks/"><b>5</b>法人タスク</a></li>
+</ol></nav>
 <h1>忘れないための<br>年間カレンダー</h1>
 <p class="sub">経理・労務・総務の期限一覧（全52項目）</p>
+<div class="demo-note" id="demo-notice"><strong>制作事例のデモです。</strong>期限は目安で、土日祝の調整はしていません。入力はこのブラウザにだけ保存され、サーバーには送られません。各期限の「相談」から送った相談は<strong>だれにも届きません</strong>。</div>
 <p class="lead">小さな会社のバックオフィスが、期限を忘れないための一般形の一覧です。源泉所得税・住民税・社会保険・年末調整・労働保険年度更新・算定基礎届・償却資産申告など、毎月と年間の期限を月ごとに並べました。会社ごとの決算月や締め日に合わせて、社内の作業日に直して使ってください。</p>
 <p><span class="pill">無料</span><span class="pill">登録不要</span><span class="pill">入力はブラウザ内保存</span><span class="pill">Excel出力</span><span class="pill">カレンダー出力（.ics）</span></p>
 <div class="card">
@@ -175,6 +219,9 @@ const SOURCE_COUNT=DATA.sourceItemCount;
 const BANDS=DATA.employeeBands;
 // 相談フォーム（CRM）のURL。公開先が決まったら差し替える（仕様書 12. 未決事項2）
 const CRM_FORM_URL=window.CRM_FORM_URL||'http://127.0.0.1:8000/consult/new/';
+// デモの順路（Issue #9）：相談フォームのURLから、CRMの入口・相談一覧・法人タスクのURLを作る
+(function(){let o;try{o=new URL(CRM_FORM_URL).origin}catch(e){return}
+document.querySelectorAll('#demoFlow a[data-crm]').forEach(a=>{a.href=o+a.dataset.crm})})();
 const PROFILE_KEY='backoffice-calendar-demo-profile-v1';
 let profile=Object.assign({fiscalMonth:3,employees:'1-9',special:false},JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}'));
 function bandOf(code){return BANDS.find(b=>b.code===code)||BANDS[1]}

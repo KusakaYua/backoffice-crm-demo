@@ -26,13 +26,14 @@
 </ol>
 </div>
 
-<h2>デモを触る</h2>
+<h2>デモを触る（上の順路の 2〜5）</h2>
 <div class="card" id="demos">
-<ul style="margin:0;padding-left:1.2em">
-<li>カレンダー（無料版）：{% if calendar_url %}<a href="{{ calendar_url }}">開く</a>{% else %}<span class="muted">公開先の準備中です</span>{% endif %}</li>
-<li>相談CRM：<a href="{{ consult_sample }}">相談フォームの見本</a>（本来はカレンダーの各期限から開きます）／<a href="{% url 'inbox' %}">相談一覧</a></li>
-<li>法人タスク：<a href="{% url 'tasks:dashboard' %}">デモを始める</a>（このブラウザ専用の見本の会社を作ります。24時間で消えます）</li>
-</ul>
+<ol class="steps">
+<li><strong>期限を見る</strong>：カレンダー（無料版）で、自社に関係する期限の目安だけに絞り込む。{% if calendar_url %}<a class="btn" href="{{ calendar_url }}">カレンダーを開く</a>{% else %}<span class="muted">公開先の準備中です</span>{% endif %}</li>
+<li><strong>相談する</strong>：期限ごとの「相談」から送る（本来はカレンダーの各期限から開きます）。<a class="btn" href="{{ consult_sample }}">相談フォームの見本</a></li>
+<li><strong>仕分けを見る</strong>：送った相談に分野と緊急度が付いて届く。<a class="btn" href="{% url 'inbox' %}">相談一覧</a></li>
+<li><strong>法人タスク</strong>：会社の期限と自社のタスクを1つのリストで。このブラウザ専用の見本の会社を作ります（24時間で消えます）。<a class="btn primary" href="{% url 'tasks:dashboard' %}">デモを始める</a></li>
+</ol>
 <p class="muted" style="margin-bottom:0">中身はすべて架空です。本物の会社のデータ・金額・個人情報は入れないでください。デモから送った相談は、本当の相談としては受け付けていません。</p>
 </div>
 
