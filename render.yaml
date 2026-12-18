@@ -1,0 +1,26 @@
+# Render の設定の下書き（Issue #6）。まだ登録も公開もしていない。docs/deploy.md
+# 書き方は Render の公式文書と照らし合わせていない（未確認）。登録の前に確かめる。
+services:
+  - type: web
+    name: backoffice-crm-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r crm/requirements.txt
+    startCommand: crm/bin/start.sh
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true        # 新しく作る。.env の値は使い回さない
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false                # 公開ホスト名（例：xxxx.onrender.com）を登録時に入れる
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false                # https://公開ホスト名
+      - key: DJANGO_BEHIND_HTTPS_PROXY
+        value: "True"
+      - key: DJANGO_HSTS_SECONDS
+        value: "0"                 # https で動くのを確かめてから短い値で始める
+      - key: TASKS_SEED_DEMO
+        value: "True"
+      - key: TASKS_DEMO_EDITOR_PASSWORD
+        sync: false
+      - key: TASKS_DEMO_VIEWER_PASSWORD
+        sync: false

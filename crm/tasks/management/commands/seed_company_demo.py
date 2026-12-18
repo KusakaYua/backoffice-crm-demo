@@ -23,8 +23,17 @@ VIEWER = "demo-viewer"
 class Command(BaseCommand):
     help = "法人タスクの見本の会社と、編集者・法人閲覧のアカウントを入れ直す"
 
+    def add_arguments(self, parser):
+        parser.add_argument("--require-env-passwords", action="store_true",
+                            help="パスワードの環境変数が無ければ止める（本番の起動で使う。ログにパスワードを出さない）")
+
     @transaction.atomic
-    def handle(self, *args, **kw):
+    def handle(self, *args, require_env_passwords=False, **kw):
+        from django.core.management.base import CommandError
+        if require_env_passwords:
+            missing = [e for e in ("TASKS_DEMO_EDITOR_PASSWORD", "TASKS_DEMO_VIEWER_PASSWORD") if not os.environ.get(e)]
+            if missing:
+                raise CommandError(f"環境変数がありません: {', '.join(missing)}")
         User = get_user_model()
         Company.objects.filter(name=COMPANY_NAME).delete()
         User.objects.filter(username__in=[EDITOR, VIEWER]).delete()

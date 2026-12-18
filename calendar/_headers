@@ -1,0 +1,5 @@
+# Cloudflare Pages の応答ヘッダー（下書き）。Pages がこのファイルを読むことは公式文書と照らし合わせていない（未確認）
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: same-origin
