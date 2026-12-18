@@ -44,7 +44,14 @@ th{font-size:12px;color:#555;font-weight:600}
 <span class="who">{{ company.name }}／{{ user.get_username }}（{{ m.get_role_display }}）
 <form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button>ログアウト</button></form></span>{% endif %}
 </header>
-<p class="notice">公開前の試作です。課金・公開はしていません。期限は目安で、土日祝の調整はしていません。期限の意味や、自社が対象になるかどうかの個別のお答えはしていません。</p>
+<div class="notice" id="demo-notice">
+<strong>制作事例のデモです。</strong>会社名・タスクなどの中身はすべて架空です。実際の会社のデータ、金額、社内メモ、人の名前などの個人情報は入れないでください。<br>
+入力した内容は、{% if company.is_demo %}<strong>{{ company.demo_expires_at|date:"n/j H:i" }}ごろ</strong>（作ってから24時間）に会社ごと消えます。サーバーの再起動でも消えます{% else %}サーバーの再起動などで消えることがあります{% endif %}。課金はしていません。<br>
+期限は目安で、土日祝の調整はしていません。期限の意味や、自社が対象になるかどうかの個別のお答えはしていません。
+</div>
+{% if company.is_demo %}<form method="post" action="{% url 'tasks:demo_switch' %}" class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eef2f6;border-color:#c8d3de">{% csrf_token %}
+<span>いまは<strong>{{ m.get_role_display }}</strong>で見ています。{% if can_edit %}法人閲覧（見るだけ。金額・社内メモは出ない）の見え方も試せます。{% else %}編集者に戻すと追加・編集ができます。{% endif %}</span>
+<button>{% if can_edit %}法人閲覧に切り替える{% else %}編集者に切り替える{% endif %}</button></form>{% endif %}
 {% if messages %}{% for msg in messages %}<p class="notice{% if msg.level_tag == 'error' %} err{% endif %}">{{ msg }}</p>{% endfor %}{% endif %}
 {% block content %}{% endblock %}
 </main>

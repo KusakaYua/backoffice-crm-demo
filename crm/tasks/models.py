@@ -28,6 +28,9 @@ class Company(models.Model):
     fiscal_month = models.PositiveSmallIntegerField(default=3)
     employees = models.CharField(max_length=10, default="1-9")
     withholding_special = models.BooleanField(default=False)
+    # 公開デモで、訪問したブラウザごとに作る見本の会社（Issue #7）。期限を過ぎたら会社ごと消す
+    is_demo = models.BooleanField(default=False)
+    demo_expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

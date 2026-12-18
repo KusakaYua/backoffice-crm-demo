@@ -6,6 +6,8 @@ app_name = "tasks"
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("demo/start/", views.demo_start, name="demo_start"),
+    path("demo/switch/", views.demo_switch, name="demo_switch"),
     path("add/", views.quick_add, name="quick_add"),
     path("new/", views.task_new, name="new"),
     path("<int:pk>/edit/", views.task_edit, name="edit"),

@@ -1,18 +1,18 @@
-"""法人タスクの見本の会社（架空）と、編集者・法人閲覧のアカウントを入れる。何度実行しても1社だけ。
+"""法人タスクの見本の会社（架空）と、名前・パスワードの決まった編集者・法人閲覧のアカウントを入れる（ローカルで試す用）。
+
+公開デモでは使わない（訪問者ごとの見本の会社を tasks/demo.py で作る。Issue #7）。何度実行しても1社だけ。
 
 パスワードは環境変数（.env）の TASKS_DEMO_EDITOR_PASSWORD と TASKS_DEMO_VIEWER_PASSWORD から読む。
 無ければその場で作って1回だけ表示する（リポジトリには書かない）。
 """
 import os
 import secrets
-from datetime import timedelta
-
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from tasks import services
+from tasks import demo
 from tasks.models import ROLE_EDITOR, ROLE_VIEWER, Company, Membership, NotificationSetting, Task
 
 COMPANY_NAME = "見本株式会社（架空）"
@@ -50,15 +50,5 @@ class Command(BaseCommand):
                               + (f" パスワード: {pw}" if shown else f" パスワードは {env} の値"))
         editor = User.objects.get(username=EDITOR)
         today = timezone.localdate()
-        services.import_legal(c, today, owner=editor)
-        samples = [
-            ("月次の請求書発行", "総務", today + timedelta(days=3), "monthly", "", ["請求"], None),
-            ("経費精算のとりまとめ", "税務", today + timedelta(days=5), "weekly", "経理担当", ["経費"], None),
-            ("社用車の保険更新", "総務", today + timedelta(days=40), "none", "", ["車"], 85000),
-            ("健康診断の日程調整", "労務", today + timedelta(days=75), "none", "総務担当", ["健診"], None),
-        ]
-        for title, field, due, repeat, who, tags, amount in samples:
-            t = Task.objects.create(company=c, owner=editor, title=title, field=field, due_date=due, repeat=repeat,
-                                    assignee=who, amount=amount, memo="見本のメモです（架空）")
-            services.set_tags(t, tags)
+        demo.seed_tasks(c, editor, today)
         self.stdout.write(f"{c.name}：タスク {c.tasks.count()}件")

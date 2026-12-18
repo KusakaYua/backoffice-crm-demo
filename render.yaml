@@ -18,9 +18,9 @@ services:
         value: "True"
       - key: DJANGO_HSTS_SECONDS
         value: "0"                 # https で動くのを確かめてから短い値で始める
-      - key: TASKS_SEED_DEMO
-        value: "True"
-      - key: TASKS_DEMO_EDITOR_PASSWORD
-        sync: false
-      - key: TASKS_DEMO_VIEWER_PASSWORD
-        sync: false
+      - key: TASKS_DEMO_MODE
+        value: "True"              # 見本だけのデモとして公開する（Issue #7）。訪問者ごとに見本の会社を作る
+      - key: PUBLIC_CALENDAR_URL
+        sync: false                # カレンダー（Cloudflare Pages）の公開URL。決まってから入れる
+      - key: PUBLIC_CONTACT_URL
+        sync: false                # 本当の相談の受付先。決まるまで空（画面には「準備中」と出る）

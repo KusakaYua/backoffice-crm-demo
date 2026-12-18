@@ -30,11 +30,20 @@ def _login_key(request):
     return f"tasks-login-fail:{user}:{ip}"
 
 
+def get_user_model_exists(user):
+    from django.contrib.auth import get_user_model
+
+    return get_user_model().objects.filter(pk=user.pk).exists()
+
+
 class ThrottledLoginView(auth_views.LoginView):
     """ログイン。同じ名前と接続元から10分に5回失敗したら、しばらく受け付けない。"""
 
     template_name = "registration/login.html"
     redirect_authenticated_user = True
+
+    def get_context_data(self, **kw):
+        return {**super().get_context_data(**kw), "demo_mode": settings.TASKS_DEMO_MODE}
 
     def post(self, request, *a, **kw):
         limit, window = settings.TASKS_LOGIN_FAIL_LIMIT
@@ -91,6 +100,64 @@ def _ctx(request, **kw):
     return {"m": m, "company": m.company, "can_edit": m.can_edit, **kw}
 
 
+# ---- 公開デモの入口（Issue #7） -------------------------------------------
+
+DEMO_KEY = "tasks_demo_company"
+_KEEP_ACROSS_LOGIN = ("owner", DEMO_KEY)  # ログインし直しても残すセッションの値（相談CRMの「自分の入力」など）
+
+
+def _login_keep(request, user):
+    """ログインし直すとセッションが空になるので、相談CRMの印などを引き継ぐ。"""
+    from django.contrib.auth import login
+
+    kept = {k: request.session[k] for k in _KEEP_ACROSS_LOGIN if k in request.session}
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    for k, v in kept.items():
+        request.session[k] = v
+
+
+@require_POST
+def demo_start(request):
+    """そのブラウザ専用の見本の会社を作って、編集者として入る。"""
+    from consult.services import _hit, owner_key
+
+    from . import demo
+
+    if not settings.TASKS_DEMO_MODE:
+        return HttpResponseForbidden("デモは使えません")
+    now = timezone.now()
+    demo.purge_expired(now)
+    per, per_w = settings.TASKS_DEMO_RATE_PER_SESSION
+    total, total_w = settings.TASKS_DEMO_RATE_GLOBAL
+    key = owner_key(request, create=True)
+    if _hit(f"demo:owner:{key}", per, per_w) or _hit("demo:global", total, total_w):
+        return render(request, "registration/login.html", {"demo_limited": True, "form": None,
+                                                           "demo_mode": True}, status=429)
+    old = request.session.get(DEMO_KEY)
+    if old:  # 前に作った見本の会社は消してから作り直す
+        from .models import Company
+        c = Company.objects.filter(pk=old, is_demo=True).first()
+        if c:
+            services.delete_company(c)
+    company, editor, _viewer = demo.create_demo(now, timezone.localdate())
+    request.session[DEMO_KEY] = company.pk
+    _login_keep(request, editor)
+    return redirect("tasks:dashboard")
+
+
+@require_POST
+@member_required
+def demo_switch(request):
+    """見本の会社の中で、編集者と法人閲覧を切り替える（見え方の違いを試すため）。"""
+    company = request.membership.company
+    if not company.is_demo or request.session.get(DEMO_KEY) != company.pk:
+        return HttpResponseForbidden("見本の会社だけで切り替えられます")
+    role = "viewer" if request.membership.can_edit else "editor"
+    other = company.members.select_related("user").get(role=role).user
+    _login_keep(request, other)
+    return redirect("tasks:dashboard")
+
+
 def _task(request, pk):
     """見える範囲のタスクだけ。他社や見えないタスクは404。"""
     return get_object_or_404(services.visible_tasks(request.membership), pk=pk)
@@ -102,6 +169,11 @@ def _task(request, pk):
 @require_GET
 @member_required
 def dashboard(request):
+    from . import demo
+
+    demo.purge_expired(timezone.now())
+    if not get_user_model_exists(request.user):
+        return redirect(settings.LOGIN_URL)
     services.purge_trash(timezone.now(), request.membership.company)
     today = timezone.localdate()
     base = services.visible_tasks(request.membership)

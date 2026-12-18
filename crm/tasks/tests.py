@@ -349,6 +349,127 @@ class DataHandlingTests(Base):
                 call_command("seed_company_demo", "--require-env-passwords", stdout=StringIO())
 
 
+class DemoTests(TestCase):
+    """公開デモ：訪問したブラウザごとの見本の会社（Issue #7）。"""
+
+    def setUp(self):
+        cache.clear()
+
+    def start(self, client=None):
+        client = client or self.client
+        r = client.post(reverse("tasks:demo_start"))
+        self.assertEqual(r.status_code, 302)
+        return client
+
+    def test_login_page_offers_demo(self):
+        r = self.client.get(reverse("login"))
+        self.assertContains(r, "デモを始める")
+        self.assertContains(r, "24時間")
+
+    def test_start_creates_private_company_and_logs_in(self):
+        self.start()
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertContains(r, "見本株式会社（架空）")
+        self.assertContains(r, "制作事例のデモです")
+        self.assertContains(r, "編集者")
+        c = Company.objects.get(is_demo=True)
+        self.assertGreater(c.tasks.count(), 20)
+        self.assertFalse(c.tasks.exclude(amount=None).exists())  # 見本に金額・社内メモは入れない
+        self.assertFalse(c.tasks.exclude(memo="").exists())
+        for m in c.members.all():
+            self.assertFalse(m.user.has_usable_password())
+
+    def test_two_browsers_do_not_see_each_other(self):
+        from django.test import Client
+        a, b = self.start(Client()), self.start(Client())
+        a.post(reverse("tasks:quick_add"), {"title": "Aさんだけのタスク", "field": "総務", "repeat": "none"})
+        self.assertContains(a.get(reverse("tasks:dashboard")), "Aさんだけのタスク")
+        self.assertNotContains(b.get(reverse("tasks:dashboard")), "Aさんだけのタスク")
+        self.assertEqual(Company.objects.filter(is_demo=True).count(), 2)
+
+    def test_restart_replaces_previous_demo(self):
+        self.start()
+        first = Company.objects.get(is_demo=True).pk
+        self.start()
+        self.assertEqual(list(Company.objects.filter(is_demo=True).values_list("pk", flat=True)) != [first], True)
+        self.assertEqual(Company.objects.filter(is_demo=True).count(), 1)
+
+    def test_switch_to_viewer_and_back(self):
+        self.start()
+        t = Task.objects.filter(company__is_demo=True, kind="own").first()
+        Task.objects.filter(pk=t.pk).update(amount=12345, memo="社内のメモ")
+        self.client.post(reverse("tasks:demo_switch"))
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertContains(r, "法人閲覧")
+        self.assertNotContains(r, "12,345")
+        self.assertNotContains(r, "社内のメモ")
+        self.assertNotContains(r, 'id="quick"')
+        self.client.post(reverse("tasks:demo_switch"))
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertContains(r, 'id="quick"')
+        self.assertContains(r, "12,345")
+
+    def test_switch_only_for_own_demo(self):
+        c = make_company("本物の会社")
+        u = make_user(c, "real-ed", ROLE_EDITOR)
+        make_user(c, "real-vw", ROLE_VIEWER)
+        self.client.force_login(u)
+        self.assertEqual(self.client.post(reverse("tasks:demo_switch")).status_code, 403)
+
+    def test_expired_demo_purged(self):
+        from datetime import timedelta as td
+
+        from django.utils import timezone as dj_tz
+
+        from . import demo
+        self.start()
+        c = Company.objects.get(is_demo=True)
+        Company.objects.filter(pk=c.pk).update(demo_expires_at=dj_tz.now() - td(minutes=1))
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertEqual(r.status_code, 302)
+        self.assertFalse(Company.objects.filter(pk=c.pk).exists())
+        self.assertFalse(get_user_model().objects.filter(username__startswith="demo-").exists())
+        real = make_company("本物の会社")
+        self.assertEqual(demo.purge_expired(dj_tz.now()), 0)
+        self.assertTrue(Company.objects.filter(pk=real.pk).exists())
+
+    def test_rate_limit(self):
+        for _ in range(3):
+            self.start()
+        self.assertEqual(self.client.post(reverse("tasks:demo_start")).status_code, 429)
+
+    @override_settings(TASKS_DEMO_MODE=False)
+    def test_demo_off(self):
+        self.assertNotContains(self.client.get(reverse("login")), "デモを始める")
+        self.assertEqual(self.client.post(reverse("tasks:demo_start")).status_code, 403)
+
+    def test_consult_inputs_survive_demo_login(self):
+        """相談CRMで送った「自分の相談」は、デモを始めたり切り替えたりしても見え続ける。"""
+        r = self.client.post("/consult/new/?fiscal_month=3&employees=10-49&item=d19&kind=deadline",
+                             {"fiscal_month": "3", "employees": "10-49", "item": "d19", "kind": "deadline",
+                              "nickname": "", "body": "デモ前に送った相談"})
+        self.assertEqual(r.status_code, 302)
+        self.start()
+        self.client.post(reverse("tasks:demo_switch"))
+        self.assertContains(self.client.get("/inbox/"), "デモ前に送った相談")
+
+    def test_reset_demo_command(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from consult.models import Consultation
+        self.start()
+        real = make_company("本物の会社")
+        Consultation.objects.create(fiscal_month=3, employees="1-9", item_id="d19", item_title="x", kind="deadline",
+                                    body="訪問者の相談", field="税務", owner_key="abc")
+        call_command("reset_demo", stdout=StringIO())
+        self.assertFalse(Company.objects.filter(is_demo=True).exists())
+        self.assertTrue(Company.objects.filter(pk=real.pk).exists())
+        self.assertFalse(Consultation.objects.filter(is_sample=False).exists())
+        self.assertEqual(Consultation.objects.filter(is_sample=True).count(), 8)
+
+
 class LoginTests(Base):
     def test_login_and_throttle(self):
         url = reverse("login")

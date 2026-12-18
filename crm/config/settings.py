@@ -144,6 +144,15 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
 ]
+# 公開デモ（Issue #7）。オンのとき、ログイン画面に「デモを始める」を出し、各画面にデモの案内を出す
+TASKS_DEMO_MODE = env_bool("TASKS_DEMO_MODE", True)
+TASKS_DEMO_KEEP_HOURS = 24                  # 見本の会社を残す時間
+TASKS_DEMO_RATE_PER_SESSION = (3, 10 * 60)  # 1つのブラウザから 10分に3回まで
+TASKS_DEMO_RATE_GLOBAL = (60, 60 * 60)      # 全体で 1時間に60回まで
+# 案内に出すリンク（公開先が決まってから入れる。空なら出さない）
+PUBLIC_CALENDAR_URL = os.environ.get("PUBLIC_CALENDAR_URL", "")
+PUBLIC_CONTACT_URL = os.environ.get("PUBLIC_CONTACT_URL", "")
+
 # 毎週月曜の通知。本番送信はしない。既定では送らず、送る場合もメールは画面（標準出力）に出すだけ
 TASKS_DIGEST_SEND = env_bool("TASKS_DIGEST_SEND", False)
 TASKS_DIGEST_FROM = os.environ.get("TASKS_DIGEST_FROM", "noreply@backoffice-crm-demo.invalid")
