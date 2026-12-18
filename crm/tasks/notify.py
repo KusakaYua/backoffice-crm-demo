@@ -21,7 +21,7 @@ def week_start(today):
 
 def digest_tasks(company, today):
     """会社全体のタスクのうち、未完了で、期限が今日から30日以内のもの（過ぎたものを含む）。所有者だけのタスクは入れない。"""
-    return list(Task.objects.filter(company=company, visibility=VISIBILITY_COMPANY, due_date__isnull=False,
+    return list(Task.objects.filter(company=company, visibility=VISIBILITY_COMPANY, deleted_at__isnull=True, due_date__isnull=False,
                                     due_date__lte=today + timedelta(days=DIGEST_DAYS))
                 .exclude(status="done").order_by("due_date", "id"))
 

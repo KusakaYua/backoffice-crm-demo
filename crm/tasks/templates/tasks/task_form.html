@@ -14,7 +14,7 @@
 <small>繰り返しのタスクを「完了」にすると、次の回（毎週は7日後、毎月は翌月の同じ日。月末は翌月の月末）が1つできます。</small>
 </form>
 {% if task %}
-<form method="post" action="{% url 'tasks:delete' task.id %}" onsubmit="return confirm('このタスクを削除します。元に戻せません。')">{% csrf_token %}
-<button class="danger">このタスクを削除</button></form>
+<form method="post" action="{% url 'tasks:delete' task.id %}">{% csrf_token %}
+<button class="danger">このタスクを削除（ゴミ箱へ）</button> <small>ゴミ箱から戻せます。</small></form>
 {% endif %}
 {% endblock %}

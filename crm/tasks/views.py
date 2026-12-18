@@ -1,3 +1,4 @@
+import csv
 from datetime import timedelta
 from functools import wraps
 from urllib.parse import urlencode
@@ -14,6 +15,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from consult import demo_data
+from consult.services import csv_safe
 
 from . import services
 from .forms import CompanyForm, NotificationForm, QuickAddForm, StatusForm, TagRenameForm, TaskForm
@@ -120,6 +122,7 @@ def dashboard(request):
         assignees=sorted(set(base.exclude(assignee="").values_list("assignee", flat=True))),
         tags=Tag.objects.filter(company=request.membership.company),
         quick=QuickAddForm() if request.membership.can_edit else None,
+        undo=_undo_task(request),
         status_choices=Task._meta.get_field("status").choices,
         has_legal=base.filter(kind="legal").exists(),
     ))
@@ -186,11 +189,57 @@ def task_edit(request, pk):
     return render(request, "tasks/task_form.html", _ctx(request, form=form, task=t, info=services.item_info(t)))
 
 
+UNDO_KEY = "tasks_last_deleted"
+
+
+def _undo_task(request):
+    """直前にゴミ箱へ移したタスク（一覧の「元に戻す」用）。編集者だけ。"""
+    if not request.membership.can_edit:
+        return None
+    pk = request.session.get(UNDO_KEY)
+    return services.trashed_tasks(request.membership).filter(pk=pk).first() if pk else None
+
+
 @require_POST
 @editor_required
 def task_delete(request, pk):
-    _task(request, pk).delete()
+    """削除はゴミ箱へ移すだけ。一覧の「元に戻す」かゴミ箱から戻せる。"""
+    t = _task(request, pk)
+    t.deleted_at = timezone.now()
+    t.save(update_fields=["deleted_at", "updated_at"])
+    request.session[UNDO_KEY] = t.pk
     return redirect("tasks:dashboard")
+
+
+@require_GET
+@editor_required
+def trash(request):
+    return render(request, "tasks/trash.html", _ctx(request, tasks=services.trashed_tasks(request.membership)))
+
+
+@require_POST
+@editor_required
+def task_restore(request, pk):
+    t = get_object_or_404(services.trashed_tasks(request.membership), pk=pk)
+    t.deleted_at = None
+    t.save(update_fields=["deleted_at", "updated_at"])
+    if request.session.get(UNDO_KEY) == pk:
+        del request.session[UNDO_KEY]
+    messages.info(request, f"「{t.title}」を戻しました")
+    return redirect(request.POST.get("next") == "trash" and "tasks:trash" or "tasks:dashboard")
+
+
+@require_POST
+@editor_required
+def task_purge(request, pk):
+    """ゴミ箱から完全に消す。元に戻せないので、タスク名をそのまま打ち込んだときだけ消す。"""
+    t = get_object_or_404(services.trashed_tasks(request.membership), pk=pk)
+    if request.POST.get("confirm_title", "").strip() != t.title:
+        messages.error(request, f"完全に削除しませんでした。「{t.title}」と同じ名前を打ち込んでください")
+        return redirect("tasks:trash")
+    t.delete()
+    messages.info(request, "完全に削除しました")
+    return redirect("tasks:trash")
 
 
 @require_POST
@@ -225,12 +274,31 @@ def import_legal(request):
 def export_ics(request):
     today = timezone.localdate()
     qs, _ = services.filter_tasks(services.visible_tasks(request.membership), request.GET, today)
+    # 金額と社内メモは編集者だけが選べる。法人閲覧では指定されても入れない（Issue #4）
+    can_edit = request.membership.can_edit
     opts = services.IcsOptions(assignee=request.GET.get("with_assignee") == "1",
-                               memo=request.GET.get("with_memo") == "1",
-                               amount=request.GET.get("with_amount") == "1")
+                               memo=can_edit and request.GET.get("with_memo") == "1",
+                               amount=can_edit and request.GET.get("with_amount") == "1")
     body = services.build_ics(sorted(qs, key=services.sort_key), today, opts)
     resp = HttpResponse(body, content_type="text/calendar; charset=utf-8")
     resp["Content-Disposition"] = f'attachment; filename="tasks-{today:%Y%m%d}.ics"'
+    return resp
+
+
+@require_GET
+@member_required
+def export_csv(request):
+    """いまの絞り込みの法人タスクをCSVで書き出す。法人閲覧では金額とメモの列を入れない。"""
+    today = timezone.localdate()
+    qs, _ = services.filter_tasks(services.visible_tasks(request.membership), request.GET, today)
+    tasks = sorted(qs.prefetch_related("tags"), key=services.sort_key)
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = f'attachment; filename="tasks-{today:%Y%m%d}.csv"'
+    resp.write("\ufeff")  # Excelで開いて文字化けしないように
+    w = csv.writer(resp)
+    rows = services.csv_rows(tasks, with_private=request.membership.can_edit)
+    for r in rows:
+        w.writerow([csv_safe(v) for v in r])
     return resp
 
 

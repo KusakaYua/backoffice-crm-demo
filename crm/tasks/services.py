@@ -12,13 +12,20 @@ from .models import ROLE_VIEWER, VISIBILITY_COMPANY, VISIBILITY_PRIVATE, Tag, Ta
 # ---- 見える範囲 -------------------------------------------------------------
 
 
+def trashed_tasks(membership):
+    """ゴミ箱のタスク（編集者だけが見る）。会社全体のものと、自分が所有者のもの。"""
+    return (Task.objects.filter(company=membership.company, deleted_at__isnull=False)
+            .filter(Q(visibility=VISIBILITY_COMPANY) | Q(visibility=VISIBILITY_PRIVATE, owner=membership.user))
+            .order_by("-deleted_at"))
+
+
 def visible_tasks(membership):
     """その人に見えるタスク。会社をまたいでは見えない。
 
     法人閲覧は「会社全体」のタスクだけ。所有者だけのタスク（将来の個人タスク）は、
     所有者が誰であっても法人閲覧には出さない。編集者には、会社全体と自分が所有者のものが見える。
     """
-    qs = Task.objects.filter(company=membership.company)
+    qs = Task.objects.filter(company=membership.company, deleted_at__isnull=True)
     if membership.role == ROLE_VIEWER:
         return qs.filter(visibility=VISIBILITY_COMPANY)
     return qs.filter(Q(visibility=VISIBILITY_COMPANY) | Q(visibility=VISIBILITY_PRIVATE, owner=membership.user))
@@ -157,19 +164,30 @@ def legal_title(it):
 def import_legal(company, today, owner=None):
     """会社の入力3つでカレンダーに出る年間一覧の項目を、法定の期限のタスクとして入れる。
 
-    同じ項目の未完了タスクがすでにあれば入れない（何度押しても重複しない）。入れた後は自由に編集できる。
+    入れないもの（何度押しても重複しない。Issue #4）：
+    - 同じ項目の未完了タスクがすでにある
+    - 毎月の項目以外（年1回・期限なし）で、同じ項目・同じ年のタスクが、完了やゴミ箱を含めてすでにある。
+      期限なしの項目は、同じ項目の期限なしのタスクがあれば入れない
+    - 毎月の項目で、同じ項目・同じ日付のタスクがすでにある
+    入れた後は自由に編集できる。
     """
-    have = set(Task.objects.filter(company=company, kind="legal").exclude(status="done")
-               .values_list("source_item_id", flat=True))
+    legal = Task.objects.filter(company=company, kind="legal")
+    open_ids = set(legal.filter(deleted_at__isnull=True).exclude(status="done").values_list("source_item_id", flat=True))
+    seen = set(legal.values_list("source_item_id", "due_date"))
     made = []
     for it in demo_data.load()["items"]:
-        if it["bucket"] != "annual" or it["id"] in have:
+        if it["bucket"] != "annual" or it["id"] in open_ids:
             continue
         if not demo_data.applies(it, company.employees, company.withholding_special):
             continue
         due = demo_data.next_due(it, company.fiscal_month, today)
         d = it.get("due") or {}
         repeat = "monthly" if d.get("type") == "monthly" and due else "none"
+        if repeat == "monthly":
+            if (it["id"], due) in seen:
+                continue
+        elif any(i == it["id"] and (x.year == due.year if (x and due) else x is due) for i, x in seen):
+            continue
         made.append(Task.objects.create(
             company=company, owner=owner, kind="legal", source_item_id=it["id"], title=legal_title(it),
             field=it["field"], due_date=due, repeat=repeat,
@@ -182,6 +200,25 @@ def item_info(task):
     if task.kind != "legal" or not task.source_item_id:
         return None
     return demo_data.item(task.source_item_id)
+
+
+# ---- CSV出力（Issue #4） -------------------------------------------------
+
+
+def csv_rows(tasks, with_private):
+    """見出しと行。with_private が False（法人閲覧）なら金額とメモの列を入れない。"""
+    head = ["区分", "項目", "分野", "期限", "状態", "担当", "金額", "メモ", "タグ", "繰り返し"]
+    out = []
+    for t in tasks:
+        row = [t.get_kind_display(), t.title, t.field, t.due_date.isoformat() if t.due_date else "",
+               t.get_status_display(), t.assignee, "" if t.amount is None else str(t.amount), t.memo,
+               "、".join(x.name for x in t.tags.all()), t.get_repeat_display()]
+        out.append(row)
+    if not with_private:
+        drop = {head.index("金額"), head.index("メモ")}
+        head = [h for i, h in enumerate(head) if i not in drop]
+        out = [[v for i, v in enumerate(r) if i not in drop] for r in out]
+    return [head] + out
 
 
 # ---- カレンダー転記（.ics の書き出し。同期はしない） --------------------------

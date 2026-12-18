@@ -40,12 +40,12 @@ th{font-size:12px;color:#555;font-weight:600}
 <body><main>
 <header class="top">
 <strong>法人タスク（試作）</strong>
-{% if m %}<a href="{% url 'tasks:dashboard' %}">一覧</a>{% if can_edit %}<a href="{% url 'tasks:new' %}">タスクを追加</a><a href="{% url 'tasks:settings' %}">設定</a>{% endif %}
+{% if m %}<a href="{% url 'tasks:dashboard' %}">一覧</a>{% if can_edit %}<a href="{% url 'tasks:new' %}">タスクを追加</a><a href="{% url 'tasks:trash' %}">ゴミ箱</a><a href="{% url 'tasks:settings' %}">設定</a>{% endif %}
 <span class="who">{{ company.name }}／{{ user.get_username }}（{{ m.get_role_display }}）
 <form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button>ログアウト</button></form></span>{% endif %}
 </header>
 <p class="notice">公開前の試作です。課金・公開はしていません。期限は目安で、土日祝の調整はしていません。期限の意味や、自社が対象になるかどうかの個別のお答えはしていません。</p>
-{% if messages %}{% for msg in messages %}<p class="notice err">{{ msg }}</p>{% endfor %}{% endif %}
+{% if messages %}{% for msg in messages %}<p class="notice{% if msg.level_tag == 'error' %} err{% endif %}">{{ msg }}</p>{% endfor %}{% endif %}
 {% block content %}{% endblock %}
 </main>
 {% block script %}{% endblock %}

@@ -1,3 +1,5 @@
+import csv
+import io
 from datetime import date, datetime, timezone as dt_timezone
 from unittest import mock
 
@@ -100,6 +102,82 @@ class AccessTests(Base):
         self.assertEqual(self.client.get(reverse("tasks:dashboard")).status_code, 403)
 
 
+class ViewerPrivacyTests(Base):
+    """法人閲覧には、金額と社内メモを一覧・書き出しのどこにも出さない（Issue #4）。"""
+
+    def setUp(self):
+        super().setUp()
+        self.t1.tags.add(Tag.objects.create(company=self.c, name="請求"))
+        self.login(self.viewer)
+
+    def test_list_hides_amount_and_memo(self):
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertContains(r, "請求書")
+        for x in ("社内だけ", "50,000", "50000", "金額："):
+            self.assertNotContains(r, x)
+        self.assertNotContains(r, 'name="with_amount"')
+        self.assertNotContains(r, 'name="with_memo"')
+
+    def test_detail_pages_closed(self):
+        # 法人閲覧には詳細（編集）画面もゴミ箱も無い
+        for url in (reverse("tasks:edit", args=[self.t1.id]), reverse("tasks:trash")):
+            self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_ics_ignores_amount_memo_options(self):
+        body = self.client.get(reverse("tasks:export_ics"), {"with_amount": "1", "with_memo": "1", "with_assignee": "1"}).content.decode().replace("\r\n ", "")
+        self.assertIn("請求書", body)
+        self.assertIn("担当：佐藤", body)
+        for x in ("社内だけ", "50\\,000", "金額"):
+            self.assertNotIn(x, body)
+
+    def test_csv_without_amount_memo_columns(self):
+        rows = list(csv.reader(io.StringIO(self.client.get(reverse("tasks:export_csv")).content.decode("utf-8-sig"))))
+        self.assertEqual(rows[0], ["区分", "項目", "分野", "期限", "状態", "担当", "タグ", "繰り返し"])
+        self.assertEqual(rows[1], ["自社のタスク", "請求書", "総務", "2026-12-25", "未着手", "佐藤", "請求", "なし"])
+
+    def test_viewer_cannot_delete_or_restore(self):
+        self.assertEqual(self.client.post(reverse("tasks:delete", args=[self.t1.id])).status_code, 403)
+        Task.objects.filter(pk=self.t1.pk).update(deleted_at=datetime(2026, 12, 18, tzinfo=dt_timezone.utc))
+        self.assertEqual(self.client.post(reverse("tasks:restore", args=[self.t1.id])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("tasks:purge", args=[self.t1.id]), {"confirm_title": "請求書"}).status_code, 403)
+        self.t1.refresh_from_db()
+        self.assertIsNotNone(self.t1.deleted_at)
+
+
+class CsvTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.login(self.editor)
+
+    def rows(self, **params):
+        r = self.client.get(reverse("tasks:export_csv"), params)
+        self.assertEqual(r["Content-Type"], "text/csv; charset=utf-8")
+        self.assertIn("attachment;", r["Content-Disposition"])
+        self.assertTrue(r.content.startswith("\ufeff".encode("utf-8")))  # BOM
+        return list(csv.reader(io.StringIO(r.content.decode("utf-8-sig"))))
+
+    def test_editor_columns_include_amount_memo(self):
+        self.t1.tags.add(Tag.objects.create(company=self.c, name="請求"), Tag.objects.create(company=self.c, name="月次"))
+        rows = self.rows()
+        self.assertEqual(rows[0], ["区分", "項目", "分野", "期限", "状態", "担当", "金額", "メモ", "タグ", "繰り返し"])
+        self.assertEqual(rows[1], ["自社のタスク", "請求書", "総務", "2026-12-25", "未着手", "佐藤", "50000", "社内だけ", "月次、請求", "なし"])
+
+    def test_follows_filters(self):
+        Task.objects.create(company=self.c, title="給与計算", field="労務", due_date=date(2027, 1, 10), kind="legal", repeat="monthly")
+        rows = self.rows(field="労務")
+        self.assertEqual([r[1] for r in rows[1:]], ["給与計算"])
+        self.assertEqual((rows[1][0], rows[1][9]), ("法定の期限", "毎月"))
+        self.assertEqual(len(self.rows(status="done")), 1)  # 見出しだけ
+
+    def test_formula_cells_neutralized(self):
+        for i, v in enumerate(["=1+1", "+cmd", "-2", "@SUM(A1)", "\tx", "\rx"]):
+            Task.objects.create(company=self.c, title=v, field="総務", memo=v, assignee=v[:30], due_date=date(2027, 1, i + 1))
+        rows = self.rows()
+        for r in rows[2:]:
+            for col in (1, 5, 7):
+                self.assertTrue(r[col].startswith("'"), r)
+
+
 class LoginTests(Base):
     def test_login_and_throttle(self):
         url = reverse("login")
@@ -156,10 +234,43 @@ class EditTests(Base):
         t.refresh_from_db()
         self.assertEqual((t.title, t.due_date, t.status), ("決算の申告（税理士へ依頼）", date(2027, 5, 20), "doing"))
 
-    def test_delete(self):
+    def test_delete_goes_to_trash_and_undo(self):
         self.client.post(reverse("tasks:delete", args=[self.t1.id]))
-        self.assertFalse(Task.objects.filter(pk=self.t1.pk).exists())
+        self.t1.refresh_from_db()
+        self.assertIsNotNone(self.t1.deleted_at)  # 行は残っている（論理削除）
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertContains(r, 'id="undo"')
+        self.assertNotContains(r, "請求書</strong>")
+        self.assertEqual(self.client.get(reverse("tasks:edit", args=[self.t1.id])).status_code, 404)
+        self.assertNotIn("請求書", self.client.get(reverse("tasks:export_ics")).content.decode())
+        self.assertNotIn("請求書", self.client.get(reverse("tasks:export_csv")).content.decode("utf-8-sig"))
+        self.assertContains(self.client.get(reverse("tasks:trash")), "請求書")
+        self.client.post(reverse("tasks:restore", args=[self.t1.id]))
+        self.t1.refresh_from_db()
+        self.assertIsNone(self.t1.deleted_at)
+        r = self.client.get(reverse("tasks:dashboard"))
+        self.assertContains(r, "請求書</strong>")
+        self.assertNotContains(r, 'id="undo"')
         self.assertEqual(self.client.get(reverse("tasks:delete", args=[self.t1.id])).status_code, 405)
+
+    def test_purge_needs_exact_title(self):
+        self.client.post(reverse("tasks:delete", args=[self.t1.id]))
+        self.client.post(reverse("tasks:purge", args=[self.t1.id]), {"confirm_title": "請求"})
+        self.assertTrue(Task.objects.filter(pk=self.t1.pk).exists())
+        self.client.post(reverse("tasks:purge", args=[self.t1.id]), {"confirm_title": "請求書"})
+        self.assertFalse(Task.objects.filter(pk=self.t1.pk).exists())
+
+    def test_purge_only_from_trash(self):
+        self.assertEqual(self.client.post(reverse("tasks:purge", args=[self.t1.id]), {"confirm_title": "請求書"}).status_code, 404)
+        self.assertTrue(Task.objects.filter(pk=self.t1.pk).exists())
+
+    def test_trash_of_other_company_invisible(self):
+        c2 = make_company("B社")
+        e2 = make_user(c2, "b-ed", ROLE_EDITOR)
+        self.client.post(reverse("tasks:delete", args=[self.t1.id]))
+        self.client.force_login(e2)
+        self.assertNotContains(self.client.get(reverse("tasks:trash")), "請求書")
+        self.assertEqual(self.client.post(reverse("tasks:restore", args=[self.t1.id])).status_code, 404)
 
     def test_status_inline(self):
         self.client.post(reverse("tasks:status", args=[self.t1.id]), {"status": "doing"})
@@ -283,11 +394,30 @@ class ImportLegalTests(Base):
         monthly = Task.objects.filter(kind="legal", repeat="monthly")
         self.assertTrue(monthly.exists())
 
-    def test_done_item_can_be_imported_again(self):
+    def test_done_yearly_item_not_imported_twice_same_year(self):
+        """年1回の項目を期限前に完了にして取り込み直しても、同じ年の分は二重に入らない（Issue #4）。"""
         services.import_legal(self.c, TODAY)
-        Task.objects.filter(source_item_id="d19").update(status="done")
-        again = services.import_legal(self.c, TODAY)
-        self.assertEqual([t.source_item_id for t in again], ["d19"])
+        Task.objects.filter(source_item_id__in=["d19", "d4"]).update(status="done")  # d4 は期限なしの項目
+        self.assertEqual(services.import_legal(self.c, TODAY), [])
+        self.assertEqual(Task.objects.filter(source_item_id="d19").count(), 1)
+        # 期限が過ぎて次の年になれば、次の年の分が入る
+        again = services.import_legal(self.c, date(2027, 6, 1))
+        d19 = [t for t in again if t.source_item_id == "d19"]
+        self.assertEqual([t.due_date for t in d19], [date(2028, 5, 31)])
+        self.assertNotIn("d4", [t.source_item_id for t in again])
+
+    def test_trashed_item_not_imported_again(self):
+        services.import_legal(self.c, TODAY)
+        Task.objects.filter(source_item_id="d19").update(deleted_at=datetime(2026, 12, 18, tzinfo=dt_timezone.utc))
+        self.assertEqual(services.import_legal(self.c, TODAY), [])
+
+    def test_monthly_item_next_month_after_done(self):
+        services.import_legal(self.c, TODAY)
+        m = Task.objects.filter(kind="legal", repeat="monthly", due_date__isnull=False).first()
+        Task.objects.filter(pk=m.pk).update(status="done")  # 次の回を作らずに完了にした場合
+        self.assertEqual(services.import_legal(self.c, TODAY), [])  # 同じ日付は入れない
+        nxt = services.import_legal(self.c, services.add_month(m.due_date))
+        self.assertIn(m.source_item_id, [t.source_item_id for t in nxt])
 
     def test_withholding_special_changes_items(self):
         services.import_legal(self.c, TODAY)

@@ -81,6 +81,9 @@ class Task(models.Model):
     series = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
     next_created = models.BooleanField(default=False)  # 完了にして次の回を作ったか（完了を付け外ししても二重に作らない）
 
+    # 削除はゴミ箱へ移すだけ（論理削除。Issue #4）。入っている間は一覧・書き出し・通知に出さず、編集者が戻せる
+    deleted_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
