@@ -367,3 +367,97 @@ class DesignTests(TestCase):
 
     def test_consult_note_says_not_delivered(self):
         self.assertContains(self.client.get("/inbox/"), "だれにも届きません")
+
+
+class AnalyticsTests(TestCase):
+    """計測（Issue #10）。測定IDがあるときだけ計測タグを出し、送る値は決まった名前だけにする。"""
+
+    PAGES = {"/": ("intro", "入口"), "/inbox/": ("inbox", "相談一覧"),
+             "/consult/new/?fiscal_month=3&employees=10-49&item=d19&kind=deadline": ("consult_form", "相談フォーム"),
+             "/accounts/login/": ("tasks_login", "法人タスク（ログイン）")}
+
+    def setUp(self):
+        cache.clear()
+
+    def tasks_client(self):
+        c = Client()
+        self.assertEqual(c.post(reverse("tasks:demo_start")).status_code, 302)
+        return c
+
+    @override_settings(GA_MEASUREMENT_ID="")
+    def test_no_tag_without_id(self):
+        pages = [self.client.get(u) for u in self.PAGES] + [self.tasks_client().get(reverse("tasks:dashboard"))]
+        for r in pages:
+            self.assertEqual(r.status_code, 200)
+            body = r.content.decode()
+            for word in ("googletagmanager", "GA_MEASUREMENT_ID", "analytics:start", "data-analytics-note", "Google アナリティクス"):
+                self.assertNotIn(word, body)
+
+    @override_settings(GA_MEASUREMENT_ID="G-TEST1234")
+    def test_tag_with_id_and_fixed_screen_names(self):
+        for url, (screen, title) in self.PAGES.items():
+            body = self.client.get(url).content.decode()
+            self.assertIn('window.GA_MEASUREMENT_ID="G-TEST1234"', body, url)
+            self.assertIn("analytics:start", body, url)
+            self.assertIn(f'data-screen="{screen}" data-screen-title="{title}"', body, url)
+            self.assertIn("Google アナリティクスを使っています", body, url)
+        body = self.tasks_client().get(reverse("tasks:dashboard")).content.decode()
+        self.assertIn('data-screen="tasks" data-screen-title="法人タスク"', body)
+
+    @override_settings(GA_MEASUREMENT_ID="G-TEST1234")
+    def test_tracked_buttons(self):
+        self.assertContains(self.client.get("/inbox/"), 'data-track="csv_export"')
+        self.assertContains(self.client.get(new_url()), 'data-track="consult_submit"')
+        body = self.tasks_client().get(reverse("tasks:dashboard")).content.decode()
+        self.assertIn('id="ics" data-track="ics_export"', body)
+        self.assertIn('data-track="csv_export"', body)
+
+    @override_settings(GA_MEASUREMENT_ID="G-TEST1234")
+    def test_no_consultation_or_company_data_in_tag(self):
+        self.client.post(new_url(), post_data(nickname="秘密の呼び名", body="秘密の相談本文です"))
+        body = self.client.get("/inbox/").content.decode()
+        self.assertIn("秘密の相談本文です", body)  # 画面には出る
+        head = body[:body.index("</head>")]
+        script = head[head.index("window.GA_MEASUREMENT_ID"):]
+        for word in ("秘密の相談本文です", "秘密の呼び名", "@"):
+            self.assertNotIn(word, script)
+        # 法人タスク：会社名・担当名は画面の上部に出るが、計測のコードと画面名には入らない
+        c = self.tasks_client()
+        body = c.get(reverse("tasks:dashboard")).content.decode()
+        company = body.split('<span class="who">', 1)[1].split("／", 1)[0]
+        head = body[:body.index("</head>")]
+        self.assertTrue(company)
+        self.assertNotIn(company, head)
+
+    def test_clean_ga_id(self):
+        from config.settings import clean_ga_id
+        self.assertEqual(clean_ga_id(" G-ABC1234 "), "G-ABC1234")
+        for bad in ("", None, "UA-12345-1", "g-abc1234", 'G-1234"</script><script>alert(1)', "G-12", "GTM-ABCD12"):
+            self.assertEqual(clean_ga_id(bad), "", bad)
+
+
+class DatabaseUrlTests(TestCase):
+    """DATABASE_URL の読み取り（Issue #10）。Render・Google Cloud・Azure で同じ形で渡す。"""
+
+    def test_postgres_url(self):
+        from config.settings import database_from_url
+        db = database_from_url("postgres://crm:p%40ss%2Fw@db.example.jp:5433/crm_demo?sslmode=require")
+        self.assertEqual(db["ENGINE"], "django.db.backends.postgresql")
+        self.assertEqual((db["NAME"], db["USER"], db["PASSWORD"], db["HOST"], db["PORT"]),
+                         ("crm_demo", "crm", "p@ss/w", "db.example.jp", "5433"))
+        self.assertEqual(db["OPTIONS"], {"sslmode": "require"})
+        self.assertTrue(db["CONN_HEALTH_CHECKS"])
+
+    def test_unix_socket(self):
+        from config.settings import database_from_url
+        db = database_from_url("postgresql://crm:pw@/crm_demo?host=/cloudsql/proj:region:inst")
+        self.assertEqual(db["HOST"], "/cloudsql/proj:region:inst")
+        self.assertEqual(db["PORT"], "")
+        self.assertEqual(db["OPTIONS"], {})
+
+    def test_rejects_other_forms(self):
+        from django.core.exceptions import ImproperlyConfigured
+        from config.settings import database_from_url
+        for bad in ("mysql://u:p@h/db", "sqlite:///x.db", "postgres://u:p@h:5432/"):
+            with self.assertRaises(ImproperlyConfigured, msg=bad):
+                database_from_url(bad)

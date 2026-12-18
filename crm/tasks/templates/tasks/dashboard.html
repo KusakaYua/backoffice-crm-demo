@@ -64,7 +64,7 @@
 </tbody></table>
 </div>
 
-<form class="card" method="get" action="{% url 'tasks:export_ics' %}" id="ics">
+<form class="card" method="get" action="{% url 'tasks:export_ics' %}" id="ics" data-track="ics_export">
 <h2 style="margin-top:0">カレンダーへ書き出す（.ics）</h2>
 {% for k,v in chosen.items %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
 <p style="margin:0 0 6px">いまの絞り込みで出ている、完了していないタスクを書き出します。Googleカレンダー・Outlookに取り込めます。同期はしません（変えたら書き出し直してください）。繰り返しのタスクは1年先までの回を入れます。</p>
@@ -80,7 +80,7 @@
 
 <div class="card" id="csv">
 <h2 style="margin-top:0">CSVで書き出す</h2>
-<a class="btn primary" href="{% url 'tasks:export_csv' %}{% if query %}?{{ query }}{% endif %}">いまの絞り込みの{{ rows|length }}件をCSVで書き出す</a>
+<a class="btn primary" data-track="csv_export" href="{% url 'tasks:export_csv' %}{% if query %}?{{ query }}{% endif %}">いまの絞り込みの{{ rows|length }}件をCSVで書き出す</a>
 <p style="margin:6px 0 0"><small>列：区分、項目、分野、期限、状態、担当、{% if can_edit %}金額、メモ、{% endif %}タグ、繰り返し。{% if not can_edit %}閲覧専用のアカウントでは、金額とメモの列は入りません。{% endif %}Excelで開いたときに式として動かないよう、「=」「+」「-」「@」などで始まる値の頭には「'」を付けています。</small></p>
 </div>
 {% endblock %}

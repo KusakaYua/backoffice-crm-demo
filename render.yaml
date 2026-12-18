@@ -1,4 +1,5 @@
 # Render の設定の下書き（Issue #6）。まだ登録も公開もしていない。docs/deploy.md
+# Render だけの機能はこのファイルの中に留め、アプリ（crm/）からは読まない（Issue #10、docs/migration.md）
 # 書き方は Render の公式文書と照らし合わせていない（未確認）。登録の前に確かめる。
 services:
   - type: web
@@ -24,3 +25,6 @@ services:
         sync: false                # カレンダー（Cloudflare Pages）の公開URL。決まってから入れる
       - key: PUBLIC_CONTACT_URL
         sync: false                # 本当の相談の受付先。決まるまで空（画面には「準備中」と出る）
+      - key: GA_MEASUREMENT_ID
+        sync: false                # Google アナリティクス 4 の測定ID（G-）。公開時に入れる。無ければ計測しない（Issue #10）
+      # DATABASE_URL は入れない。保存先を決めるまでは SQLite のまま（docs/deploy.md 1・docs/migration.md）

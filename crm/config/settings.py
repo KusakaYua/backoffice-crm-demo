@@ -3,7 +3,9 @@
 秘密の値は環境変数で渡す。ローカルではリポジトリ直下の .env を読む（.gitignore 済み）。
 """
 import os
+import re
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -84,13 +86,45 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# 無料枠ではファイルが残らない前提。見本データは起動のたびに入れ直す（manage.py seed_samples）
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("DJANGO_DB_PATH", str(BASE_DIR / "db.sqlite3")),
+
+
+def database_from_url(url):
+    """DATABASE_URL（postgres://ユーザー:パスワード@ホスト:ポート/DB名?sslmode=require）を Django の設定にする（Issue #10）。
+
+    Render・Google Cloud・Azure のどれでも同じ形で渡せるよう、特定の事業者向けの部品は使わない。
+    ホストを省いて ?host=/cloudsql/... のように書くと、Unix ソケットで接続する。
+    """
+    u = urlsplit(url)
+    if u.scheme not in ("postgres", "postgresql"):
+        raise ImproperlyConfigured("DATABASE_URL は postgres:// か postgresql:// で始めてください")
+    query = dict(parse_qsl(u.query))
+    host = unquote(u.hostname or "") or query.pop("host", "")
+    name = unquote(u.path.lstrip("/"))
+    if not name:
+        raise ImproperlyConfigured("DATABASE_URL にデータベース名がありません")
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": name,
+        "USER": unquote(u.username or ""),
+        "PASSWORD": unquote(u.password or ""),
+        "HOST": host,
+        "PORT": str(u.port or ""),
+        "OPTIONS": query,  # sslmode など、残りはそのまま接続の設定に渡す
+        "CONN_MAX_AGE": int(os.environ.get("DJANGO_DB_CONN_MAX_AGE", "60") or 0),
+        "CONN_HEALTH_CHECKS": True,
     }
-}
+
+
+# DATABASE_URL があれば Postgres、無ければ SQLite（ファイル1つ。ローカルと、無料枠の見本だけのデモ用）
+if os.environ.get("DATABASE_URL", "").strip():
+    DATABASES = {"default": database_from_url(os.environ["DATABASE_URL"].strip())}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get("DJANGO_DB_PATH", str(BASE_DIR / "db.sqlite3")),
+        }
+    }
 
 # 連打対策の回数はこのキャッシュに数える（プロセスごと。複数プロセスでは共有されない）
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
@@ -101,6 +135,8 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+# 画像やCSSのファイルは今は無い（CSSはテンプレートの中）。collectstatic を動かす事業者でも失敗しないよう置き場所だけ決める
+STATIC_ROOT = Path(os.environ.get("DJANGO_STATIC_ROOT", str(BASE_DIR / "staticfiles")))
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # 自分の入力は、このブラウザのセッションに結びつける。24時間で消える
@@ -153,6 +189,15 @@ TASKS_DEMO_RATE_GLOBAL = (60, 60 * 60)      # 全体で 1時間に60回まで
 # 案内に出すリンク（公開先が決まってから入れる。空なら出さない）
 PUBLIC_CALENDAR_URL = os.environ.get("PUBLIC_CALENDAR_URL", "")
 PUBLIC_CONTACT_URL = os.environ.get("PUBLIC_CONTACT_URL", "")
+
+# 計測（Issue #10）。Google アナリティクス 4 の測定ID（G- で始まる）が入っているときだけ計測タグを出す。
+# 形が違う値は使わない（タグに入れる値なので、決まった形以外は捨てる）。測定IDはリポジトリに入れない
+def clean_ga_id(value):
+    value = (value or "").strip()
+    return value if re.fullmatch(r"G-[A-Z0-9]{4,20}", value) else ""
+
+
+GA_MEASUREMENT_ID = clean_ga_id(os.environ.get("GA_MEASUREMENT_ID"))
 
 # 毎週月曜の通知。本番送信はしない。既定では送らず、送る場合もメールは画面（標準出力）に出すだけ
 TASKS_DIGEST_SEND = env_bool("TASKS_DIGEST_SEND", False)

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-screen="{{ analytics_screen }}" data-screen-title="{{ analytics_title }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,6 +17,7 @@ ol.steps{margin:0;padding:0;list-style:none;counter-reset:st 1}ol.steps li{count
 /* 携帯幅：項目名を上、中身を下にして、相談内容を横幅いっぱいで読めるようにする（Issue #9） */
 @media(max-width:640px){dl.kv{grid-template-columns:1fr;gap:0}dl.kv dt{font-size:13px;margin-top:6px}}
 </style>
+{% include "shared/analytics.html" %}
 </head>
 <body><main>
 {% include "shared/flow.html" %}
@@ -29,6 +30,7 @@ ol.steps{margin:0;padding:0;list-style:none;counter-reset:st 1}ol.steps li{count
 <li>メールは送りません（通知は画面の表示だけです）。</li>
 <li>あなたが送った相談と、一覧で変えた内容は<strong>このブラウザだけ</strong>に表示され、他の人には見えません。他の人の入力もあなたには見えません。</li>
 <li>サーバーが再起動したときも入力は消えます。見本データは全員に共通です。</li>
+{% include "shared/analytics_note.html" %}
 </ul>
 </details>
 </div>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ja" data-screen="calendar" data-screen-title="カレンダー"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>忘れないための年間カレンダー｜経理・労務・総務の期限一覧</title>
 <meta name="description" content="経理・労務・総務の年間期限52項目を一覧で確認。社内作業日・手順書の場所・関連リンク・備考を入れて、Excelの社内作業表とカレンダー（.ics）に出力できる無料ツール。入力はブラウザ内保存でサーバー送信なし。">
 <meta name="keywords" content="経理 期限一覧,労務 年間カレンダー,総務 期限,バックオフィス カレンダー,年末調整 期限,労働保険 年度更新,算定基礎届,償却資産申告">
@@ -83,7 +83,7 @@ h1{word-break:keep-all}.sub{font-size:15px;color:#444;margin-top:-6px}.pill{disp
 </ol></nav>
 <h1>忘れないための<br>年間カレンダー</h1>
 <p class="sub">経理・労務・総務の期限一覧（全52項目）</p>
-<div class="demo-note" id="demo-notice"><strong>制作事例のデモです。</strong>期限は目安で、土日祝の調整はしていません。入力はこのブラウザにだけ保存され、サーバーには送られません。各期限の「相談」から送った相談は<strong>だれにも届きません</strong>。</div>
+<div class="demo-note" id="demo-notice"><strong>制作事例のデモです。</strong>期限は目安で、土日祝の調整はしていません。入力はこのブラウザにだけ保存され、サーバーには送られません。各期限の「相談」から送った相談は<strong>だれにも届きません</strong>。<span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。</span></div>
 <p class="lead">小さな会社のバックオフィスが、期限を忘れないための一般形の一覧です。源泉所得税・住民税・社会保険・年末調整・労働保険年度更新・算定基礎届・償却資産申告など、毎月と年間の期限を月ごとに並べました。会社ごとの決算月や締め日に合わせて、社内の作業日に直して使ってください。</p>
 <p><span class="pill">無料</span><span class="pill">登録不要</span><span class="pill">入力はブラウザ内保存</span><span class="pill">Excel出力</span><span class="pill">カレンダー出力（.ics）</span></p>
 <div class="card">
@@ -125,8 +125,8 @@ h1{word-break:keep-all}.sub{font-size:15px;color:#444;margin-top:-6px}.pill{disp
 <label>リンク（必要であれば）<input id="docUrl" placeholder="関連書類・保存場所のURL"></label>
 </div>
 <p><button class="cta" onclick="addItem()">追加する</button>
-<button onclick="exportIcs()">カレンダー出力（.ics）</button>
-<button onclick="exportExcel()">Excel出力（社内作業表）</button>
+<button data-track="ics_export" onclick="exportIcs()">カレンダー出力（.ics）</button>
+<button data-track="excel_export" onclick="exportExcel()">Excel出力（社内作業表）</button>
 <button onclick="exportJson()">バックアップ出力（JSON）</button>
 <label style="font-weight:400">復元 <input id="importFile" type="file" accept="application/json" style="width:auto;border:0;padding:0"></label></p>
 <small>正本の置き場所：基本項目はこのHTMLファイル、入力・変更した内容はこのブラウザ内（localStorage）。パソコンやブラウザを変えると入力内容は移らないので、保管・移行は「バックアップ出力（JSON）」を正本として残してください。Excelは社内で見るための出力表で、この画面へは戻せません。</small>
@@ -209,6 +209,48 @@ async function copyFeedback(){
 </footer>
 </main>
 <script src="config.js"></script>
+<script>
+/* analytics:start — 計測（Issue #10）。元はこのファイル。カレンダー（calendar/index.html）は同じ中身を写して持つ。tools/design/check_design.mjs で一致を確かめる。
+   window.GA_MEASUREMENT_ID に G- で始まる測定IDがあるときだけ Google アナリティクス 4 を読む。無ければ何も読まず、何も送らない。
+   送るのは「画面の種類」と「押したボタンの種類」だけ。相談内容・会社名・担当名・金額・社内メモ・メールアドレスは送らない。
+   ページのURLは ? 以降（絞り込みの条件など）を落とし、数字のID（/123/）を :id に置き換えてから送る。ページ名は画面ごとの決まった名前にする */
+(function(){
+  var id = String(window.GA_MEASUREMENT_ID || '');
+  window.bcTrack = function(){};
+  if (!/^G-[A-Z0-9]{4,20}$/.test(id)) return;
+  var root = document.documentElement;
+  var screen = root.getAttribute('data-screen') || 'other';
+  var title = root.getAttribute('data-screen-title') || 'その他';
+  function clean(u){
+    try { var x = new URL(u, location.href); return x.origin + x.pathname.replace(/\/[0-9]+(?=\/|$)/g, '/:id'); }
+    catch (e) { return ''; }
+  }
+  var page = { page_location: clean(location.href), page_referrer: document.referrer ? clean(document.referrer) : '', page_title: title };
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ window.dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('set', page);
+  gtag('config', id, { page_location: page.page_location, page_referrer: page.page_referrer, page_title: page.page_title,
+    allow_google_signals: false, allow_ad_personalization_signals: false });
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+  document.head.appendChild(s);
+  var EVENTS = { consult_click: 1, consult_submit: 1, csv_export: 1, excel_export: 1, ics_export: 1 };
+  window.bcTrack = function(name){ if (EVENTS[name] === 1) gtag('event', name, { screen: screen }); };
+  document.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-track]') : null;
+    if (el && el.tagName !== 'FORM') window.bcTrack(el.getAttribute('data-track'));
+  }, true);
+  document.addEventListener('submit', function(e){
+    var f = e.target;
+    if (f && f.getAttribute && f.getAttribute('data-track')) window.bcTrack(f.getAttribute('data-track'));
+  }, true);
+  var notes = document.querySelectorAll('[data-analytics-note]');
+  for (var i = 0; i < notes.length; i++) notes[i].hidden = false;
+})();
+/* analytics:end */
+</script>
 <script src="items.js"></script>
 <script>
 const KEY='backoffice-calendar-demo-v1';
@@ -269,8 +311,8 @@ function crmUrl(i,kind){
  return CRM_FORM_URL+'?'+q.toString();
 }
 function consultHtml(i){
- if(i.bucket==='annual')return `<div><a class="consult-btn" href="${esc(crmUrl(i,'deadline'))}" onclick="event.stopPropagation()">期限の相談</a></div>`;
- if(i.bucket==='event')return `<div><a class="consult-btn" href="${esc(crmUrl(i,'procedure'))}" onclick="event.stopPropagation()">手続きの相談</a></div>`;
+ if(i.bucket==='annual')return `<div><a class="consult-btn" data-track="consult_click" href="${esc(crmUrl(i,'deadline'))}" onclick="event.stopPropagation()">期限の相談</a></div>`;
+ if(i.bucket==='event')return `<div><a class="consult-btn" data-track="consult_click" href="${esc(crmUrl(i,'procedure'))}" onclick="event.stopPropagation()">手続きの相談</a></div>`;
  return '';
 }
 function shownItems(){return allItems().filter(applies)}

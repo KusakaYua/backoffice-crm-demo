@@ -13,7 +13,7 @@
 <small>カレンダーで選んだ条件から入れています。変えるときはカレンダーに戻ってください。</small>
 </div>
 
-<form method="post" class="card" novalidate>
+<form method="post" class="card" novalidate data-track="consult_submit">
 {% csrf_token %}
 {{ form.fiscal_month.as_hidden }}{{ form.employees.as_hidden }}{{ form.item.as_hidden }}{{ form.kind.as_hidden }}
 {{ form.non_field_errors }}
