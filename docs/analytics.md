@@ -7,7 +7,7 @@
 - デモ公開は1か月で反応を見る。1か月で100人フォローに届かなければ無理と見る。登録率2％なら2社が境目
 - Google のトラッカーを付け、閲覧数と、相談ボタン・CSV出力のクリック数を見る。個人情報や会社データは送らない
 
-「100人フォロー」と「登録」は、この計測では数えない（SNS のフォローと、有料版への登録は、このデモの画面の外）。何を数えて判断するかは、ゆあさんの側で決める（ここでは未確認）。
+「100人フォロー」と「登録」は、この計測では数えない（SNS のフォローと、有料版への登録は、このデモの画面の外）。判定の数字の残し方は `docs/launch-metrics.md`（Issue #11）。デモの間は、相談ボタンのクリック数と相談件数を代わりの数字として残す。
 
 ## 2. 入れ方
 
@@ -36,6 +36,7 @@
 | screen | 画面の名前 | 画面 |
 |---|---|---|
 | `intro` | 入口 | `/` |
+| `external` | 外部送信について | `/about/external/`（Issue #11） |
 | `calendar` | カレンダー | カレンダー |
 | `consult_form` | 相談フォーム | `/consult/new/` |
 | `consult_sent` | 相談の送信完了 | `/consult/<id>/sent/` |
@@ -48,7 +49,24 @@
 
 ## 4. 送らないもの
 
-相談内容、呼び名、会社名、担当名、金額、社内メモ、メールアドレス、タスクの名前、絞り込みの条件、カレンダーに入れた決算月・従業員数・特例・追加した項目。ユーザーIDも送らない。Google シグナルと広告のパーソナライズは、タグの設定で切る（`allow_google_signals: false`、`allow_ad_personalization_signals: false`。この2つの名前は公式文書で照らし合わせていない＝未確認）。
+相談内容、呼び名、会社名、担当名、金額、社内メモ、メールアドレス、タスクの名前、絞り込みの条件、カレンダーに入れた決算月・従業員数・特例・追加した項目。ユーザーIDも送らない。Google シグナルと広告のパーソナライズは、タグの設定で切る（`allow_google_signals`・`allow_ad_personalization_signals` を `false`）。
+
+### 設定の名前の照合（Issue #11、2026-12-18）
+
+公式の設定一覧（[GA4 Configuration reference](https://developers.google.com/analytics/devguides/collection/ga4/reference/config)）と、[Manage privacy settings](https://developers.google.com/tag-platform/security/guides/privacy) を読んで照らし合わせた。
+
+| 名前 | 照合 | 公式文書に書いてあること |
+|---|---|---|
+| `page_location` | 一致 | ページのURL。既定は `document.location`。1000文字まで |
+| `page_referrer` | 一致 | 参照元のURL。既定は `document.referrer`。420文字まで |
+| `page_title` | 一致 | ページの題名。既定は `document.title`。300文字まで |
+| `allow_google_signals` | 一致 | `false` で、第三者の広告識別子に基づくユーザー属性・インタレストのレポートを止める。Manage privacy settings では「広告向けの機能を全部切る」設定として出てくる |
+| `allow_ad_personalization_signals` | 一致 | `false` で、広告のパーソナライズに使われない（ユーザー属性・インタレストのレポートには使われうる） |
+| `send_page_view` | 一致（Issue #10 で照合） | 使っていない（既定の `true` のまま） |
+
+**照合で分かって直したこと：** 同じ設定一覧では、`gtag('config', ID, {…})` に値を渡す書き方は非推奨（今も動く）で、コードで書く場合は `gtag('set', 名前, 値)` の形が載っている。Issue #10 の実装は `gtag('set', {…})` と `gtag('config', ID, {…})` の両方を使っていたので、`gtag('set', 名前, 値)` を1つずつ呼び、`gtag('config', ID)` には値を渡さない形に直した。文字数の上限も切り詰めるようにした。
+
+**未確認のまま残るもの：** `gtag('set')` で入れた値が、最初の自動の `page_view` に実際に使われるか（Google に届く値は、この作業環境では見られない）。公開前に DebugView で確かめる。
 
 ## 5. 確かめたこと（2026-12-18、ローカル）
 
@@ -76,5 +94,18 @@
 
 ## 7. 法律・表示で確かめること（未確認）
 
-- プライバシーポリシーの下書き（`docs/legal/privacy.md`）に、Google アナリティクスを使うこと・クッキーのことを足した。外部にデータを送ることを利用者に知らせる決まり（電気通信事業法の外部送信規律など）が、このデモに当てはまるか、どう書くかは確かめていない
-- 同意を取るか（クッキーの同意の表示）は決めていない。今は、注意書きと下書きで知らせるだけ
+- プライバシーポリシーの下書き（`docs/legal/privacy.md`）に、Google アナリティクスを使うこと・クッキーのことを足した。外部にデータを送ることを利用者に知らせる決まり（電気通信事業法の外部送信規律など）が、このデモに当てはまるかは確かめていない
+- 同意のバナーは必須にしない（2026-12-18 ゆあさん、Issue #11）。知らせ方は下の「外部送信の説明ページ」
+
+## 8. 外部送信の説明ページ（Issue #11）
+
+| 置き場所 | ページ | 辿り方 |
+|---|---|---|
+| CRM（入口・相談CRM・法人タスク） | `/about/external/` | 全画面のフッターの「外部送信について」、デモの注意書きの「くわしくは」 |
+| カレンダー | `external.html`（`build_pages.sh` で一緒に置く） | フッターの「外部送信について」、デモの注意書きの末尾 |
+
+- 書いてあること：送信先（Google。サービスの名前は Google アナリティクス）、送る情報、目的、送らない情報、広告への利用（切っている）、送らないようにしたいとき（Cookie の削除・拒否、Google の[オプトアウト アドオン](https://support.google.com/analytics/answer/181881?hl=ja)）
+- 「Google のタグが自動で付ける情報」は、公式ヘルプ（[自動的に収集されるイベント](https://support.google.com/analytics/answer/9234069?hl=ja)：ウェブでは言語・`page_location`・`page_referrer`・`page_title`・`screen_resolution` をすべてのイベントで既定で集める）と、Cookie は（[ウェブサイトでの Cookie の使用](https://developers.google.com/analytics/devguides/collection/ga4/cookie-usage?hl=ja)：`_ga` はユーザーを区別、`_ga_<container-id>` はセッション状態の保持、どちらも既定2年）に合わせて書いた。IPアドレスの扱いは確かめていないので、ページには書いていない（未確認）
+- **測定IDが無い間：** フッターと注意書きのリンクは出さない。ページを直接開くと「今、計測をしていません。計測のために外部へ情報を送ることはありません」と出す
+- **測定IDがある時：** リンクを出し、ページに説明を出す
+- 送信先の正式な会社名・国は書いていない（未確認。プライバシーポリシーの下書きの【　】と同じ）

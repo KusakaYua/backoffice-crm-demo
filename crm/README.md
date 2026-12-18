@@ -50,6 +50,7 @@ cd crm && .venv/bin/python manage.py test consult tasks
 
 | URL | 中身 |
 |---|---|
+| `/about/external/` | 外部送信について（Issue #11）。測定IDがある時は計測の説明、無い時は「計測をしていません」 |
 | `/consult/new/?fiscal_month=&employees=&item=&kind=` | 相談フォーム。決算月・従業員数・項目・種類は入った状態。書くのは呼び名（任意）と相談内容だけ |
 | `/consult/<id>/sent/` | 送った直後。付いたラベルを見せる（送ったブラウザだけ） |
 | `/inbox/` | 相談一覧。「相談◯件・うち急ぎ◯件」、期限が近い順、分野・緊急度・自分の相談で絞り込み、状態・分野ラベル・担当・メモの変更、引き継ぎ文面のコピー |

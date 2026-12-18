@@ -92,7 +92,7 @@ Django の管理画面は入れていない（`/admin/` は404）。会社とア
 
 ## 3. カレンダー（Cloudflare Pages）
 
-- `calendar/build_pages.sh` を動かすと、公開するファイルだけを `dist/pages/` に集める（`index.html`、`items.js`、`config.js`、`_headers`）。元の公開直前版のコピーと検査用のファイルは入れない
+- `calendar/build_pages.sh` を動かすと、公開するファイルだけを `dist/pages/` に集める（`index.html`、`external.html`（外部送信の説明、Issue #11）、`items.js`、`config.js`、`_headers`）。元の公開直前版のコピーと検査用のファイルは入れない
 - 公開先の値は、`build_pages.sh` を動かすときの環境変数で渡す（Issue #10。リポジトリの `calendar/config.js` はローカル用で、値を書かない）。`dist/pages/config.js` と、`index.html` の canonical・og:url が作られる
   - `CRM_PUBLIC_ORIGIN`：CRM の公開URL（`https://ホスト名`）。相談ボタンと順路のリンク先。入れないと相談ボタンが `http://127.0.0.1:8000` を開く
   - `CALENDAR_PUBLIC_URL`：カレンダーの公開URL（`https://ホスト名/`）
