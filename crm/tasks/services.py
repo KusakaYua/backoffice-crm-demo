@@ -221,6 +221,58 @@ def item_info(task):
     return demo_data.item(task.source_item_id)
 
 
+# ---- 会社データの書き出しと削除（Issue #6） ---------------------------------
+
+EXPORT_VERSION = 1
+
+
+def company_export(company, now):
+    """会社のデータをまとめて書き出す（JSON にできる形）。
+
+    会社全体のタスクは、完了したものとゴミ箱のものも入れる。所有者だけのタスク（将来の個人タスク）は入れない
+    （本人以外が書き出せないようにするため。個人タスクの書き出しは、個人タスクを作るときに決める）。
+    パスワード（ハッシュを含む）は入れない。
+    """
+    tasks = (Task.objects.filter(company=company, visibility=VISIBILITY_COMPANY)
+             .prefetch_related("tags").order_by("id"))
+    ns = getattr(company, "notification", None)
+    return {
+        "format": "backoffice-crm-demo/company-export",
+        "version": EXPORT_VERSION,
+        "exported_at": now.isoformat(),
+        "company": {"name": company.name, "fiscal_month": company.fiscal_month, "employees": company.employees,
+                    "withholding_special": company.withholding_special},
+        "accounts": [{"username": m.user.get_username(), "role": m.role}
+                     for m in company.members.select_related("user").order_by("id")],
+        "tags": [t.name for t in company.tags.all()],
+        "notification": ({"enabled": ns.enabled, "recipient": ns.recipient} if ns else None),
+        "tasks": [{
+            "kind": t.kind, "source_item_id": t.source_item_id, "title": t.title, "field": t.field,
+            "due_date": t.due_date.isoformat() if t.due_date else None, "status": t.status,
+            "assignee": t.assignee, "amount": t.amount, "memo": t.memo,
+            "tags": [x.name for x in t.tags.all()], "repeat": t.repeat, "series": str(t.series),
+            "deleted_at": t.deleted_at.isoformat() if t.deleted_at else None,
+            "created_at": t.created_at.isoformat(), "updated_at": t.updated_at.isoformat(),
+        } for t in tasks],
+    }
+
+
+def delete_company(company):
+    """会社のデータをすべて消す。会社に入っているアカウントも消す。戻せない。"""
+    from django.contrib.auth import get_user_model
+
+    user_ids = list(company.members.values_list("user_id", flat=True))
+    company.delete()  # タスク・タグ・通知の設定・会社とのつながりは一緒に消える
+    get_user_model().objects.filter(pk__in=user_ids).delete()
+
+
+def editors_left(company, excluding_user=None):
+    qs = company.members.filter(role="editor")
+    if excluding_user is not None:
+        qs = qs.exclude(user=excluding_user)
+    return qs.count()
+
+
 # ---- CSV出力（Issue #4） -------------------------------------------------
 
 

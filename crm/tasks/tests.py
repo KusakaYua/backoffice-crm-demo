@@ -245,6 +245,110 @@ class TrashPurgeTests(Base):
         self.assertFalse(Task.objects.filter(title="古いゴミ").exists())
 
 
+class DataHandlingTests(Base):
+    """会社データの書き出しと削除（Issue #6）。"""
+
+    def test_export_contents(self):
+        import json
+        Task.objects.create(company=self.c, title="済", field="総務", status="done")
+        Task.objects.create(company=self.c, title="ゴミ", field="総務", deleted_at=datetime(2026, 12, 1, tzinfo=dt_timezone.utc))
+        Task.objects.create(company=self.c, owner=self.editor, title="私の件", field="総務", visibility=VISIBILITY_PRIVATE)
+        self.login(self.editor)
+        r = self.client.get(reverse("tasks:export_company"))
+        self.assertEqual(r["Content-Type"], "application/json; charset=utf-8")
+        data = json.loads(r.content)
+        self.assertEqual(data["company"]["name"], "A社")
+        self.assertEqual({t["title"] for t in data["tasks"]}, {"請求書", "済", "ゴミ"})
+        self.assertEqual({a["username"] for a in data["accounts"]}, {"ed", "vw"})
+        body = r.content.decode()
+        self.assertNotIn("pbkdf2", body)
+        self.assertNotIn("password", body)
+        self.assertEqual(next(t for t in data["tasks"] if t["title"] == "請求書")["amount"], 50000)
+
+    def test_viewer_cannot_export_or_delete(self):
+        self.login(self.viewer)
+        self.assertEqual(self.client.get(reverse("tasks:export_company")).status_code, 403)
+        m = self.editor.membership
+        self.assertEqual(self.client.post(reverse("tasks:account_delete", args=[m.id]), {"confirm_username": "ed"}).status_code, 403)
+        self.assertEqual(self.client.post(reverse("tasks:company_delete"), {"confirm_company": "A社"}).status_code, 403)
+        self.assertTrue(Company.objects.filter(pk=self.c.pk).exists())
+
+    def test_account_delete_needs_name_and_keeps_an_editor(self):
+        self.login(self.editor)
+        vm = self.viewer.membership
+        self.client.post(reverse("tasks:account_delete", args=[vm.id]), {"confirm_username": "v"})
+        self.assertTrue(get_user_model().objects.filter(username="vw").exists())
+        self.client.post(reverse("tasks:account_delete", args=[vm.id]), {"confirm_username": "vw"})
+        self.assertFalse(get_user_model().objects.filter(username="vw").exists())
+        em = self.editor.membership
+        r = self.client.post(reverse("tasks:account_delete", args=[em.id]), {"confirm_username": "ed"}, follow=True)
+        self.assertContains(r, "編集者が1人もいなくなる")
+        self.assertTrue(get_user_model().objects.filter(username="ed").exists())
+
+    def test_delete_own_account_logs_out(self):
+        make_user(self.c, "ed2", ROLE_EDITOR)
+        self.login(self.editor)
+        r = self.client.post(reverse("tasks:account_delete", args=[self.editor.membership.id]), {"confirm_username": "ed"})
+        self.assertEqual(r.status_code, 302)
+        self.assertFalse(get_user_model().objects.filter(username="ed").exists())
+        self.assertEqual(self.client.get(reverse("tasks:dashboard")).status_code, 302)
+        self.assertTrue(Task.objects.filter(pk=self.t1.pk).exists())  # タスクは会社のものなので残る
+
+    def test_cannot_delete_other_company_account(self):
+        c2 = make_company("B社")
+        b = make_user(c2, "b-vw", ROLE_VIEWER)
+        self.login(self.editor)
+        self.assertEqual(self.client.post(reverse("tasks:account_delete", args=[b.membership.id]), {"confirm_username": "b-vw"}).status_code, 404)
+
+    def test_company_delete(self):
+        c2 = make_company("B社")
+        b = make_user(c2, "b-ed", ROLE_EDITOR)
+        Task.objects.create(company=c2, title="B社の件", field="総務")
+        self.login(self.editor)
+        self.client.post(reverse("tasks:company_delete"), {"confirm_company": "A"})
+        self.assertTrue(Company.objects.filter(pk=self.c.pk).exists())
+        r = self.client.post(reverse("tasks:company_delete"), {"confirm_company": "A社"})
+        self.assertContains(r, "削除しました")
+        self.assertFalse(Company.objects.filter(pk=self.c.pk).exists())
+        self.assertFalse(Task.objects.filter(company_id=self.c.pk).exists())
+        self.assertFalse(get_user_model().objects.filter(username__in=["ed", "vw"]).exists())
+        self.assertTrue(Task.objects.filter(title="B社の件").exists())  # 他社は残る
+        self.assertTrue(get_user_model().objects.filter(pk=b.pk).exists())
+
+    def test_commands(self):
+        import json
+        from io import StringIO
+
+        from django.core.management import CommandError, call_command
+        out = StringIO()
+        call_command("create_company", "C社", "--editor", "c-ed", "--viewer", "c-vw", "--fiscal-month", "9", stdout=out)
+        c = Company.objects.get(name="C社")
+        self.assertEqual((c.fiscal_month, c.members.count()), (9, 2))
+        pw = next(l.split("パスワード: ")[1] for l in out.getvalue().splitlines() if l.startswith("c-ed"))
+        self.assertTrue(self.client.login(username="c-ed", password=pw))
+        with self.assertRaises(CommandError):
+            call_command("create_company", "D社", "--editor", "c-ed", "--viewer", "d-vw", stdout=StringIO())
+        out = StringIO()
+        call_command("export_company", str(c.pk), stdout=out)
+        self.assertEqual(json.loads(out.getvalue())["company"]["name"], "C社")
+        with self.assertRaises(CommandError):
+            call_command("delete_company", str(c.pk), "--confirm", "違う", stdout=StringIO())
+        call_command("delete_company", str(c.pk), "--confirm", "C社", stdout=StringIO())
+        self.assertFalse(Company.objects.filter(name="C社").exists())
+        self.assertFalse(get_user_model().objects.filter(username="c-ed").exists())
+
+    def test_seed_requires_env_passwords_flag(self):
+        from io import StringIO
+
+        from django.core.management import CommandError, call_command
+        with mock.patch.dict("os.environ", {}, clear=False):
+            import os
+            os.environ.pop("TASKS_DEMO_EDITOR_PASSWORD", None)
+            os.environ.pop("TASKS_DEMO_VIEWER_PASSWORD", None)
+            with self.assertRaises(CommandError):
+                call_command("seed_company_demo", "--require-env-passwords", stdout=StringIO())
+
+
 class LoginTests(Base):
     def test_login_and_throttle(self):
         url = reverse("login")

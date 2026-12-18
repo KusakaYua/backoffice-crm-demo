@@ -18,6 +18,9 @@ urlpatterns = [
     path("<int:pk>/restore/", views.task_restore, name="restore"),
     path("<int:pk>/purge/", views.task_purge, name="purge"),
     path("settings/", views.settings_view, name="settings"),
+    path("settings/export.json", views.export_company, name="export_company"),
+    path("settings/accounts/<int:pk>/delete/", views.account_delete, name="account_delete"),
+    path("settings/delete-company/", views.company_delete, name="company_delete"),
     path("tags/<int:pk>/rename/", views.tag_rename, name="tag_rename"),
     path("tags/<int:pk>/delete/", views.tag_delete, name="tag_delete"),
 ]

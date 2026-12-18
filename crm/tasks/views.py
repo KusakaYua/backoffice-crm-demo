@@ -329,7 +329,59 @@ def settings_view(request):
     subject, body = notify.build_digest(company, timezone.localdate())
     return render(request, "tasks/settings.html", _ctx(
         request, cform=cform, nform=nform, ns=ns, tags=Tag.objects.filter(company=company),
+        members=company.members.select_related("user").order_by("role", "id"),
         preview_subject=subject, preview_body=body, max_fails=notify.MAX_FAILS))
+
+
+@require_GET
+@editor_required
+def export_company(request):
+    """会社のデータをまとめてJSONで書き出す（編集者だけ。Issue #6）。"""
+    import json
+
+    data = services.company_export(request.membership.company, timezone.now())
+    resp = HttpResponse(json.dumps(data, ensure_ascii=False, indent=1), content_type="application/json; charset=utf-8")
+    resp["Content-Disposition"] = f'attachment; filename="company-export-{timezone.localdate():%Y%m%d}.json"'
+    return resp
+
+
+@require_POST
+@editor_required
+def account_delete(request, pk):
+    """会社のアカウントを消す。確認のため名前を打ち込む。編集者が1人もいなくなる消し方はできない。"""
+    from django.contrib.auth import logout
+
+    company = request.membership.company
+    m = get_object_or_404(company.members.select_related("user"), pk=pk)
+    name = m.user.get_username()
+    if request.POST.get("confirm_username", "").strip() != name:
+        messages.error(request, f"消しませんでした。確認のため「{name}」と打ち込んでください")
+        return redirect("tasks:settings")
+    if m.role == "editor" and services.editors_left(company, excluding_user=m.user) == 0:
+        messages.error(request, "編集者が1人もいなくなるため消せません。会社ごと消すときは「会社のデータをすべて削除」を使ってください")
+        return redirect("tasks:settings")
+    is_self = m.user_id == request.user.id
+    m.user.delete()
+    if is_self:
+        logout(request)
+        return redirect(settings.LOGIN_URL)
+    messages.info(request, f"アカウント「{name}」を消しました")
+    return redirect("tasks:settings")
+
+
+@require_POST
+@editor_required
+def company_delete(request):
+    """会社のデータをすべて消す（タスク・タグ・設定・アカウント）。会社名をそのまま打ち込んだときだけ。戻せない。"""
+    from django.contrib.auth import logout
+
+    company = request.membership.company
+    if request.POST.get("confirm_company", "").strip() != company.name:
+        messages.error(request, "消しませんでした。確認のため会社名をそのまま打ち込んでください")
+        return redirect("tasks:settings")
+    logout(request)
+    services.delete_company(company)
+    return render(request, "tasks/company_deleted.html", status=200)
 
 
 @require_POST

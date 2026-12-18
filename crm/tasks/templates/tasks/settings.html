@@ -29,4 +29,32 @@
 {% empty %}<p class="muted">まだタグがありません。タスクの編集で付けられます。</p>{% endfor %}
 <small>同じ名前に変えると、2つのタグは1つにまとまります。</small>
 </div>
+
+<div class="card" id="data">
+<h2 style="margin-top:0">会社のデータ</h2>
+<p><a class="btn primary" href="{% url 'tasks:export_company' %}">会社のデータをまとめて書き出す（JSON）</a></p>
+<small>会社の条件、アカウントの名前と役割、タグ、通知の設定、会社全体のタスク（完了したもの・ゴミ箱のものを含む）が入ります。パスワードは入りません。</small>
+</div>
+
+<div class="card" id="accounts">
+<h2 style="margin-top:0">アカウント</h2>
+<table><thead><tr><th>名前</th><th>役割</th><th>消す（確認のため名前を打ち込む）</th></tr></thead><tbody>
+{% for mm in members %}
+<tr><td>{{ mm.user.get_username }}{% if mm.user_id == user.id %}（あなた）{% endif %}</td><td>{{ mm.get_role_display }}</td>
+<td><form method="post" action="{% url 'tasks:account_delete' mm.id %}" style="display:flex;gap:6px">{% csrf_token %}
+<input name="confirm_username" placeholder="{{ mm.user.get_username }}" aria-label="確認のため名前を入力" autocomplete="off" style="max-width:14em">
+<button class="danger">このアカウントを消す</button></form></td></tr>
+{% endfor %}
+</tbody></table>
+<small>編集者が1人もいなくなる消し方はできません。アカウントを足すときは、提供側の手順（管理コマンド）で作ります。</small>
+</div>
+
+<div class="card" id="delete-company" style="border:1px solid #e8a39b">
+<h2 style="margin-top:0">会社のデータをすべて削除</h2>
+<p>タスク、タグ、設定、この会社のアカウントをすべて消します。<strong>元に戻せません。</strong>先に上の「書き出す」で控えを取ってください。</p>
+<form method="post" action="{% url 'tasks:company_delete' %}" style="display:flex;gap:6px;flex-wrap:wrap">{% csrf_token %}
+<input name="confirm_company" placeholder="会社名をそのまま入力" aria-label="確認のため会社名を入力" autocomplete="off" style="max-width:20em">
+<button class="danger">すべて削除する</button></form>
+<small>バックアップに残った分は、バックアップの保管期間（docs/data-handling.md）を過ぎると消えます。</small>
+</div>
 {% endblock %}
