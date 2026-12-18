@@ -61,6 +61,7 @@ tbody tr:hover{background:var(--soft)}
 <button>{% if can_edit %}法人閲覧に切り替える{% else %}編集者に切り替える{% endif %}</button></form>{% endif %}
 {% if messages %}{% for msg in messages %}<p class="notice{% if msg.level_tag == 'error' %} err{% endif %}">{{ msg }}</p>{% endfor %}{% endif %}
 {% block content %}{% endblock %}
+{% include "shared/footer.html" %}
 </main>
 {% block script %}{% endblock %}
 </body>
