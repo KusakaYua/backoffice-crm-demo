@@ -16,7 +16,15 @@ cd crm && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cd crm && .venv/bin/python manage.py migrate && .venv/bin/python manage.py seed_samples
 ```
 
-法人タスクの見本の会社（架空）と、編集者 `demo-editor`・法人閲覧 `demo-viewer` のアカウントを入れる。パスワードは `.env` の `TASKS_DEMO_EDITOR_PASSWORD`・`TASKS_DEMO_VIEWER_PASSWORD`。無ければその場で作って表示する（どこにも保存しない）。
+入口ページは `http://127.0.0.1:8000/`。法人タスクはログイン画面の「デモを始める」で、そのブラウザ専用の見本の会社（架空、24時間で消える）を作って試せる（Issue #7）。
+
+見本の会社とデモの相談をすべて消し、見本8件を入れ直す（本番の起動時にも実行する）：
+
+```bash
+cd crm && .venv/bin/python manage.py reset_demo
+```
+
+ローカルで名前を決めて試したいときは、見本の会社（架空）と、編集者 `demo-editor`・法人閲覧 `demo-viewer` のアカウントを入れる（公開デモでは使わない）。パスワードは `.env` の `TASKS_DEMO_EDITOR_PASSWORD`・`TASKS_DEMO_VIEWER_PASSWORD`。無ければその場で作って表示する（どこにも保存しない）。
 
 ```bash
 cd crm && .venv/bin/python manage.py seed_company_demo
