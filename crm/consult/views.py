@@ -1,5 +1,8 @@
+import csv
+from urllib.parse import urlencode
+
 from django.conf import settings
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -77,25 +80,12 @@ def inbox(request):
     rows = services.rows_for(owner, today)
     summary = {"total": len(rows), "urgent": sum(r.urgency.code == "red" for r in rows)}
 
-    field = request.GET.get("field", "")
-    urgency = request.GET.get("urgency", "")
-    mine = request.GET.get("mine", "")
-    if field in demo_data.fields():
-        rows = [r for r in rows if r.field == field]
-    else:
-        field = ""
-    if urgency in ("red", "yellow", "gray"):
-        rows = [r for r in rows if r.urgency.code == urgency]
-    else:
-        urgency = ""
-    if mine == "1":
-        rows = [r for r in rows if not r.c.is_sample]
-    else:
-        mine = ""
+    rows, f = services.filter_rows(rows, request.GET)
+    query = urlencode({k: v for k, v in f.items() if v})
     return render(request, "consult/inbox.html", {
         **_common(), "rows": rows, "summary": summary, "fields": demo_data.fields(),
         "urgencies": [("red", "急ぎ"), ("yellow", "90日以内"), ("gray", "91日以上・期限なし")],
-        "f_field": field, "f_urgency": urgency, "f_mine": mine,
+        "f_field": f["field"], "f_urgency": f["urgency"], "f_mine": f["mine"], "query": query,
         "status_choices": UpdateForm.base_fields["status"].choices,
     })
 
@@ -115,3 +105,19 @@ def update(request, pk):
     if back.startswith("?") and "\n" not in back and "\r" not in back:
         url += back
     return redirect(url + f"#c{c.pk}")
+
+
+@require_GET
+def inbox_csv(request):
+    """絞り込み中の相談一覧をCSVで書き出す。見本データと、このブラウザで送った相談だけが入る。"""
+    services.purge_expired()
+    owner = services.owner_key(request)
+    today = timezone.localdate()
+    rows, _ = services.filter_rows(services.rows_for(owner, today), request.GET)
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = f'attachment; filename="consultations-{today:%Y%m%d}.csv"'
+    resp.write("\ufeff")  # Excel で文字化けしないよう、先頭に BOM を付ける
+    w = csv.writer(resp)
+    w.writerow(services.CSV_COLUMNS)
+    w.writerows(services.csv_records(rows))
+    return resp

@@ -19,6 +19,10 @@
 <div style="margin-top:6px">
 <a class="btn{% if f_mine %} primary{% endif %}" href="?field={{ f_field|urlencode }}&amp;urgency={{ f_urgency }}&amp;mine={% if f_mine %}{% else %}1{% endif %}">自分の相談だけ</a>
 </div>
+<div style="margin-top:10px">
+<a class="btn" id="csv" href="{% url 'inbox_csv' %}{% if query %}?{{ query }}{% endif %}">いま表示中の{{ rows|length }}件をCSVで書き出す</a>
+<small>見本データと、このブラウザで送った相談だけが入ります。Excelで開いたときに式として動かないよう、「=」「+」「-」「@」などで始まる値の頭には「'」を付けています。</small>
+</div>
 </div>
 
 {% for r in rows %}

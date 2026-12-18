@@ -1,3 +1,5 @@
+import csv
+import io
 from datetime import date
 
 from django.conf import settings
@@ -6,7 +8,7 @@ from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from . import demo_data
+from . import demo_data, services
 from .models import Consultation, ConsultationState
 
 
@@ -235,6 +237,69 @@ class FlowTests(TestCase):
     def test_seed_is_idempotent(self):
         call_command("seed_samples", stdout=open("/dev/null", "w"))
         self.assertEqual(Consultation.objects.filter(is_sample=True).count(), 8)
+
+
+class CsvExportTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        call_command("seed_samples", stdout=open("/dev/null", "w"))
+
+    def read_csv(self, client, query=""):
+        r = client.get(reverse("inbox_csv") + query)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("text/csv", r["Content-Type"])
+        self.assertIn("attachment", r["Content-Disposition"])
+        text = r.content.decode("utf-8")
+        self.assertTrue(text.startswith("\ufeff"))  # Excel 向けの BOM
+        return list(csv.reader(io.StringIO(text.lstrip("\ufeff"))))
+
+    def test_header_and_all_rows(self):
+        rows = self.read_csv(self.client)
+        self.assertEqual(rows[0], services.CSV_COLUMNS)
+        self.assertEqual(len(rows) - 1, Consultation.objects.filter(is_sample=True).count())
+
+    def test_follows_current_filters(self):
+        rows = self.read_csv(self.client, "?field=総務")
+        self.assertTrue(len(rows) > 1)
+        col = services.CSV_COLUMNS.index("分野")
+        self.assertTrue(all(r[col] == "総務" for r in rows[1:]))
+        page = self.client.get(reverse("inbox") + "?field=総務")
+        self.assertEqual(len(rows) - 1, len(page.context["rows"]))
+        self.assertContains(page, "export.csv?field=")
+
+    def test_only_this_browser_and_samples(self):
+        a, b = Client(), Client()
+        a.post(reverse("consult_new"), post_data(body="Aさんだけの相談"))
+        body_col = services.CSV_COLUMNS.index("相談内容")
+        self.assertIn("Aさんだけの相談", [r[body_col] for r in self.read_csv(a)])
+        self.assertNotIn("Aさんだけの相談", [r[body_col] for r in self.read_csv(b)])
+        mine = self.read_csv(a, "?mine=1")
+        self.assertEqual([r[body_col] for r in mine[1:]], ["Aさんだけの相談"])
+
+    def test_formula_cells_are_neutralized(self):
+        self.client.post(reverse("consult_new"), post_data(body="=HYPERLINK(\"http://example.invalid\")", nickname="@SUM(A1)"))
+        c = Consultation.objects.filter(is_sample=False).get()
+        self.client.post(reverse("update", args=[c.pk]),
+                         {"status": "new", "field": "労務", "assignee": "+担当", "memo": "-1, \"引用\"\n2行目"})
+        rows = self.read_csv(self.client, "?mine=1")
+        rec = dict(zip(rows[0], rows[1]))
+        self.assertEqual(rec["相談内容"], "'=HYPERLINK(\"http://example.invalid\")")
+        self.assertEqual(rec["呼び名"], "'@SUM(A1)")
+        self.assertEqual(rec["担当"], "'+担当")
+        self.assertEqual(rec["メモ"], "'-1, \"引用\"\n2行目")  # カンマ・引用符・改行も壊れずに戻る
+
+    def test_csv_safe(self):
+        for raw, want in [("=1+1", "'=1+1"), ("+1", "'+1"), ("-1", "'-1"), ("@a", "'@a"),
+                          ("\tx", "'\tx"), ("\rx", "'\rx"), ("普通", "普通"), ("a=b", "a=b"), ("", ""), (None, "")]:
+            self.assertEqual(services.csv_safe(raw), want)
+
+    def test_confirm_date_label_in_text(self):
+        today = date(2026, 12, 17)
+        c = Consultation(fiscal_month=3, employees="1-9", item_id="d33", item_title="x", kind="deadline",
+                         deadline=demo_data.next_due(demo_data.item("d33"), 3, today), field="税務")
+        row = services.to_row(c, None, today)
+        self.assertTrue(row.deadline_text.startswith("確認日 2027/8/31"))
+        self.assertIn("年1回", row.due_note)
 
 
 class SecuritySettingsTests(TestCase):

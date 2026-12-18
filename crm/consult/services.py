@@ -149,3 +149,49 @@ def update(owner, c, *, status, field, assignee, memo):
         c.status, c.field, c.assignee, c.memo = status, field, assignee, memo
         c.save(update_fields=["status", "field", "assignee", "memo"])
 
+
+def filter_rows(rows, params):
+    """一覧の絞り込み（分野・緊急度・自分の相談だけ）。画面とCSV出力で同じ条件を使う。"""
+    field = params.get("field", "")
+    urgency = params.get("urgency", "")
+    mine = params.get("mine", "")
+    if field in demo_data.fields():
+        rows = [r for r in rows if r.field == field]
+    else:
+        field = ""
+    if urgency in ("red", "yellow", "gray"):
+        rows = [r for r in rows if r.urgency.code == urgency]
+    else:
+        urgency = ""
+    if mine == "1":
+        rows = [r for r in rows if not r.c.is_sample]
+    else:
+        mine = ""
+    return rows, {"field": field, "urgency": urgency, "mine": mine}
+
+
+# Excel などで開いたときに式として動く先頭の文字。Issue #1 の = + - @ に、タブと改行（CR）も加える
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_safe(value):
+    """先頭が式の始まりになる文字のセルは、頭に ' を付けて文字として扱わせる。"""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(_FORMULA_START) else text
+
+
+CSV_COLUMNS = ["区分", "項目", "相談の種類", "期限日", "期限の目安", "緊急度", "分野", "状態",
+               "担当", "メモ", "決算月", "従業員数", "呼び名", "相談内容", "受付日時"]
+
+
+def csv_records(rows):
+    for r in rows:
+        created = timezone.localtime(r.c.created_at).strftime("%Y-%m-%d %H:%M") if r.c.created_at else ""
+        yield [csv_safe(v) for v in [
+            "見本" if r.c.is_sample else "あなたの相談",
+            r.c.item_title, r.kind_label,
+            r.c.deadline.isoformat() if r.c.deadline else "",
+            r.deadline_text, r.urgency.label, r.field, r.status_label,
+            r.assignee, r.memo, f"{r.c.fiscal_month}月", r.employees_label,
+            r.c.nickname, r.c.body, created,
+        ]]
