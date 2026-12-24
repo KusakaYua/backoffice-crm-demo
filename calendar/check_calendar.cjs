@@ -81,6 +81,9 @@ const { chromium } = require('playwright');
   assert.deepEqual(due, { d19: '2027/5/31', d33: null, d34: '2027/11/30', d35: '2027/5/31', d36: '2027/6/30', d37: '2027/3/31', d52: '2027/2/28' });
   assert.deepEqual(await page.evaluate(() => { const i = shownItems().find(x => x.id === 'd33'); return [i.group, i.day, dueHtml(i), icsDateFor(i)]; }),
     ['時期は会社による', '', '', null]);
+  const notes = await page.evaluate(() => Object.fromEntries(['d29', 'd34'].map(id => [id, dueHtml(shownItems().find(i => i.id === id))])));
+  assert.match(notes.d29, /健康保険組合に加入している場合は、組合に確認/);
+  assert.match(notes.d34, /10万円以下なら不要/);
   const d52 = await page.evaluate(() => { const i = defaults.find(x => x.id === 'd52'); return dueHtml(i); });
   assert.match(d52, /確認日：2027\/2\/28/);
   assert.match(d52, /法定の期限は決算日/);

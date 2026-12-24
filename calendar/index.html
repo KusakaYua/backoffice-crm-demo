@@ -672,7 +672,8 @@ function dueHtml(i){
  if(d&&d.type==='monthly')label=x?`毎月${d.day==='end'?'末':d.day+'日'}（次回 ${fmtDate(x)}・${leftText(daysUntil(x))}）`:'';
  else if(d&&d.type==='period')label=`${d.from.month}/${d.from.day||''}〜${d.to.month}/${d.to.day||''}`.replace(/\/(?=〜|$)/g,'月')+(x?`（締め ${fmtDate(x)}・${leftText(daysUntil(x))}）`:'');
  else if(x)label=`${fmtDate(x)}（${leftText(daysUntil(x))}）`;
- if(!label)return '';
+ // 日付の目安を出さない項目でも、注記があれば出す
+ if(!label)return i.dueNote?`<div class="due-note">${esc(i.dueNote)}</div>`:'';
  const head=i.dateLabel==='確認日'?'確認日':'あなたの会社の目安';
  const note=i.dueNote?`<div class="due-note">${esc(i.dueNote)}</div>`:'';
  return `<div class="est${x&&daysUntil(x)<=7?' soon':''}">${head}：${esc(label)}</div>${note}`;

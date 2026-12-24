@@ -46,7 +46,8 @@ const plan = {
   // 画面の p.html に合わせ、締め切りの 7/10 で並べる（2026-12-24）
   d13: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 7, day: 10 }, cond: EMP, when: '6月1日〜7月10日' },
   d28: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 5 }, cond: EMP },
-  d29: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 3 }, cond: EMP },
+  d29: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 3 }, cond: EMP,
+         dueNote: '健康保険組合に加入している場合は、組合に確認してください' },
   d30: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 4, day: 1 }, cond: EMP },
   d31: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 9 }, cond: EMP },
   d32: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 10 }, cond: EMP },
@@ -61,7 +62,7 @@ const plan = {
   d37: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 0, day: 'end' }, cond: ANY },
   d34: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 8, day: 'end' }, cond: ANY, needsCheck: true,
          checkNote: '該当する場合だけ必要な項目です',
-         dueNote: '決算月の8か月後の月末を目安として出しています' },
+         dueNote: '決算月の8か月後の月末を目安として出しています。前期実績による中間税額が10万円以下なら不要です' },
   d33: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: 5, day: 'end' }, cond: ANY, needsCheck: true,
          dateLabel: '確認日', checkNote: '該当する場合だけ必要な項目です',
          dueNote: '年3回の場合の最初の期限（事業年度開始から5か月目の末日）を確認日として出しています。回数は前期の確定消費税額で決まります。年1回の場合の期限は事業年度開始から8か月目の末日です' },
@@ -94,7 +95,7 @@ const plan = {
     d26: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第2期の納期限は原則10月31日（事務組合に委託している場合は原則11月14日）',
     d27: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第3期の納期限は原則1月31日（事務組合に委託している場合は原則2月14日）',
     d49: '点検は機器点検が6か月に1回、総合点検が1年に1回。報告は特定防火対象物（飲食店・宿泊施設など）が1年に1回、それ以外（事務所など）が3年に1回です',
-    d45: '毎年6月1日現在の状況を報告します（令和8年の報告期限は7月15日）。報告が要るかは会社の規模によります',
+    d45: '毎年6月1日現在の状況を、7月15日までに報告します。障害者は従業員37.5人以上の会社が対象です。高年齢者は、用紙が届いた会社は提出してください',
   }).map(([id, checkNote]) => [id, { bucket: 'check', memoClass: 'E', due: CHECK_DUE[id] || null, cond: ANY, needsCheck: true, checkNote }])),
   // F. 法人デモでは外す（個人の手続き）。CRMと法人タスクは読み飛ばす。カレンダーは「個人事業」を選んだときだけ出す
   // 日付は国税庁のタックスアンサー No.2024・No.6601・No.2040 で確認（2026-12-24。docs/official-check.md）
