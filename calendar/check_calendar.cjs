@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
   const state = async () => {
     const summary = await page.textContent('#summary');
     const next = await page.textContent('#nextDue');
-    const count = Number(/52項目中 (\d+)項目/.exec(summary)[1]);
+    const count = Number(/全55件中 (\d+)件/.exec(summary)[1]);
     // 畳んであるグループも含めて数えるため、データの判定結果を直接読む
     const ids = await page.evaluate(() => shownItems().filter(i => i.bucket === 'annual').map(i => i.id));
     return { count, next, ids };
@@ -58,6 +58,8 @@ const { chromium } = require('playwright');
   assert.ok(!(await has('10-49', 'd18')) && (await has('50-100', 'd18')));
   assert.ok(!(await has('50-100', 'd51')) && (await has('101+', 'd51')));
 
+  // 畳んであるグループの中の相談ボタンも数えるため、全部開く
+  await page.click('#toggleAll');
   // 相談ボタン：年間一覧は「期限の相談」、起きたら枠は「手続きの相談」。URLに決算月・従業員数・項目・種類が載る
   await set(9, '10-49', false);
   const links = await page.$$eval('.consult-btn', es => es.map(e => [e.textContent, e.getAttribute('href')]));
@@ -85,9 +87,28 @@ const { chromium } = require('playwright');
   assert.equal(await page.evaluate(() => fmtDate(nextDue(defaults.find(i => i.id === 'd52')))), '2026/12/31');
   await set(9, '10-49', false); // 後ろの「再読み込みしても入力が残る」確認の条件に戻す
 
-  // 法人デモでは外す項目は出ない
-  const all = await page.evaluate(() => allItems().map(i => i.id));
-  assert.ok(!all.includes('d10') && !all.includes('d15'));
+  // 個人向けの4項目は、法人では出ない
+  const personal = ['d10', 'd10b', 'd15', 'd15b'];
+  const shownIds = () => page.evaluate(() => shownItems().map(i => i.id));
+  assert.ok(!(await shownIds()).some(id => personal.includes(id)));
+  // 個人事業：4項目が出て、決算月は12月に固定。法人だけの項目は外れる
+  await page.selectOption('#pfEntity', 'sole');
+  const sole = await shownIds();
+  assert.ok(personal.every(id => sole.includes(id)));
+  assert.ok(!['d19', 'd34', 'd36', 'd38', 'd39', 'd40', 'd41', 'd42', 'd43'].some(id => sole.includes(id)));
+  assert.equal(await page.inputValue('#pfFiscal'), '12');
+  assert.ok(await page.isDisabled('#pfFiscal'));
+  assert.deepEqual(await page.evaluate(() => ['d10', 'd10b', 'd15', 'd15b'].map(id => fmtDate(nextDue(defaults.find(i => i.id === id))))),
+    ['2027/3/15', '2027/3/31', '2027/7/31', '2027/11/30']);
+  // 個人向けの項目に相談ボタンは出さない（CRMは受け付けない）
+  assert.equal(await page.locator('#row-d10 .consult-btn').count(), 0);
+  // 法人に戻すと、決算月は元の値に戻る
+  await page.selectOption('#pfEntity', 'corp');
+  assert.equal(await page.inputValue('#pfFiscal'), '9');
+
+  // 要確認の項目には印が付き、日付の目安は出さない
+  assert.equal(await page.locator('#row-d12 .tag.check').count(), 1);
+  assert.equal(await page.locator('#row-d12 .est').count(), 0);
 
   // 入力は再読み込みしても残る
   await page.reload();

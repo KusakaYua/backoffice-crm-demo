@@ -249,9 +249,9 @@
     {
       "id": "d10",
       "sourceId": "d10",
-      "title": "個人の確定申告（3/15）／消費税申告（3/31）",
+      "title": "個人の確定申告（所得税）",
       "category": "keiri",
-      "when": "2〜3月",
+      "when": "3月15日",
       "subtasks": [
         "資料を揃える",
         "税理士に相談する",
@@ -260,7 +260,35 @@
       ],
       "bucket": "excluded",
       "memoClass": "F",
-      "due": null,
+      "due": {
+        "type": "fixed",
+        "month": 3,
+        "day": 15
+      },
+      "conditions": {},
+      "needsCheck": false,
+      "field": "税務"
+    },
+    {
+      "id": "d10b",
+      "sourceId": "d10",
+      "title": "個人事業者の消費税申告",
+      "category": "keiri",
+      "when": "3月31日",
+      "subtasks": [
+        "資料を揃える",
+        "税理士に相談する",
+        "申告書を確認する",
+        "納付する"
+      ],
+      "due": {
+        "type": "fixed",
+        "month": 3,
+        "day": 31
+      },
+      "note": "元の d10「個人の確定申告／消費税申告」から分割",
+      "bucket": "excluded",
+      "memoClass": "F",
       "conditions": {},
       "needsCheck": false,
       "field": "税務"
@@ -270,7 +298,7 @@
       "sourceId": "d11",
       "title": "入退社手続き・雇用保険/社会保険の資格取得喪失",
       "category": "roumu",
-      "when": "4月",
+      "when": "入社・退社のたび",
       "subtasks": [
         "入社書類を回収",
         "社会保険 資格取得届（5日以内）",
@@ -297,8 +325,12 @@
       ],
       "bucket": "check",
       "memoClass": "E",
-      "due": null,
-      "checkNote": "納期は5月中で、日は都道府県の条例で決まります",
+      "due": {
+        "type": "fixed",
+        "month": 5,
+        "day": "end"
+      },
+      "checkNote": "納期は5月中で、日は都道府県の条例で決まります。「月末」は公式情報で確かめていない目安です",
       "conditions": {},
       "needsCheck": true,
       "field": "税務"
@@ -308,7 +340,7 @@
       "sourceId": "d13",
       "title": "労働保険 年度更新（6/1〜7/10）",
       "category": "roumu",
-      "when": "6〜7月",
+      "when": "6月1日〜7月10日",
       "subtasks": [
         "賃金総額を集計",
         "申告書を作成",
@@ -317,15 +349,9 @@
       "bucket": "annual",
       "memoClass": "A",
       "due": {
-        "type": "period",
-        "from": {
-          "month": 6,
-          "day": 1
-        },
-        "to": {
-          "month": 7,
-          "day": 10
-        }
+        "type": "fixed",
+        "month": 7,
+        "day": 10
       },
       "conditions": {
         "employeesMin": 1
@@ -383,16 +409,42 @@
     {
       "id": "d15",
       "sourceId": "d15",
-      "title": "個人の所得税 予定納税（該当者のみ）",
+      "title": "個人の所得税 予定納税 第1期（該当者のみ）",
       "category": "keiri",
-      "when": "7月・11月",
+      "when": "7月31日",
       "subtasks": [
         "通知額を確認",
         "納付"
       ],
       "bucket": "excluded",
       "memoClass": "F",
-      "due": null,
+      "due": {
+        "type": "fixed",
+        "month": 7,
+        "day": 31
+      },
+      "conditions": {},
+      "needsCheck": false,
+      "field": "税務"
+    },
+    {
+      "id": "d15b",
+      "sourceId": "d15",
+      "title": "個人の所得税 予定納税 第2期（該当者のみ）",
+      "category": "keiri",
+      "when": "11月30日",
+      "subtasks": [
+        "通知額を確認",
+        "納付"
+      ],
+      "due": {
+        "type": "fixed",
+        "month": 11,
+        "day": 30
+      },
+      "note": "元の d15「個人の所得税 予定納税」から第2期を分割",
+      "bucket": "excluded",
+      "memoClass": "F",
       "conditions": {},
       "needsCheck": false,
       "field": "税務"
@@ -619,7 +671,11 @@
       ],
       "bucket": "check",
       "memoClass": "E",
-      "due": null,
+      "due": {
+        "type": "fixed",
+        "month": 10,
+        "day": 31
+      },
       "checkNote": "分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第2期の納期限は原則10月31日（事務組合に委託している場合は原則11月14日）",
       "conditions": {},
       "needsCheck": true,
@@ -638,7 +694,11 @@
       ],
       "bucket": "check",
       "memoClass": "E",
-      "due": null,
+      "due": {
+        "type": "fixed",
+        "month": 1,
+        "day": 31
+      },
       "checkNote": "分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第3期の納期限は原則1月31日（事務組合に委託している場合は原則2月14日）",
       "conditions": {},
       "needsCheck": true,
@@ -1015,7 +1075,11 @@
       ],
       "bucket": "check",
       "memoClass": "E",
-      "due": null,
+      "due": {
+        "type": "fixed",
+        "month": 7,
+        "day": 15
+      },
       "checkNote": "毎年6月1日現在の状況を報告します（令和8年の報告期限は7月15日）。報告が要るかは会社の規模によります",
       "conditions": {},
       "needsCheck": true,

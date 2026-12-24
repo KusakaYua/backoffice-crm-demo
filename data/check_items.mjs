@@ -16,6 +16,9 @@ assert.equal(new Set(items.map(i => i.id)).size, items.length, 'id の重複');
 assert.ok(!items.some(i => i.id === 'd14'));
 assert.deepEqual(items.filter(i => i.sourceId === 'd14').map(i => i.id), ['d14a', 'd14b']);
 
+// 個人向けの4行は、法人の一覧・相談・タスクに入らない（bucket が excluded）
+assert.deepEqual(items.filter(i => i.bucket === 'excluded').map(i => i.id), ['d10', 'd10b', 'd15', 'd15b']);
+
 // 従業員数の区分は5つ。どの人数条件も、区分の途中で切れない（区分全体が入るか、全体が外れる）
 assert.deepEqual(bands.map(b => b.code), ['0', '1-9', '10-49', '50-100', '101+']);
 const top = b => b.max ?? Infinity;

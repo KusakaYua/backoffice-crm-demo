@@ -11,6 +11,14 @@ if (!m) throw new Error('defaults が見つかりません');
 const src = vm.runInNewContext(m[1]);
 const byId = Object.fromEntries(src.map(i => [i.id, i]));
 
+// 要確認の項目のうち、一覧に並べる月と日が決まっているもの（day:'end' は月末）
+const CHECK_DUE = {
+  d12: { type: 'fixed', month: 5, day: 'end' },
+  d26: { type: 'fixed', month: 10, day: 31 },
+  d27: { type: 'fixed', month: 1, day: 31 },
+  d45: { type: 'fixed', month: 7, day: 15 },
+};
+
 // 条件: employees は「この人数ならこの項目を出す」の下限（min）か超過（over）。
 const ANY = {};
 const EMP = { employeesMin: 1 };
@@ -35,7 +43,8 @@ const plan = {
   d4: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: EMP },
   // A. 従業員がいる場合・固定/時期固定
   d22: { bucket: 'annual', memoClass: 'A', due: { type: 'period', from: { month: 12 }, to: { month: 1 } }, cond: EMP },
-  d13: { bucket: 'annual', memoClass: 'A', due: { type: 'period', from: { month: 6, day: 1 }, to: { month: 7, day: 10 } }, cond: EMP },
+  // 画面の p.html に合わせ、締め切りの 7/10 で並べる（2026-12-24）
+  d13: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 7, day: 10 }, cond: EMP, when: '6月1日〜7月10日' },
   d28: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 5 }, cond: EMP },
   d29: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 3 }, cond: EMP },
   d30: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 4, day: 1 }, cond: EMP },
@@ -73,21 +82,33 @@ const plan = {
   d17: { bucket: 'annual', memoClass: 'C', due: null, cond: EMP },
   d50: { bucket: 'annual', memoClass: 'C', due: null, cond: EMP },
   // D. 起きたら枠（日付は計算しない）
-  ...Object.fromEntries(['d11', 'd20', 'd25', 'd21', 'd38', 'd39', 'd40', 'd41', 'd42', 'd43', 'd46', 'd47']
+  ...Object.fromEntries(['d20', 'd25', 'd21', 'd38', 'd39', 'd40', 'd41', 'd42', 'd43', 'd46', 'd47']
     .map(id => [id, { bucket: 'event', memoClass: 'D', due: null, cond: ANY }])),
+  d11: { bucket: 'event', memoClass: 'D', due: null, cond: ANY, when: '入社・退社のたび' },
   // E. 要確認（判定しない）
+  // due は一覧に並べる月と日だけに使う。要確認の項目は「あなたの会社の目安」も次の期限も出さない
   // checkNote は公式情報で確かめた範囲（2026-12-18 Issue #8）。日付は会社・自治体・条件で変わるため出さない
   ...Object.fromEntries(Object.entries({
-    d12: '納期は5月中で、日は都道府県の条例で決まります',
+    d12: '納期は5月中で、日は都道府県の条例で決まります。「月末」は公式情報で確かめていない目安です',
     d44: '納期は4月・7月・12月・2月中で、日は市町村の条例で決まります',
     d26: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第2期の納期限は原則10月31日（事務組合に委託している場合は原則11月14日）',
     d27: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第3期の納期限は原則1月31日（事務組合に委託している場合は原則2月14日）',
     d49: '点検は機器点検が6か月に1回、総合点検が1年に1回。報告は特定防火対象物（飲食店・宿泊施設など）が1年に1回、それ以外（事務所など）が3年に1回です',
     d45: '毎年6月1日現在の状況を報告します（令和8年の報告期限は7月15日）。報告が要るかは会社の規模によります',
-  }).map(([id, checkNote]) => [id, { bucket: 'check', memoClass: 'E', due: null, cond: ANY, needsCheck: true, checkNote }])),
-  // F. 法人デモでは外す
-  d10: { bucket: 'excluded', memoClass: 'F', due: null, cond: ANY },
-  d15: { bucket: 'excluded', memoClass: 'F', due: null, cond: ANY },
+  }).map(([id, checkNote]) => [id, { bucket: 'check', memoClass: 'E', due: CHECK_DUE[id] || null, cond: ANY, needsCheck: true, checkNote }])),
+  // F. 法人デモでは外す（個人の手続き）。CRMと法人タスクは読み飛ばす。カレンダーは「個人事業」を選んだときだけ出す
+  // 日付は国税庁のタックスアンサー No.2024・No.6601・No.2040 で確認（2026-12-24。docs/official-check.md）
+  d10: { bucket: 'excluded', memoClass: 'F', due: { type: 'fixed', month: 3, day: 15 }, cond: ANY,
+         title: '個人の確定申告（所得税）', when: '3月15日' },
+  d15: { bucket: 'excluded', memoClass: 'F', due: { type: 'fixed', month: 7, day: 31 }, cond: ANY,
+         title: '個人の所得税 予定納税 第1期（該当者のみ）', when: '7月31日' },
+};
+// 元の項目から分けて足す個人向けの行（画面の p.html にある2件）
+const added = {
+  d10: { id: 'd10b', title: '個人事業者の消費税申告', when: '3月31日', due: { type: 'fixed', month: 3, day: 31 },
+         note: '元の d10「個人の確定申告／消費税申告」から分割' },
+  d15: { id: 'd15b', title: '個人の所得税 予定納税 第2期（該当者のみ）', when: '11月30日', due: { type: 'fixed', month: 11, day: 30 },
+         note: '元の d15「個人の所得税 予定納税」から第2期を分割' },
 };
 
 const pick = (i, over = {}) => ({
@@ -113,8 +134,10 @@ for (const s of src) {
   }
   const p = plan[s.id];
   if (!p) throw new Error('分類が無い項目: ' + s.id);
-  const { cond, title, note, needsCheck = false, ...rest } = p;
-  items.push(pick(s, { ...(title ? { title } : {}), ...rest, conditions: cond, needsCheck, ...(note ? { note } : {}) }));
+  const { cond, title, when, note, needsCheck = false, ...rest } = p;
+  items.push(pick(s, { ...(title ? { title } : {}), ...(when ? { when } : {}), ...rest, conditions: cond, needsCheck, ...(note ? { note } : {}) }));
+  const a = added[s.id];
+  if (a) items.push(pick(s, { subtasks: s.id === 'd10' ? s.subtasks : ['通知額を確認', '納付'], ...a, bucket: 'excluded', memoClass: 'F', conditions: ANY, needsCheck: false }));
 }
 
 // 従業員数の入力は5区分から選ぶ（カレンダーとCRMで同じ区分を使う）。
