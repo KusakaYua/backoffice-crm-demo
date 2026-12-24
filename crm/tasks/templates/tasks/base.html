@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja" data-screen="{{ analytics_screen }}" data-screen-title="{{ analytics_title }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}法人タスク（試作）{% endblock %}</title>
+<style>
+{% include "shared/design.css" %}
+/* 法人タスクだけの見た目 */
+main{max-width:1080px}
+header.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;margin-bottom:4px}
+header.top .who{margin-left:auto;color:var(--muted)}
+header.top button{min-height:30px;padding:3px 12px;font-size:13px}
+.tag.free{background:#eef2f6;color:var(--primary);border:1px solid #c8d3de}
+.tag.legal{background:#fff;color:#2f4f3e;border:1px solid #9dbca8}
+label{font-size:13px;margin-top:8px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid #eee;vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--muted);font-weight:600}
+tbody tr:hover{background:var(--soft)}
+.grid{display:grid;gap:4px 10px}
+#list select{min-width:6.5em;width:auto;padding:4px 8px;margin-top:0}#list td.edit{white-space:nowrap}
+.table-wrap{overflow-x:auto}
+.role-switch{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eef2f6;border:1px solid #c8d3de;border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+#list .m-label{display:none}
+@media(max-width:700px){.grid{grid-template-columns:1fr!important}
+/* 携帯幅：1件を1枚のカードにする。上の段に期限・状態・編集、タスク名は横幅いっぱい（Issue #8） */
+#list thead{display:none}#list,#list tbody{display:block}
+#list tr{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"due st edit" "title title title" "tags tags who";gap:2px 8px;align-items:center;padding:8px 2px;border-bottom:1px solid #e3e3e3}
+#list td{border:0;padding:0}
+#list td.due{grid-area:due;white-space:normal!important}#list td.due br{display:none}#list td.due .tag{margin-left:6px}
+#list td.st{grid-area:st}#list td.edit{grid-area:edit}#list td.edit a{display:inline-block;padding:8px 6px}
+#list td.title{grid-area:title;font-size:15px}
+#list td.tags{grid-area:tags}#list td.who{grid-area:who;font-size:12px;color:#555;text-align:right}#list .m-label{display:inline}
+#list select{min-width:0;width:6.5em;padding:4px 6px}
+#list td[colspan]{display:block}}
+</style>
+{% include "shared/analytics.html" %}
+</head>
+<body><main>
+{% include "shared/flow.html" %}
+<header class="top">
+<strong>法人タスク（試作）</strong>
+{% if m %}<a href="{% url 'tasks:dashboard' %}">一覧</a>{% if can_edit %}<a href="{% url 'tasks:new' %}">タスクを追加</a><a href="{% url 'tasks:trash' %}">ゴミ箱</a><a href="{% url 'tasks:settings' %}">設定</a>{% endif %}
+<span class="who">{{ company.name }}／{{ user.get_username }}（{{ m.get_role_display }}）
+<form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button>ログアウト</button></form></span>{% endif %}
+</header>
+<div class="demo-note" id="demo-notice">
+<strong>制作事例のデモです。</strong>会社名・タスクなどの中身はすべて架空です。{% if company.is_demo %}入力は<strong>{{ company.demo_expires_at|date:"n/j H:i" }}ごろ</strong>（作ってから24時間）に会社ごと消えます。{% else %}入力はサーバーの再起動などで消えることがあります。{% endif %}実際の会社のデータ、金額、社内メモ、人の名前などの個人情報は入れないでください。
+<details><summary>デモについてくわしく</summary>
+<ul>
+<li>サーバーの再起動でも入力は消えます。課金はしていません。</li>
+<li>期限は目安で、土日祝の調整はしていません。期限の意味や、自社が対象になるかどうかの個別のお答えはしていません。</li>
+{% include "shared/analytics_note.html" %}
+</ul>
+</details>
+</div>
+{% if company.is_demo %}<form method="post" action="{% url 'tasks:demo_switch' %}" class="role-switch">{% csrf_token %}
+<span>いまは<strong>{{ m.get_role_display }}</strong>で見ています。{% if can_edit %}法人閲覧（見るだけ。金額・社内メモは出ない）の見え方も試せます。{% else %}編集者に戻すと追加・編集ができます。{% endif %}</span>
+<button>{% if can_edit %}法人閲覧に切り替える{% else %}編集者に切り替える{% endif %}</button></form>{% endif %}
+{% if messages %}{% for msg in messages %}<p class="notice{% if msg.level_tag == 'error' %} err{% endif %}">{{ msg }}</p>{% endfor %}{% endif %}
+{% block content %}{% endblock %}
+{% include "shared/footer.html" %}
+</main>
+{% block script %}{% endblock %}
+</body>
+</html>

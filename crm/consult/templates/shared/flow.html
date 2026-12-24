@@ -1,0 +1,7 @@
+{% with n=request.resolver_match.url_name ns=request.resolver_match.namespace %}<nav aria-label="デモの順路"><ol class="flow">
+<li><a href="{% url 'index' %}"{% if n == 'index' %} class="now" aria-current="page"{% endif %}><b>1</b>このデモについて</a></li>
+<li>{% if demo_calendar_url %}<a href="{{ demo_calendar_url }}"><b>2</b>期限を見る</a>{% else %}<span class="off" title="カレンダーの公開先は準備中です"><b>2</b>期限を見る（準備中）</span>{% endif %}</li>
+<li><a href="{{ demo_consult_url }}"{% if n == 'consult_new' or n == 'sent' %} class="now" aria-current="page"{% endif %}><b>3</b>相談する</a></li>
+<li><a href="{% url 'inbox' %}"{% if n == 'inbox' %} class="now" aria-current="page"{% endif %}><b>4</b>仕分けを見る</a></li>
+<li><a href="{% url 'tasks:dashboard' %}"{% if ns == 'tasks' or n == 'login' %} class="now" aria-current="page"{% endif %}><b>5</b>法人タスク</a></li>
+</ol></nav>{% endwith %}

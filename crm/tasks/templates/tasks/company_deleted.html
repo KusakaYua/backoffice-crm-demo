@@ -1,0 +1,6 @@
+{% extends "tasks/base.html" %}
+{% block content %}
+<h1>会社のデータを削除しました</h1>
+<p>タスク、タグ、設定、アカウントを削除しました。この画面を閉じると、もう一度ログインすることはできません。</p>
+<p><a href="{% url 'login' %}">ログイン画面へ</a></p>
+{% endblock %}

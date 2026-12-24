@@ -1,0 +1,84 @@
+{% extends "consult/base.html" %}
+{% block title %}相談一覧｜問い合わせ管理（デモ）{% endblock %}
+{% block heading %}相談一覧{% endblock %}
+{% block content %}
+<div class="card" id="summary">
+<span style="font-size:20px">相談 <b>{{ summary.total }}件</b>・うち急ぎ <b style="color:#b03a2e">{{ summary.urgent }}件</b></span>
+<small>（見本データとあなたの相談の合計。急ぎは期限まで30日以内）</small>
+</div>
+
+<div class="card" id="filters">
+<div>分野：
+<a class="btn{% if not f_field %} primary{% endif %}" href="?urgency={{ f_urgency }}&amp;mine={{ f_mine }}">すべて</a>
+{% for f in fields %}<a class="btn{% if f_field == f %} primary{% endif %}" href="?field={{ f|urlencode }}&amp;urgency={{ f_urgency }}&amp;mine={{ f_mine }}">{{ f }}</a> {% endfor %}
+</div>
+<div style="margin-top:6px">緊急度：
+<a class="btn{% if not f_urgency %} primary{% endif %}" href="?field={{ f_field|urlencode }}&amp;mine={{ f_mine }}">すべて</a>
+{% for code, label in urgencies %}<a class="btn{% if f_urgency == code %} primary{% endif %}" href="?field={{ f_field|urlencode }}&amp;urgency={{ code }}&amp;mine={{ f_mine }}">{{ label }}</a> {% endfor %}
+</div>
+<div style="margin-top:6px">
+<a class="btn{% if f_mine %} primary{% endif %}" href="?field={{ f_field|urlencode }}&amp;urgency={{ f_urgency }}&amp;mine={% if f_mine %}{% else %}1{% endif %}">自分の相談だけ</a>
+</div>
+<div style="margin-top:10px">
+<a class="btn" id="csv" data-track="csv_export" href="{% url 'inbox_csv' %}{% if query %}?{{ query }}{% endif %}">いま表示中の{{ rows|length }}件をCSVで書き出す</a>
+<small>見本データと、このブラウザで送った相談だけが入ります。Excelで開いたときに式として動かないよう、「=」「+」「-」「@」などで始まる値の頭には「'」を付けています。</small>
+</div>
+</div>
+
+{% for r in rows %}
+<div class="card row" id="c{{ r.c.pk }}">
+<div>
+{% if r.c.is_sample %}<span class="tag sample">見本</span>{% else %}<span class="tag mine">あなたの相談</span>{% endif %}
+<span class="tag f-{{ r.field }}">{{ r.field }}</span>
+<span class="tag u-{{ r.urgency.code }}">{{ r.urgency.label }}</span>
+{% for h in r.hints %}<span class="tag hint">本文から：{{ h }}？</span> {% endfor %}
+<strong>{{ r.status_label }}</strong>
+</div>
+<h2 style="margin:6px 0 2px">{{ r.c.item_title }}</h2>
+<dl class="kv">
+<dt>期限の目安</dt><dd>{{ r.deadline_text }}{% if r.due_note %}<br><small>{{ r.due_note }}</small>{% endif %}</dd>
+<dt>相談の種類</dt><dd>{{ r.kind_label }}（決算{{ r.c.fiscal_month }}月・{{ r.employees_label }}）</dd>
+<dt>呼び名</dt><dd>{{ r.c.nickname|default:"（なし）" }}</dd>
+<dt>相談内容</dt><dd>{{ r.c.body|linebreaksbr }}</dd>
+</dl>
+
+<form method="post" action="{% url 'update' r.c.pk %}" class="edit" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px">
+{% csrf_token %}
+<input type="hidden" name="back" value="?{{ request.GET.urlencode }}">
+<label>状態<select name="status">{% for v, l in status_choices %}<option value="{{ v }}"{% if r.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+<label>分野ラベル<select name="field">{% for f in fields %}<option value="{{ f }}"{% if r.field == f %} selected{% endif %}>{{ f }}</option>{% endfor %}</select></label>
+<label>担当<input name="assignee" maxlength="30" value="{{ r.assignee }}" placeholder="例：経理担当"></label>
+<label>メモ<input name="memo" maxlength="300" value="{{ r.memo }}" placeholder="引き継ぎに書くこと"></label>
+<div style="align-self:end"><button type="submit" class="primary">保存</button></div>
+</form>
+
+<details style="margin-top:8px">
+<summary>引き継ぎ文面（Slack・メールに貼る）</summary>
+<textarea readonly rows="5" id="handoff-{{ r.c.pk }}">{{ r.handoff_text }}</textarea>
+<button type="button" class="copy" data-target="handoff-{{ r.c.pk }}">コピーする</button> <small class="copied" aria-live="polite"></small>
+</details>
+</div>
+{% empty %}
+<div class="card">この条件に当てはまる相談はありません。</div>
+{% endfor %}
+<p><small>見本データの状態・ラベル・担当・メモを変えても、変わるのはあなたのブラウザでの表示だけです。</small></p>
+<div class="card" id="next-step">
+<strong>次は法人タスク</strong>：会社の期限と自社のタスクを1つのリストで見る画面です。<a class="btn primary" href="{% url 'tasks:dashboard' %}" style="margin-left:6px">法人タスクを見る</a>
+</div>
+{% endblock %}
+{% block script %}
+<script>
+document.querySelectorAll('button.copy').forEach(function (b) {
+  b.addEventListener('click', async function () {
+    var ta = document.getElementById(b.dataset.target);
+    var note = b.parentElement.querySelector('.copied');
+    try {
+      await navigator.clipboard.writeText(ta.value);
+    } catch (e) {
+      ta.select(); document.execCommand('copy');
+    }
+    note.textContent = 'コピーしました';
+  });
+});
+</script>
+{% endblock %}
