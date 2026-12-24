@@ -114,6 +114,13 @@ const { chromium } = require('playwright');
   assert.equal(await page.inputValue('#pfFiscal'), '9');
   assert.equal(await page.inputValue('#pfEmployees'), '10-49');
 
+  // 開発用のメモ（項目データの note）は持ち込まない。前に保存された分も消し、利用者の補足は残す
+  assert.equal(await page.evaluate(() => defaults.filter(i => 'note' in i).length), 0);
+  await page.evaluate(() => localStorage.setItem(KEY, JSON.stringify([
+    { id: 'd1', note: DEMO_DATA.items.find(i => i.id === 'd1').note }, { id: 'd14a', note: '自分で入れた補足' }])));
+  await page.reload();
+  assert.deepEqual(await page.evaluate(() => ['d1', 'd14a'].map(id => allItems().find(i => i.id === id).note || '')), ['', '自分で入れた補足']);
+
   // 書き出しがエラーにならない
   await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
 

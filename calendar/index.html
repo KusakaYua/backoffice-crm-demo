@@ -628,7 +628,8 @@ function slot(i){
 }
 // 消費税の中間申告（d33）は、回数（年1回・3回・11回）で期限が変わる。この画面では回数を選べないので、月を決めない（国税庁 No.6609）
 const NO_FIXED_MONTH={d33:'中間申告の回数（年1回・3回・11回）は、直前の事業年度の消費税額で決まります。期限は各対象期間の末日の翌日から2か月以内です'};
-const defaults=DATA.items.map(i=>{
+// 項目データの note は開発用のメモ。画面にも出力にも持ち込まない（利用者向けの注記は dueNote・checkNote）
+const defaults=DATA.items.map(({note,...i})=>{
  const x=NO_FIXED_MONTH[i.id]?{...i,due:null,dateLabel:undefined,dueNote:undefined,checkNote:NO_FIXED_MONTH[i.id]}:i;
  return{...x,...slot(x)};
 });
@@ -709,7 +710,9 @@ function setupProfile(){
  const onChange=()=>{profile={fiscalMonth:Number(f.value),employees:e.value,special:p.value==='yes'};localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));render();renderYearBar();if(viewMode==='cal')renderCal()};
  [f,e,p].forEach(x=>x.addEventListener('change',onChange));
 }
-let custom=JSON.parse(localStorage.getItem(KEY)||'[]');
+// 前の版で保存した内容や復元したファイルに開発用のメモが入っていたら消す。利用者が自分で入力した補足は残す
+function dropDevNotes(list){list.forEach(c=>{const d=DATA.items.find(x=>x.id===c.id);if(d&&d.note&&c.note===d.note)delete c.note});return list}
+let custom=dropDevNotes(JSON.parse(localStorage.getItem(KEY)||'[]'));
 custom.forEach(i=>{if(i.id==='d14'){i.id='d14a';delete i.title;delete i.subtasks;delete i.when;delete i.category}});
 let filter='all';
 const closedGroups=new Set(['時期は会社による']);
@@ -1046,7 +1049,7 @@ function exportExcel(){
 
 document.getElementById('importFile').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
- try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw new Error();if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';return}custom=data;save();window.backupDone();e.target.value='';alert('復元しました')}
+ try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw new Error();if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';return}custom=dropDevNotes(data);save();window.backupDone();e.target.value='';alert('復元しました')}
  catch{alert('JSONを読み込めませんでした')}
 });
 setupProfile();
