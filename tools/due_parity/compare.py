@@ -20,6 +20,10 @@ settings.configure(DEMO_ITEMS_PATH=REPO / "data" / "items.json")
 
 from consult import demo_data  # noqa: E402
 
+# カレンダーだけ、わざと日付を出さない項目（消費税の中間申告は回数で期限が変わり、画面では回数を選べない）。
+# CRM は今も年3回の場合の日付を出す（2026-12-24。CRM の作業を再開するときに直す）
+CALENDAR_NO_DATE = {"d33"}
+
 DAYS = json.loads((Path(__file__).parent / "days.json").read_text(encoding="utf-8"))
 
 
@@ -41,6 +45,8 @@ def main(path):
                     continue
                 py = demo_data.next_due(it, m, today)
                 py = py.isoformat() if py else None
+                if it["id"] in CALENDAR_NO_DATE:
+                    py = None  # カレンダー側は、日付なしであることを確かめる
                 total += 1
                 dated += py is not None
                 if py != js[day][key]:

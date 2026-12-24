@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
   const state = async () => {
     const summary = await page.textContent('#summary');
     const next = await page.textContent('#nextDue');
-    const count = Number(/全55件中 (\d+)件/.exec(summary)[1]);
+    const count = Number(/全51件中 (\d+)件/.exec(summary)[1]);
     // 畳んであるグループも含めて数えるため、データの判定結果を直接読む
     const ids = await page.evaluate(() => shownItems().filter(i => i.bucket === 'annual').map(i => i.id));
     return { count, next, ids };
@@ -74,11 +74,13 @@ const { chromium } = require('playwright');
   assert.ok(/^d\d+[ab]?$/.test(u.searchParams.get('item')));
   assert.equal(new URL(procedure[0][1]).searchParams.get('kind'), 'procedure');
 
-  // 分類メモBの7項目は日付が出る。d33・d52 は「確認日」で、注記が出る（2026-12-18 Issue #1）
+  // 分類メモBのうち6項目は日付が出る。d52 は「確認日」。d33（消費税の中間申告）は回数で期限が変わるので、月も日付も出さない
   await set(3, '1-9', false);
   const due = await page.evaluate(() => Object.fromEntries(['d19', 'd33', 'd34', 'd35', 'd36', 'd37', 'd52']
     .map(id => { const x = nextDue(defaults.find(i => i.id === id)); return [id, x && fmtDate(x)]; })));
-  assert.deepEqual(due, { d19: '2027/5/31', d33: '2027/8/31', d34: '2027/11/30', d35: '2027/5/31', d36: '2027/6/30', d37: '2027/3/31', d52: '2027/2/28' });
+  assert.deepEqual(due, { d19: '2027/5/31', d33: null, d34: '2027/11/30', d35: '2027/5/31', d36: '2027/6/30', d37: '2027/3/31', d52: '2027/2/28' });
+  assert.deepEqual(await page.evaluate(() => { const i = shownItems().find(x => x.id === 'd33'); return [i.group, i.day, dueHtml(i), icsDateFor(i)]; }),
+    ['時期は会社による', '', '', null]);
   const d52 = await page.evaluate(() => { const i = defaults.find(x => x.id === 'd52'); return dueHtml(i); });
   assert.match(d52, /確認日：2027\/2\/28/);
   assert.match(d52, /法定の期限は決算日/);
@@ -87,24 +89,18 @@ const { chromium } = require('playwright');
   assert.equal(await page.evaluate(() => fmtDate(nextDue(defaults.find(i => i.id === 'd52')))), '2026/12/31');
   await set(9, '10-49', false); // 後ろの「再読み込みしても入力が残る」確認の条件に戻す
 
-  // 個人向けの4項目は、法人では出ない
+  // 個人向けの4項目は出さない（データには残る）。個人事業の選択は無い
   const personal = ['d10', 'd10b', 'd15', 'd15b'];
-  const shownIds = () => page.evaluate(() => shownItems().map(i => i.id));
-  assert.ok(!(await shownIds()).some(id => personal.includes(id)));
-  // 個人事業：4項目が出て、決算月は12月に固定。法人だけの項目は外れる
-  await page.selectOption('#pfEntity', 'sole');
-  const sole = await shownIds();
-  assert.ok(personal.every(id => sole.includes(id)));
-  assert.ok(!['d19', 'd34', 'd36', 'd38', 'd39', 'd40', 'd41', 'd42', 'd43'].some(id => sole.includes(id)));
-  assert.equal(await page.inputValue('#pfFiscal'), '12');
-  assert.ok(await page.isDisabled('#pfFiscal'));
-  assert.deepEqual(await page.evaluate(() => ['d10', 'd10b', 'd15', 'd15b'].map(id => fmtDate(nextDue(defaults.find(i => i.id === id))))),
-    ['2027/3/15', '2027/3/31', '2027/7/31', '2027/11/30']);
-  // 個人向けの項目に相談ボタンは出さない（CRMは受け付けない）
-  assert.equal(await page.locator('#row-d10 .consult-btn').count(), 0);
-  // 法人に戻すと、決算月は元の値に戻る
-  await page.selectOption('#pfEntity', 'corp');
-  assert.equal(await page.inputValue('#pfFiscal'), '9');
+  const shown = await page.evaluate(() => shownItems().map(i => i.id));
+  assert.ok(!shown.some(id => personal.includes(id)));
+  assert.equal(await page.evaluate(ids => DEMO_DATA.items.filter(i => ids.includes(i.id)).length, personal), 4);
+  assert.equal(await page.locator('#pfEntity').count(), 0);
+
+  // 相談ボタンは行を開くまで見えない
+  assert.ok(await page.evaluate(() => !document.querySelector('.head .consult-btn') && !!document.querySelector('.children .consult-btn')));
+  // 赤くするのは残り7日以内だけ
+  const soon = await page.$$eval('.est.soon', es => es.map(e => Number(/あと(\d+)日|今日/.exec(e.textContent)[1] || 0)));
+  assert.ok(soon.every(n => n <= 7));
 
   // 要確認の項目には印が付き、日付の目安は出さない
   assert.equal(await page.locator('#row-d12 .tag.check').count(), 1);
