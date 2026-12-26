@@ -471,8 +471,13 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
   :root[data-skin="original"] #filters{position:static}
  }
 
+
+/* S: カレンダー表示の曜日の行と改行。hidden の部品は出さない */
+[hidden]{display:none!important}
+.calgrid div.wd,:root[data-skin="original"] .calgrid div.wd{min-height:0;border:0;background:none;padding:2px 0;text-align:center;font-size:13px;font-weight:700;color:var(--ink2)}
+@media(min-width:641px){.calgrid .ev i{display:inline-block;margin:0 0 1px}.calgrid .ev span{display:block;word-break:auto-phrase;line-break:strict}}
 </style></head><body><main>
-<nav aria-label="デモの順路"><ol class="flow" id="demoFlow">
+<nav aria-label="デモの順路" id="demoNav" hidden><ol class="flow" id="demoFlow">
 <li><a data-crm="/"><b>1</b>このデモについて</a></li>
 <li><span class="now" aria-current="page"><b>2</b>期限を見る</span></li>
 <li><a data-crm="/consult/new/?fiscal_month=3&amp;employees=10-49&amp;item=d19&amp;kind=deadline"><b>3</b>相談する</a></li>
@@ -484,7 +489,7 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
 <p class="lead"><span class="ph">経理・労務・総務の</span><span class="ph">「うっかり忘れ」を防ぐ、</span><span class="ph">期限の一覧です。</span><br><span class="ph">決算月や締め日に</span><span class="ph">合わせて日付を直し、</span><span class="ph">自分のタスクも足せます。</span></p>
 <p>
 <div class="fine"><p><strong>現在無料・登録不要</strong></p></div></p></div>
-<div class="demo-note" id="demo-notice"><strong>制作事例のデモです。</strong>期限は目安です。入力はこのブラウザにだけ保存し、「相談」は<strong>だれにも届きません</strong>。<span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。<a href="external.html">外部送信について</a></span></div>
+<div class="demo-note" id="demo-notice"><strong>制作事例のデモです。</strong>期限は目安です。入力はこのブラウザにだけ保存します。<span id="demoConsultNote" hidden>「相談」は<strong>だれにも届きません</strong>。</span><span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。<a href="external.html">外部送信について</a></span></div>
 <div class="must"><strong>ご利用前にお読みください</strong><p class="asof">最終更新：2026年12月24日</p><ul><li><span class="ph">これは一般形の一覧で、</span><span class="ph">個別の税務・労務の判断を</span><span class="ph">するものではありません。</span></li><li><span class="ph">期限は会社の決算月・</span><span class="ph">従業員数・自治体・</span><span class="ph">特例の有無で変わります。</span><br><span class="ph">判断が必要なところは</span><span class="ph">税理士・社労士へ</span><span class="ph">確認してください。</span></li><li><span class="ph">入力した内容は</span><span class="ph">この端末のブラウザ内に保存され、</span><span class="ph">サーバーには送られません。</span></li><li><span class="ph">保存した内容は</span><span class="ph">消えることがあります。</span><br><span class="ph">変更したら</span><span class="ph">バックアップ出力（JSON）を</span><span class="ph">してください。</span><br><span class="ph">別の端末へ移すときも使います。</span></li><li><span class="ph">個人制作のため、</span><span class="ph">必ず一次情報を</span><span class="ph">ご確認ください。</span></li></ul><a class="srclink" href="#sources">一次情報へのリンクはこちら ↓</a></div>
 <div class="howtoBox"><strong>使い方</strong>
 <div class="steps">
@@ -560,7 +565,7 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
 <label>根拠URL（任意）<input id="fbUrl" placeholder="公式ページのURL"></label>
 <label>連絡先（任意）<input id="fbContact" placeholder="返信が必要な場合だけ"></label>
 <p>
-<button class="cta" type="button" onclick="sendFeedbackMail()">メールで送る</button>
+<button class="cta" type="button" onclick="sendFeedbackMail()" hidden>メールで送る</button>
 <button type="button" onclick="copyFeedback()">内容をコピーしてXで送る</button>
 </p>
 </form>
@@ -586,8 +591,9 @@ async function copyFeedback(){
 </script>
 </div>
 
-<h2>期限の整理で困ったら</h2>
-<div class="card consult">
+<!-- 相談入口の行き先が決まるまで隠す -->
+<h2 hidden>期限の整理で困ったら</h2>
+<div class="card consult" hidden>
 <p>この一覧で「自社の場合はいつが期限か」「資料をどう揃えるか」が分からないときは、期限と資料の整理から相談できます。税務・労務の判断そのものは税理士・社労士へつなぎます。</p>
 <!-- 相談入口: 公開時に href を相談フォーム等のURLへ差し替える。未決定の間はリンク先なし -->
 <a class="cta" href="#" aria-disabled="true" onclick="return false">相談入口（準備中）</a>
@@ -679,6 +685,9 @@ const DATA=window.DEMO_DATA;
 const BANDS=DATA.employeeBands;
 // 相談フォーム（CRM）のURL。公開先が決まったら差し替える（仕様書 12. 未決事項2）
 const CRM_FORM_URL=window.CRM_FORM_URL||'http://127.0.0.1:8000/consult/new/';
+// 相談の行き先（CRM の公開先）が設定されている時だけ、順路と相談ボタンを出す
+const HAS_CRM=!!window.CRM_FORM_URL;
+if(HAS_CRM){document.getElementById('demoNav').hidden=false;document.getElementById('demoConsultNote').hidden=false}
 // デモの順路（Issue #9）：相談フォームのURLから、CRMの入口・相談一覧・法人タスクのURLを作る
 (function(){let o;try{o=new URL(CRM_FORM_URL).origin}catch(e){return}
 document.querySelectorAll('#demoFlow a[data-crm]').forEach(a=>{a.href=o+a.dataset.crm})})();
@@ -751,6 +760,7 @@ function crmUrl(i,kind){
  return CRM_FORM_URL+'?'+q.toString();
 }
 function consultHtml(i){
+ if(!HAS_CRM)return '';
  if(i.bucket==='annual')return `<div><a class="consult-btn" data-track="consult_click" href="${esc(crmUrl(i,'deadline'))}" onclick="event.stopPropagation()">期限の相談</a></div>`;
  if(i.bucket==='event')return `<div><a class="consult-btn" data-track="consult_click" href="${esc(crmUrl(i,'procedure'))}" onclick="event.stopPropagation()">手続きの相談</a></div>`;
  return '';
@@ -1000,7 +1010,7 @@ function ownDayOf(i,month,days){
  if(i.ownDate&&(g==='毎月'||parseInt(i.ownDate.slice(5,7))===month))return Math.min(parseInt(i.ownDate.slice(8,10)),days);
  return null;
 }
-function renderCal(){const y=new Date().getFullYear();const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));let h=`<strong>${calMonth}月のカレンダー</strong> <button type="button" onclick="calMonth=calMonth===1?12:calMonth-1;renderCal()">前月</button><button type="button" onclick="calMonth=calMonth===12?1:calMonth+1;renderCal()">次月</button><div class="calgrid">`;for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i)=>`<span class="ev ${k}"><i>${l}</i><span>${esc(i.title)}</span></span>`;const todays=items.flatMap(i=>[ownDayOf(i,calMonth,days)===d?ev('own','社',i):'',pubDayOf(i,calMonth,days)===d?(isMine(i)?ev('task','個',i):ev('pub','公',i)):'']).filter(Boolean);h+=`<div class="${todays.length?'has':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
+function renderCal(){const y=new Date().getFullYear();const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));let h=`<strong>${calMonth}月のカレンダー</strong> <button type="button" onclick="calMonth=calMonth===1?12:calMonth-1;renderCal()">前月</button><button type="button" onclick="calMonth=calMonth===12?1:calMonth+1;renderCal()">次月</button><div class="calgrid">`;h+=[...'日月火水木金土'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i)=>`<span class="ev ${k}"><i>${l}</i><span>${esc(i.title)}</span></span>`;const todays=items.flatMap(i=>[ownDayOf(i,calMonth,days)===d?ev('own','社',i):'',pubDayOf(i,calMonth,days)===d?(isMine(i)?ev('task','個',i):ev('pub','公',i)):'']).filter(Boolean);h+=`<div class="${todays.length?'has':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
 const listItems=shownItems().filter(i=>(groupOf(i)===calMonth+'月'||groupOf(i)==='毎月')&&(filter==='all'||i.category===filter||(filter==='monthly'&&groupOf(i)==='毎月')));
 h+=`<div class="group-head"><span>${calMonth}月と毎月のリスト</span><small>${listItems.length}件</small></div>`+listItems.map(i=>`<div class="row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${i.id}')"><div class="head"><div class="grow">${boxHtml(i)} ${titleHtml(i.title)}${badgeHtml(i)}${condHtml(i)}</div></div></div>`).join('');
 document.getElementById('calview').innerHTML=h}

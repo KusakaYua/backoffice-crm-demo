@@ -12,7 +12,20 @@ const { chromium } = require('playwright');
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   // 日付を固定して、次の期限の計算を確かめられるようにする
   await page.clock.setFixedTime(new Date('2026-12-17T10:00:00+09:00'));
-  await page.goto('file://' + path.join(__dirname, 'index.html'));
+  const url = 'file://' + path.join(__dirname, 'index.html');
+  // 行き先が未設定の時は、相談ボタン・順路・相談入口・メール送信を出さない
+  await page.goto(url);
+  await page.click('#toggleAll');
+  assert.equal(await page.locator('.consult-btn').count(), 0);
+  for (const sel of ['#demoNav', '#demoConsultNote', '.card.consult', 'button[onclick="sendFeedbackMail()"]']) assert.ok(await page.locator(sel).isHidden(), sel);
+  // カレンダー表示の先頭は曜日
+  await page.click('#viewCal');
+  assert.equal((await page.locator('.calgrid .wd').allTextContents()).join(''), '日月火水木金土');
+  // 行き先を設定した場合の相談ボタンと順路を確かめる
+  await page.addInitScript(() => { window.CRM_FORM_URL = 'http://127.0.0.1:8000/consult/new/'; });
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(url);
+  assert.ok(await page.locator('#demoNav').isVisible());
 
   const set = async (fiscal, employees, special) => {
     await page.selectOption('#pfFiscal', String(fiscal));
