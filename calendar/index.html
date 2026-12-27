@@ -479,6 +479,29 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
 
 /* T: 注意書きは赤枠にせず、濃い灰色の小さい文字にする。赤は残り7日以内の期限だけ */
 main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;margin:10px 0;font-weight:400;font-size:13px;color:#333c49}
+
+/* U: 印刷・PDF（1枚版と詳しい版）。ボタンを押した時だけ、早見表だけを印刷する */
+#printArea{display:none}
+@page{size:A4;margin:10mm}
+@media print{
+ body.printing{background:#fff!important;color:#111!important;margin:0;padding:0}
+ body.printing>*{display:none!important}
+ body.printing>#printArea{display:block!important;font-family:"Noto Sans JP","Hiragino Sans",sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printArea .pt{font-size:15pt;font-weight:700;margin:0}
+ #printArea .pc{font-size:8.5pt;margin:2mm 0;line-height:1.5}
+ #printArea .cols{columns:3;column-gap:4mm}
+ #printArea .blk{break-inside:avoid;margin-bottom:3mm}
+ #printArea .gh{font-size:10pt;font-weight:700;background:#234;color:#fff;padding:.5mm 2mm;line-height:1.6}
+ #printArea .ln{display:flex;gap:1.5mm;font-size:8pt;line-height:1.45;border-bottom:.2mm solid #bbb;padding:.6mm 0}
+ #printArea .ln b{flex:none;width:9mm}
+ #printArea table{width:calc(100% - .4mm);border-collapse:collapse;margin:0 0 4mm;font-size:8.5pt;line-height:1.45}
+ #printArea caption{text-align:left;font-weight:700;font-size:10.5pt;break-after:avoid}
+ #printArea td,#printArea th{border:.2mm solid #777;padding:1mm 1.5mm;text-align:left;vertical-align:top;overflow-wrap:anywhere;color:#111;background:#fff}
+ #printArea th{background:#eee}
+ #printArea tr{break-inside:avoid}
+ #printArea table.keep{break-inside:avoid}
+ #printArea th,#printArea td:first-child{white-space:nowrap}
+}
 </style></head><body><main>
 <nav aria-label="デモの順路" id="demoNav" hidden><ol class="flow" id="demoFlow">
 <li><a data-crm="/"><b>1</b>このデモについて</a></li>
@@ -509,6 +532,7 @@ main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;m
 <button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button><button data-f="monthly">毎月</button>
 
 </div>
+<div class="printbtns"><button type="button" data-print="one" onclick="printList('one')">印刷・PDF（1枚版）</button><button type="button" data-print="detail" onclick="printList('detail')">印刷・PDF（詳しい版）</button></div>
 <div><button type="button" id="viewList" class="on" onclick="setView('list')">一覧</button><button type="button" id="viewCal" onclick="setView('cal')">カレンダー</button><button type="button" id="toggleAll" class="toggle-all" onclick="toggleAllRows()">全部開く ▼</button></div><div class="card" id="cal"></div><div class="card" id="calview" style="display:none"></div>
 <small>※期限は会社の決算月・従業員数・自治体・特例の有無で変わります。税務・労務の判断そのものは税理士・社労士へつなぐ前提で、ここは「忘れない・資料を揃える」まで。</small>
 
@@ -633,6 +657,7 @@ async function copyFeedback(){
 <p data-analytics-note hidden>閲覧数とボタンの押された回数を数えるため、Google アナリティクスを使っています（入力した内容は送りません）。<a href="external.html">外部送信について</a></p>
 </footer>
 </main>
+<div id="printArea"></div>
 <script src="config.js"></script>
 <script>
 /* analytics:start — 計測（Issue #10）。元はこのファイル。カレンダー（calendar/index.html）は同じ中身を写して持つ。tools/design/check_design.mjs で一致を確かめる。
@@ -1117,6 +1142,27 @@ function buildXlsx(rows){
   ['xl/styles.xml',styles]
  ]);
 }
+// 印刷・PDF。画面と同じ条件の項目を、絞り込みに関係なく全部出す
+function printHtml(kind){
+ const items=shownItems();
+ const groups=GROUP_ORDER.map(g=>({g,list:items.filter(i=>groupOf(i)===g)})).filter(o=>o.list.length);
+ const day=i=>{if(i.group==='時期は会社による'&&i.ownDate)return Number(i.ownDate.slice(8,10))+'日';const l=dayLabelOf(i);return isDay(l)?l:'—'};
+ const t=today0();
+ const head=`<p class="pt">バックオフィス期限 早見表</p><p class="pc">決算月 ${profile.fiscalMonth}月／従業員 ${esc(bandOf(profile.employees).label)}／源泉所得税の納期の特例 ${profile.special?'あり':'なし'}　（${fmtDate(t)} 作成）</p>`;
+ const foot='<p class="pc">期限は目安です。土日祝の調整はしていません。※は条件で変わる項目です。公式ページで確認してください。</p>';
+ const mark=i=>i.needsCheck?' ※':'';
+ if(kind==='one')return head+'<div class="cols">'+groups.map(o=>`<div class="blk"><div class="gh">${esc(o.g)}</div>${o.list.map(i=>`<div class="ln"><b>${esc(day(i))}</b><span>${esc(i.title)}${mark(i)}</span></div>`).join('')}</div>`).join('')+'</div>'+foot;
+ return head+groups.map(o=>`<table class="${o.list.length<=8?'keep':''}"><caption>${esc(o.g)}</caption><thead><tr><th style="width:11mm">分類</th><th style="width:11mm">日</th><th style="width:52mm">項目</th><th>期限と注意</th><th style="width:16mm">社内期限</th><th style="width:14mm">担当</th><th style="width:7mm">済</th></tr></thead><tbody>${o.list.map(i=>{
+  const info=[i.when||i.date,i.dueNote,i.needsCheck?i.checkNote:'',i.note,i.memo].filter(Boolean).map(esc).join('<br>');
+  const own=dueText(i,i.ownDate,i.ownDay)||i.ownDate||'';
+  return `<tr><td>${names[i.category]||'その他'}</td><td>${esc(day(i))}</td><td>${esc(i.title)}${mark(i)}</td><td>${info}</td><td>${esc(own)}</td><td></td><td></td></tr>`}).join('')}</tbody></table>`).join('')+foot;
+}
+function printList(kind){
+ document.getElementById('printArea').innerHTML=printHtml(kind);
+ document.body.classList.add('printing');
+ window.print();
+}
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 function exportExcel(){
  const rows=[['項目','分類','公的期限','社内作業開始日','社内作業日','手順書の場所','関連リンク','備考','子項目','子項目作業日','完了','対象期間（いつから）','対象期間（いつまで）','補足']];
  shownItems().forEach(i=>{

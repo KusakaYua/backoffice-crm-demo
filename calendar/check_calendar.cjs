@@ -21,6 +21,17 @@ const { chromium } = require('playwright');
   // カレンダー表示の先頭は曜日
   await page.click('#viewCal');
   assert.equal((await page.locator('.calgrid .wd').allTextContents()).join(''), '日月火水木金土');
+  // 印刷・PDF（1枚版と詳しい版）。画面と同じ条件の項目を全部出し、入力した文字はそのまま文字として出す
+  await page.evaluate(() => { window.print = () => {}; custom.push({ id: 'pt1', title: '<b>試し</b>', category: 'soumu', date: '2027-03-05' }); });
+  const expected = await page.evaluate(() => shownItems().length);
+  await page.click('[data-print="one"]');
+  assert.equal(await page.locator('#printArea .ln').count(), expected);
+  assert.equal(await page.locator('#printArea .ln b b').count(), 0);
+  assert.ok((await page.locator('#printArea').textContent()).includes('<b>試し</b>'));
+  await page.click('[data-print="detail"]');
+  assert.equal(await page.locator('#printArea tbody tr').count(), expected);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  assert.equal(await page.evaluate(() => document.body.className.includes('printing')), false);
   // 行き先を設定した場合の相談ボタンと順路を確かめる
   await page.addInitScript(() => { window.CRM_FORM_URL = 'http://127.0.0.1:8000/consult/new/'; });
   await page.evaluate(() => localStorage.clear());
