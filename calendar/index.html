@@ -534,10 +534,6 @@ main .howtoBox .step svg circle{fill:var(--accent)}
 main .howtoBox .step b{font-size:16px}
 main .howtoBox .step p{margin:0;font-size:14px;line-height:1.7}
 
-/* X: 文は文節の区切りでだけ折り返す（区切りは下の script で入れる）。どのブラウザでも同じになるようにする */
-main{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
-main .tag,main .daychip,main .group-head small{white-space:nowrap}
-main .grow,main .grow>.daychip,main .calgrid .ev span{word-break:keep-all}
 </style></head><body><main>
 <nav aria-label="デモの順路" id="demoNav" hidden><ol class="flow" id="demoFlow">
 <li><a data-crm="/"><b>1</b>このデモについて</a></li>
@@ -555,9 +551,9 @@ main .grow,main .grow>.daychip,main .calgrid .ev span{word-break:keep-all}
 <p class="topnote">期限は目安です。<a href="#must">ご利用前の注意 ↓</a></p>
 <div class="howtoBox"><strong>使い方</strong>
 <div class="steps">
-<div class="step"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>年間カレンダーで、自分の会社に関係する項目を確認します。行を開くと細かい手順が見えます。</p></div>
-<div class="step"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>詳細編集で、社内作業日・手順書の場所・関連リンク・備考を入れます。</p></div>
-<div class="step"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p>Excel出力や印刷・PDFで社内に共有するか、カレンダー出力（.ics）で普段のカレンダーに入れます。</p></div>
+<div class="step"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>年間カレンダー<br>一般的な法人に関係する手続きや支払いを確認。</p></div>
+<div class="step"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>詳細編集<br>社内の作業日・手順書の場所・メモを記入。</p></div>
+<div class="step"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p>出力して共有<br>Excel・PDF・カレンダー（.ics）に書き出し。</p></div>
 </div>
 </div>
 
@@ -696,39 +692,6 @@ async function copyFeedback(){
 <p data-analytics-note hidden>閲覧数とボタンの押された回数を数えるため、Google アナリティクスを使っています（入力した内容は送りません）。<a href="external.html">外部送信について</a></p>
 </footer>
 </main>
-<script>
-// 文節の区切りに <wbr> を入れる。文字は足さないので、コピーや出力の内容は変わらない
-(function(){
- const main=document.querySelector('main');
- const PUNCT='、。・／）」』：！？';
- function canBreak(t,i){
-  const p=t[i-1],n=t[i];
-  if(PUNCT.includes(n))return false;
-  if(PUNCT.includes(p))return !(p==='・'&&/[0-9]/.test(n)&&/[0-9]/.test(t[i-2]||''));
-  if(n==='（'||n==='「')return true;
-  if(p==='を')return true;
-  if(!/[ぁ-ん]/.test(p)||!/[一-龠々ァ-ヶA-Za-z0-9]/.test(n))return false;
-  if(p==='お'||p==='ご')return false;
-  if((p==='か'&&(n==='月'||n==='所'))||(t.slice(i-2,i)==='あと'&&/[0-9]/.test(n)))return false;
-  return true;
- }
- function split(node){
-  if(node.parentElement.closest('script,style,select,option,textarea,svg'))return;
-  const t=node.textContent;
-  for(let i=t.length-1;i>0;i--){
-   if(!canBreak(t,i))continue;
-   const rest=node.splitText(i);node.parentNode.insertBefore(document.createElement('wbr'),rest);
-  }
- }
- function walk(root){
-  if(root.nodeType===3){split(root);return}
-  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];while(w.nextNode())list.push(w.currentNode);list.forEach(split);
- }
- const watch=new MutationObserver(ms=>{watch.disconnect();ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.isConnected)walk(n)}));start()});
- function start(){watch.observe(main,{childList:true,subtree:true})}
- addEventListener('DOMContentLoaded',()=>{walk(main);start()});
-})();
-</script>
 <div id="printArea"></div>
 <script src="config.js"></script>
 <script>
