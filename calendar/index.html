@@ -533,6 +533,11 @@ main .howtoBox .step svg [stroke]{stroke:var(--accent)}
 main .howtoBox .step svg circle{fill:var(--accent)}
 main .howtoBox .step b{font-size:16px}
 main .howtoBox .step p{margin:0;font-size:14px;line-height:1.7}
+
+/* X: 文は文節の区切りでだけ折り返す（区切りは下の script で入れる）。どのブラウザでも同じになるようにする */
+main{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+main .tag,main .daychip,main .group-head small{white-space:nowrap}
+main .grow,main .grow>.daychip,main .calgrid .ev span{word-break:keep-all}
 </style></head><body><main>
 <nav aria-label="デモの順路" id="demoNav" hidden><ol class="flow" id="demoFlow">
 <li><a data-crm="/"><b>1</b>このデモについて</a></li>
@@ -666,10 +671,10 @@ async function copyFeedback(){
 <div class="card">
 <p>期限や制度の最新情報は、公式ページで確認してください。分からないときの問い合わせ先も合わせて置きます。</p>
 <ul class="srclist">
-<li><strong>経理・税金</strong><span><a href="https://www.nta.go.jp/" target="_blank" rel="noopener">国税庁</a>（源泉所得税、法定調書、申告）</span><span>問い合わせ：国税相談専用ダイヤル <span class="nw">0570-00-5901</span>（<span class="nw">平日8:30〜17:00</span>）</span></li>
-<li><strong>労働保険・雇用</strong><span><a href="https://www.mhlw.go.jp/" target="_blank" rel="noopener">厚生労働省</a>（労働保険の年度更新、雇用保険の手続き）</span><span>問い合わせ：代表 <span class="nw">03-5253-1111</span>、雇用保険コールセンター <span class="nw">0570-873-744</span>（<span class="nw">平日8:30〜17:15</span>）</span></li>
+<li><strong>経理・税金</strong><span><a href="https://www.nta.go.jp/" target="_blank" rel="noopener">国税庁</a>（源泉所得税、法定調書、申告）</span><span>問い合わせ：国税相談専用ダイヤル <span class="nw">0570-00-5901</span><span class="nw">（平日8:30〜17:00）</span></span></li>
+<li><strong>労働保険・雇用</strong><span><a href="https://www.mhlw.go.jp/" target="_blank" rel="noopener">厚生労働省</a>（労働保険の年度更新、雇用保険の手続き）</span><span>問い合わせ：代表 <span class="nw">03-5253-1111</span>、雇用保険コールセンター <span class="nw">0570-873-744</span><span class="nw">（平日8:30〜17:15）</span></span></li>
 <li><strong>健康保険</strong><span><a href="https://www.kyoukaikenpo.or.jp/" target="_blank" rel="noopener">協会けんぽ</a>（保険料率、任意継続、傷病手当金など）</span><span>問い合わせ：加入している都道府県支部へ<span class="nw">（平日8:30〜17:15）</span></span></li>
-<li><strong>年金</strong><span><a href="https://www.nenkin.go.jp/" target="_blank" rel="noopener">日本年金機構</a>（厚生年金・国民年金の手続き、算定基礎届）</span><span>問い合わせ：事業所・厚生年金加入者向け <span class="nw">0570-007-123</span>（<span class="nw">平日8:30〜19:00</span>）</span></li>
+<li><strong>年金</strong><span><a href="https://www.nenkin.go.jp/" target="_blank" rel="noopener">日本年金機構</a>（厚生年金・国民年金の手続き、算定基礎届）</span><span>問い合わせ：事業所・厚生年金加入者向け <span class="nw">0570-007-123</span><span class="nw">（平日8:30〜19:00）</span></span></li>
 <li><strong>住民税</strong><span>市区町村（給与支払報告書、特別徴収）</span><span>問い合わせ：従業員の住む市区町村の税務担当へ</span></li>
 <li><strong>登記</strong><span>法務局（役員変更など）</span><span>問い合わせ：会社の所在地を管轄する法務局へ</span></li>
 </ul>
@@ -691,6 +696,39 @@ async function copyFeedback(){
 <p data-analytics-note hidden>閲覧数とボタンの押された回数を数えるため、Google アナリティクスを使っています（入力した内容は送りません）。<a href="external.html">外部送信について</a></p>
 </footer>
 </main>
+<script>
+// 文節の区切りに <wbr> を入れる。文字は足さないので、コピーや出力の内容は変わらない
+(function(){
+ const main=document.querySelector('main');
+ const PUNCT='、。・／）」』：！？';
+ function canBreak(t,i){
+  const p=t[i-1],n=t[i];
+  if(PUNCT.includes(n))return false;
+  if(PUNCT.includes(p))return !(p==='・'&&/[0-9]/.test(n)&&/[0-9]/.test(t[i-2]||''));
+  if(n==='（'||n==='「')return true;
+  if(p==='を')return true;
+  if(!/[ぁ-ん]/.test(p)||!/[一-龠々ァ-ヶA-Za-z0-9]/.test(n))return false;
+  if(p==='お'||p==='ご')return false;
+  if((p==='か'&&(n==='月'||n==='所'))||(t.slice(i-2,i)==='あと'&&/[0-9]/.test(n)))return false;
+  return true;
+ }
+ function split(node){
+  if(node.parentElement.closest('script,style,select,option,textarea,svg'))return;
+  const t=node.textContent;
+  for(let i=t.length-1;i>0;i--){
+   if(!canBreak(t,i))continue;
+   const rest=node.splitText(i);node.parentNode.insertBefore(document.createElement('wbr'),rest);
+  }
+ }
+ function walk(root){
+  if(root.nodeType===3){split(root);return}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];while(w.nextNode())list.push(w.currentNode);list.forEach(split);
+ }
+ const watch=new MutationObserver(ms=>{watch.disconnect();ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.isConnected)walk(n)}));start()});
+ function start(){watch.observe(main,{childList:true,subtree:true})}
+ addEventListener('DOMContentLoaded',()=>{walk(main);start()});
+})();
+</script>
 <div id="printArea"></div>
 <script src="config.js"></script>
 <script>
