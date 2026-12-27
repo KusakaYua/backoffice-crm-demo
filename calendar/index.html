@@ -515,7 +515,17 @@ main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;m
 <p class="lead"><span class="ph">経理・労務・総務の</span><span class="ph">「うっかり忘れ」を防ぐ、</span><span class="ph">期限の一覧です。</span><br><span class="ph">決算月や締め日に</span><span class="ph">合わせて日付を直し、</span><span class="ph">自分のタスクも足せます。</span></p>
 <p>
 <div class="fine"><p><strong>現在無料・登録不要</strong></p></div></p></div>
-<div class="demo-note" id="demo-notice">期限は目安です。入力はこのブラウザにだけ保存します。<span id="demoConsultNote" hidden>「相談」は<strong>だれにも届きません</strong>。</span><span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。<a href="external.html">外部送信について</a></span></div>
+<div class="demo-note" id="demo-notice" hidden>期限は目安です。入力はこのブラウザにだけ保存します。<span id="demoConsultNote" hidden>「相談」は<strong>だれにも届きません</strong>。</span><span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。<a href="external.html">外部送信について</a></span></div>
+<div class="must"><strong>ご利用前にお読みください</strong><p class="asof">最終更新：2026年12月24日</p><ul><li><span class="ph">これは一般形の一覧で、</span><span class="ph">個別の税務・労務の判断を</span><span class="ph">するものではありません。</span></li><li><span class="ph">期限は会社の決算月・</span><span class="ph">従業員数・自治体・</span><span class="ph">特例の有無で変わります。</span><br><span class="ph">判断が必要なところは</span><span class="ph">税理士・社労士へ</span><span class="ph">確認してください。</span></li><li><span class="ph">入力した内容は</span><span class="ph">この端末のブラウザ内に保存され、</span><span class="ph">サーバーには送られません。</span></li><li><span class="ph">保存した内容は</span><span class="ph">消えることがあります。</span><br><span class="ph">変更したら</span><span class="ph">バックアップ出力（JSON）を</span><span class="ph">してください。</span><br><span class="ph">別の端末へ移すときも使います。</span></li><li><span class="ph">個人制作のため、</span><span class="ph">必ず一次情報を</span><span class="ph">ご確認ください。</span></li></ul><a class="srclink" href="#sources">一次情報へのリンクはこちら ↓</a></div>
+<div class="howtoBox"><strong>使い方</strong>
+<div class="steps">
+<div class="step"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>年間カレンダーで、自分の会社に関係する項目を確認します。行を開くと細かい手順が見えます。</p></div>
+<div class="step"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>詳細編集で、社内作業日・手順書の場所・関連リンク・備考を入れます。</p></div>
+<div class="step"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p>Excel出力で社内に共有するか、カレンダー出力（.ics）で普段のカレンダーに入れます。</p></div>
+</div>
+</div>
+
+<div class="card"><div class="chead"><strong>月ごとの締め切り数</strong><div class="seg" id="seg" role="group" aria-label="数える期限"><button type="button" data-m="pub">公的</button><button type="button" data-m="own">社内</button><button type="button" data-m="both" class="on">両方</button></div></div><label class="scale">グラフの上限 <select id="barMax"><option value="10">10件</option><option value="30">30件</option><option value="50">50件</option><option value="100">100件</option></select></label><div class="yearbar" id="yearbar"></div><div class="yearlabels" id="yearlabels"></div><small>棒を押すと、その月の期限が見られます。<br><span style="display:inline-block">毎月の締め切りは数えていません。</span></small></div>
 <h2>年間カレンダー</h2>
 <div class="card" id="profile">
 <strong>あなたの会社の条件</strong>
@@ -532,7 +542,6 @@ main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;m
 <button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button><button data-f="monthly">毎月</button>
 
 </div>
-<div class="printbtns"><button type="button" data-print="one" onclick="printList('one')">印刷・PDF（1枚版）</button><button type="button" data-print="detail" onclick="printList('detail')">印刷・PDF（詳しい版）</button></div>
 <div><button type="button" id="viewList" class="on" onclick="setView('list')">一覧</button><button type="button" id="viewCal" onclick="setView('cal')">カレンダー</button><button type="button" id="toggleAll" class="toggle-all" onclick="toggleAllRows()">全部開く ▼</button></div><div class="card" id="cal"></div><div class="card" id="calview" style="display:none"></div>
 <small>※期限は会社の決算月・従業員数・自治体・特例の有無で変わります。税務・労務の判断そのものは税理士・社労士へつなぐ前提で、ここは「忘れない・資料を揃える」まで。</small>
 
@@ -549,6 +558,8 @@ main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;m
 <p><button class="cta" onclick="addItem()">追加する</button>
 <button data-track="ics_export" onclick="exportIcs()">カレンダー出力（.ics）</button>
 <button data-track="excel_export" onclick="exportExcel()">Excel出力（社内作業表）</button>
+<button type="button" data-print="one" onclick="printList('one')">印刷・PDF（1枚版）</button>
+<button type="button" data-print="detail" onclick="printList('detail')">印刷・PDF（詳しい版）</button>
 <button onclick="exportJson()">バックアップ出力（JSON）</button>
 <label style="font-weight:400">復元 <input id="importFile" type="file" accept="application/json" style="width:auto;border:0;padding:0"></label></p>
 <small>正本の置き場所：基本項目はこのページの項目データ、入力・変更した内容はこのブラウザ内（localStorage）。パソコンやブラウザを変えると入力内容は移らないので、保管・移行は「バックアップ出力（JSON）」を正本として残してください。Excelは社内で見るための出力表で、この画面へは戻せません。</small>
@@ -618,16 +629,6 @@ async function copyFeedback(){
 <small style="display:block;margin-top:8px">※相談先のURLは公開時に設定します。</small>
 </div>
 
-<div class="card"><div class="chead"><strong>月ごとの締め切り数</strong><div class="seg" id="seg" role="group" aria-label="数える期限"><button type="button" data-m="pub">公的</button><button type="button" data-m="own">社内</button><button type="button" data-m="both" class="on">両方</button></div></div><label class="scale">グラフの上限 <select id="barMax"><option value="10">10件</option><option value="30">30件</option><option value="50">50件</option><option value="100">100件</option></select></label><div class="yearbar" id="yearbar"></div><div class="yearlabels" id="yearlabels"></div><small>棒を押すと、その月の期限が見られます。<br><span style="display:inline-block">毎月の締め切りは数えていません。</span></small></div>
-<div class="howtoBox"><strong>使い方</strong>
-<div class="steps">
-<div class="step"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>年間カレンダーで、自分の会社に関係する項目を確認します。行を開くと細かい手順が見えます。</p></div>
-<div class="step"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>詳細編集で、社内作業日・手順書の場所・関連リンク・備考を入れます。</p></div>
-<div class="step"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p>Excel出力で社内に共有するか、カレンダー出力（.ics）で普段のカレンダーに入れます。</p></div>
-</div>
-</div>
-
-<div class="must"><strong>ご利用前にお読みください</strong><p class="asof">最終更新：2026年12月24日</p><ul><li><span class="ph">これは一般形の一覧で、</span><span class="ph">個別の税務・労務の判断を</span><span class="ph">するものではありません。</span></li><li><span class="ph">期限は会社の決算月・</span><span class="ph">従業員数・自治体・</span><span class="ph">特例の有無で変わります。</span><br><span class="ph">判断が必要なところは</span><span class="ph">税理士・社労士へ</span><span class="ph">確認してください。</span></li><li><span class="ph">入力した内容は</span><span class="ph">この端末のブラウザ内に保存され、</span><span class="ph">サーバーには送られません。</span></li><li><span class="ph">保存した内容は</span><span class="ph">消えることがあります。</span><br><span class="ph">変更したら</span><span class="ph">バックアップ出力（JSON）を</span><span class="ph">してください。</span><br><span class="ph">別の端末へ移すときも使います。</span></li><li><span class="ph">個人制作のため、</span><span class="ph">必ず一次情報を</span><span class="ph">ご確認ください。</span></li></ul><a class="srclink" href="#sources">一次情報へのリンクはこちら ↓</a></div>
 <h2 id="sources">公式の情報源と問い合わせ先</h2>
 <div class="card">
 <p>期限や制度の最新情報は、公式ページで確認してください。分からないときの問い合わせ先も合わせて置きます。</p>
