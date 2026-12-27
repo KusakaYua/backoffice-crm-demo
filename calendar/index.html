@@ -543,6 +543,9 @@ main .howtoBox .step p{margin:0;font-size:14px;line-height:1.7}
  main .howtoBox .step b{font-size:14px;white-space:nowrap}
  main .howtoBox .step p{font-size:12.5px}
 }
+main .howtoBox a.step{position:relative;display:block;color:inherit;text-decoration:none}
+main .howtoBox a.step::after{content:"↓";position:absolute;top:10px;right:12px;font-weight:700;color:#1f4e8c}
+main .howtoBox a.step:hover,main .howtoBox a.step:focus-visible{border-color:#1f4e8c;box-shadow:0 0 0 1px #1f4e8c}
 </style></head><body><main>
 <nav aria-label="デモの順路" id="demoNav" hidden><ol class="flow" id="demoFlow">
 <li><a data-crm="/"><b>1</b>このデモについて</a></li>
@@ -560,14 +563,14 @@ main .howtoBox .step p{margin:0;font-size:14px;line-height:1.7}
 <p class="topnote">期限は目安です。<a href="#must">ご利用前の注意 ↓</a></p>
 <div class="howtoBox"><strong>使い方</strong>
 <div class="steps">
-<div class="step"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>年間カレンダー<br>一般的な法人に関係する<br>手続きや支払いを確認</p></div>
-<div class="step"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>詳細編集<br>社内の作業日・手順書の場所・<br>メモを記入等の編集</p></div>
-<div class="step"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p>出力して共有<br>Excel・PDF・カレンダー<br>（.ics）へ書き出し</p></div>
+<a class="step" href="#yearTitle"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>年間カレンダー<br>一般的な法人に関係する<br>手続きや支払いを確認</p></a>
+<a class="step" href="#viewList" onclick="setView('list')"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>詳細編集<br>社内の作業日・手順書の場所・<br>メモを記入等の編集</p></a>
+<a class="step" href="#outBtns"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p>出力して共有<br>Excel・PDF・カレンダー<br>（.ics）へ書き出し</p></a>
 </div>
 </div>
 
 <div class="card"><div class="chead"><strong>月ごとの締め切り数</strong><div class="seg" id="seg" role="group" aria-label="数える期限"><button type="button" data-m="pub">公的</button><button type="button" data-m="own">社内</button><button type="button" data-m="both" class="on">両方</button></div></div><label class="scale">グラフの上限 <select id="barMax"><option value="10">10件</option><option value="30">30件</option><option value="50">50件</option><option value="100">100件</option></select></label><div class="yearbar" id="yearbar"></div><div class="yearlabels" id="yearlabels"></div><small>棒を押すと、その月の期限が見られます。<br><span style="display:inline-block">毎月の締め切りは数えていません。</span></small></div>
-<h2>年間カレンダー</h2>
+<h2 id="yearTitle">年間カレンダー</h2>
 <div class="card" id="profile">
 <details id="pfBox"><summary><span id="pfLine"></span><span class="pfopen">条件を変える</span></summary>
 <div class="grid" style="margin-top:8px">
@@ -597,7 +600,7 @@ main .howtoBox .step p{margin:0;font-size:14px;line-height:1.7}
 <label>日付<input id="date" type="date"></label>
 <label>リンク（必要であれば）<input id="docUrl" placeholder="関連書類・保存場所のURL"></label>
 </div>
-<p><button class="cta" onclick="addItem()">追加する</button>
+<p id="outBtns"><button class="cta" onclick="addItem()">追加する</button>
 <button data-track="ics_export" onclick="exportIcs()">カレンダー出力（.ics）</button>
 <button data-track="excel_export" onclick="exportExcel()">Excel出力（社内作業表）</button>
 <button type="button" data-print="one" onclick="printList('one')">印刷・PDF（1枚版）</button>
