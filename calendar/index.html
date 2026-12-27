@@ -511,6 +511,28 @@ main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;m
 #pfBox .pfopen::before{content:"▸ "}
 #pfBox[open] .pfopen::before{content:"▾ "}
 @media(max-width:640px){#pfBox>summary{gap:6px 8px;font-size:14px}}
+
+/* W: 冒頭と使い方を、2026-12-16 版の見せ方にする。色はきせかえの変数を使う */
+main .intro{background:none;border:0;padding:0;margin:0 0 4px}
+main .intro h1{color:var(--ink,#14181f)}
+main .intro .sub{font-size:16px;font-weight:700;margin:0 0 12px;color:var(--ink,#14181f)}
+main .intro .lead{font-size:16px;margin:0 0 14px}
+main .intro .pills{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+main .intro .pills .pill{margin:0;background:var(--card,#fff);border:1px solid var(--line,#ccc);border-radius:999px;padding:2px 12px;font-size:12px;color:var(--ink,#14181f)}
+main .topnote{margin:10px 0 0;font-size:14px}
+main .topnote a{display:inline-block;padding:6px 4px;font-weight:700}
+main .must{scroll-margin-top:12px}
+main .howtoBox{background:var(--card,#fff);border:0;border-radius:14px;padding:18px;margin:12px 0 16px;box-shadow:0 1px 6px #0001}
+main .howtoBox>strong{padding:0;font-size:17px}
+main .howtoBox .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;border:0;margin:12px 0 0}
+main .howtoBox .step{display:block;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:14px}
+main .howtoBox .step .no{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:1px 12px;font-size:12px;margin:0}
+main .howtoBox .step .steprow{display:flex;align-items:center;gap:10px;margin:10px 0 6px}
+main .howtoBox .step svg{display:block;flex:none}
+main .howtoBox .step svg [stroke]{stroke:var(--accent)}
+main .howtoBox .step svg circle{fill:var(--accent)}
+main .howtoBox .step b{font-size:16px}
+main .howtoBox .step p{margin:0;font-size:14px;line-height:1.7}
 </style></head><body><main>
 <nav aria-label="デモの順路" id="demoNav" hidden><ol class="flow" id="demoFlow">
 <li><a data-crm="/"><b>1</b>このデモについて</a></li>
@@ -521,16 +543,16 @@ main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;m
 </ol></nav>
 
 <div class="intro"><div class="titlerow"><h1>バックオフィス期限カレンダー</h1><div class="skin"><button type="button" id="skinBtn" aria-label="きせかえ" aria-expanded="false" aria-controls="skinMenu">きせかえ ▾</button><div id="skinMenu" hidden><p>デフォルト</p><button type="button" data-skin="ai"><i style="background:#1f4e8c"></i>藍</button><button type="button" data-skin="fuji"><i style="background:#3a23b5"></i>藤紫</button><button type="button" data-skin="midori"><i style="background:#14543f"></i>深緑</button><button type="button" data-skin="sumi"><i style="background:#26282c"></i>墨</button><button type="button" data-skin="original"><i style="background:#f6f4ef;border:2px solid #234;box-sizing:border-box"></i>オリジナル</button><p>見分けやすい配色</p><button type="button" data-skin="cvd-gray"><i style="background:#44596b"></i>灰青</button><button type="button" data-skin="cvd-budou"><i style="background:#6a3d55"></i>葡萄</button><button type="button" data-skin="cvd-line"><i style="background:#3a4048"></i>白と線</button></div></div></div>
+<p class="sub">経理・労務・総務の期限一覧<span id="subCount"></span></p>
 <p class="lead"><span class="ph">経理・労務・総務の</span><span class="ph">「うっかり忘れ」を防ぐ、</span><span class="ph">期限の一覧です。</span><br><span class="ph">決算月や締め日に</span><span class="ph">合わせて日付を直し、</span><span class="ph">自分のタスクも足せます。</span></p>
-<p>
-<div class="fine"><p><strong>現在無料・登録不要</strong></p></div></p></div>
+<p class="pills"><span class="pill">登録不要</span><span class="pill">入力はブラウザ内保存</span><span class="pill">Excel出力</span><span class="pill">カレンダー出力（.ics）</span><span class="pill">PDF印刷</span></p></div>
 <div class="demo-note" id="demo-notice" hidden>期限は目安です。入力はこのブラウザにだけ保存します。<span id="demoConsultNote" hidden>「相談」は<strong>だれにも届きません</strong>。</span><span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。<a href="external.html">外部送信について</a></span></div>
-<div class="must"><strong>ご利用前にお読みください</strong><p class="asof">最終更新：2026年12月24日</p><ul><li><span class="ph">これは一般形の一覧で、</span><span class="ph">個別の税務・労務の判断を</span><span class="ph">するものではありません。</span></li><li><span class="ph">期限は会社の決算月・</span><span class="ph">従業員数・自治体・</span><span class="ph">特例の有無で変わります。</span><br><span class="ph">判断が必要なところは</span><span class="ph">税理士・社労士へ</span><span class="ph">確認してください。</span></li><li><span class="ph">入力した内容は</span><span class="ph">この端末のブラウザ内に保存され、</span><span class="ph">サーバーには送られません。</span></li><li><span class="ph">保存した内容は</span><span class="ph">消えることがあります。</span><br><span class="ph">変更したら</span><span class="ph">バックアップ出力（JSON）を</span><span class="ph">してください。</span><br><span class="ph">別の端末へ移すときも使います。</span></li><li><span class="ph">個人制作のため、</span><span class="ph">必ず一次情報を</span><span class="ph">ご確認ください。</span></li></ul><a class="srclink" href="#sources">一次情報へのリンクはこちら ↓</a></div>
+<p class="topnote">期限は目安です。<a href="#must">ご利用前の注意 ↓</a></p>
 <div class="howtoBox"><strong>使い方</strong>
 <div class="steps">
 <div class="step"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>年間カレンダーで、自分の会社に関係する項目を確認します。行を開くと細かい手順が見えます。</p></div>
 <div class="step"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>詳細編集で、社内作業日・手順書の場所・関連リンク・備考を入れます。</p></div>
-<div class="step"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p>Excel出力で社内に共有するか、カレンダー出力（.ics）で普段のカレンダーに入れます。</p></div>
+<div class="step"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p>Excel出力や印刷・PDFで社内に共有するか、カレンダー出力（.ics）で普段のカレンダーに入れます。</p></div>
 </div>
 </div>
 
@@ -639,6 +661,7 @@ async function copyFeedback(){
 <small style="display:block;margin-top:8px">※相談先のURLは公開時に設定します。</small>
 </div>
 
+<div class="must" id="must"><strong>ご利用前にお読みください</strong><p class="asof">最終更新：2026年12月24日</p><ul><li><span class="ph">これは一般形の一覧で、</span><span class="ph">個別の税務・労務の判断を</span><span class="ph">するものではありません。</span></li><li><span class="ph">期限は会社の決算月・</span><span class="ph">従業員数・自治体・</span><span class="ph">特例の有無で変わります。</span><br><span class="ph">判断が必要なところは</span><span class="ph">税理士・社労士へ</span><span class="ph">確認してください。</span></li><li><span class="ph">入力した内容は</span><span class="ph">この端末のブラウザ内に保存され、</span><span class="ph">サーバーには送られません。</span></li><li><span class="ph">保存した内容は</span><span class="ph">消えることがあります。</span><br><span class="ph">変更したら</span><span class="ph">バックアップ出力（JSON）を</span><span class="ph">してください。</span><br><span class="ph">別の端末へ移すときも使います。</span></li><li><span class="ph">個人制作のため、</span><span class="ph">必ず一次情報を</span><span class="ph">ご確認ください。</span></li></ul><a class="srclink" href="#sources">一次情報へのリンクはこちら ↓</a></div>
 <h2 id="sources">公式の情報源と問い合わせ先</h2>
 <div class="card">
 <p>期限や制度の最新情報は、公式ページで確認してください。分からないときの問い合わせ先も合わせて置きます。</p>
@@ -813,6 +836,7 @@ function renderSummary(){
  const n=b=>data.filter(i=>i.bucket===b).length;
  // 分母は、法人で対象になり得る件数（個人向けの項目は数えない）
  const total=DATA.items.filter(i=>i.bucket!=='excluded').length;
+ document.getElementById('subCount').textContent=`（全${total}項目）`;
  document.getElementById('summary').innerHTML=`全${total}件中 <b>${data.length}件</b> があなたの会社の対象です<small>（年間の期限 ${n('annual')}件・起きたら対応 ${n('event')}件・会社による ${n('check')}件）</small>`;
  const dated=data.map(i=>({i,x:nextDue(i)})).filter(o=>o.x).sort((a,b)=>a.x-b.x);
  const el=document.getElementById('nextDue');
