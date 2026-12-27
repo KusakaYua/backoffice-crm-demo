@@ -502,6 +502,15 @@ main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;m
  #printArea table.keep{break-inside:avoid}
  #printArea th,#printArea td:first-child{white-space:nowrap}
 }
+
+/* V: 会社の条件は折りたたんで1行にする */
+#pfBox{margin:0 0 8px}
+#pfBox>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-height:44px;font-weight:700;cursor:pointer;list-style:none}
+#pfBox>summary::-webkit-details-marker{display:none}
+#pfBox .pfopen{font-weight:400;text-decoration:underline;color:var(--accent,#16324f)}
+#pfBox .pfopen::before{content:"▸ "}
+#pfBox[open] .pfopen::before{content:"▾ "}
+@media(max-width:640px){#pfBox>summary{gap:6px 8px;font-size:14px}}
 </style></head><body><main>
 <nav aria-label="デモの順路" id="demoNav" hidden><ol class="flow" id="demoFlow">
 <li><a data-crm="/"><b>1</b>このデモについて</a></li>
@@ -528,12 +537,13 @@ main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;m
 <div class="card"><div class="chead"><strong>月ごとの締め切り数</strong><div class="seg" id="seg" role="group" aria-label="数える期限"><button type="button" data-m="pub">公的</button><button type="button" data-m="own">社内</button><button type="button" data-m="both" class="on">両方</button></div></div><label class="scale">グラフの上限 <select id="barMax"><option value="10">10件</option><option value="30">30件</option><option value="50">50件</option><option value="100">100件</option></select></label><div class="yearbar" id="yearbar"></div><div class="yearlabels" id="yearlabels"></div><small>棒を押すと、その月の期限が見られます。<br><span style="display:inline-block">毎月の締め切りは数えていません。</span></small></div>
 <h2>年間カレンダー</h2>
 <div class="card" id="profile">
-<strong>あなたの会社の条件</strong>
+<details id="pfBox"><summary><span id="pfLine"></span><span class="pfopen">条件を変える</span></summary>
 <div class="grid" style="margin-top:8px">
 <label>決算月<select id="pfFiscal"></select></label>
 <label>従業員数<select id="pfEmployees"></select></label>
 <label>源泉所得税の納期の特例<select id="pfSpecial"><option value="no">なし（毎月納付）</option><option value="yes">あり（年2回納付）</option></select></label>
 </div>
+</details>
 <div id="summary"></div>
 <div id="nextDue"></div>
 <small style="display:block;margin-top:8px">※目安は原則の日付で、土日祝の調整はしていません。「要確認」は条件で変わる項目です。</small>
@@ -797,6 +807,8 @@ function consultHtml(i){
 }
 function shownItems(){return allItems().filter(applies)}
 function renderSummary(){
+ // 折りたたんでいる時も、どの条件で出しているかは見せる
+ document.getElementById('pfLine').textContent=`${profile.fiscalMonth}月決算・${bandOf(profile.employees).label}・特例${profile.special?'あり':'なし'}`;
  const data=shownItems().filter(i=>i.bucket);
  const n=b=>data.filter(i=>i.bucket===b).length;
  // 分母は、法人で対象になり得る件数（個人向けの項目は数えない）

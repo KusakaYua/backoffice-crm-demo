@@ -37,6 +37,11 @@ const { chromium } = require('playwright');
   await page.evaluate(() => localStorage.clear());
   await page.goto(url);
   assert.ok(await page.locator('#demoNav').isVisible());
+  // 会社の条件は、最初は折りたたんで1行で見せる
+  assert.ok(await page.locator('#pfFiscal').isHidden());
+  assert.equal(await page.locator('#pfLine').textContent(), '3月決算・1〜9人・特例なし');
+  await page.click('#pfBox>summary');
+  assert.ok(await page.locator('#pfFiscal').isVisible());
 
   const set = async (fiscal, employees, special) => {
     await page.selectOption('#pfFiscal', String(fiscal));
