@@ -632,6 +632,11 @@ main .intro .facts{display:grid;grid-template-columns:max-content 1fr;margin:14p
 main .intro .facts dt,main .intro .facts dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line,#c5cbd2)}
 main .intro .facts dt{font-weight:700;padding-right:16px}
 main .intro .facts dd span{color:var(--ink,#14181f)}
+/* ご利用前の注意は冒頭の折りたたみ */
+main details.topnote{margin:12px 0 0;border:1px solid #b3261e!important;border-radius:2px;background:var(--card,#fff);padding:0 12px}
+main details.topnote>summary{font-weight:400;min-height:44px;padding:10px 0}
+main details.topnote>summary b{color:#b3261e}
+main details.topnote .must{border:0!important;box-shadow:none!important;background:none!important;padding:0 0 8px!important;margin:0}
 </style></head><body><main>
 <nav aria-label="デモの順路" id="demoNav" hidden><ol class="flow" id="demoFlow">
 <li><a data-crm="/"><b>1</b>このデモについて</a></li>
@@ -646,7 +651,9 @@ main .intro .facts dd span{color:var(--ink,#14181f)}
 <p class="lead"><span class="ph">経理・労務・総務の</span><span class="ph">「うっかり忘れ」を防ぐ、</span><span class="ph">期限の一覧</span><br><span class="ph">決算月や締め日に</span><span class="ph">合わせて日付を直し、</span><span class="ph">自分のタスクも足せます。</span></p>
 <dl class="facts"><dt>使い始め</dt><dd><span style="white-space:nowrap">登録不要／</span><span style="white-space:nowrap">入力はブラウザ内保存</span></dd><dt>書き出し</dt><dd><span style="white-space:nowrap">Excel出力／</span><span style="white-space:nowrap">カレンダー出力（.ics）／</span><span style="white-space:nowrap">PDF印刷</span></dd></dl></div>
 <div class="demo-note" id="demo-notice" hidden>期限は目安です。入力はこのブラウザにだけ保存します。<span id="demoConsultNote" hidden>「相談」は<strong>だれにも届きません</strong>。</span><span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。<a href="external.html">外部送信について</a></span></div>
-<p class="topnote">期限は目安です。<a href="#must">ご利用前の注意 ↓</a></p>
+<details class="topnote" id="must"><summary>期限は目安です｜<b>ご利用前の注意！</b></summary>
+<div class="must"><p class="asof">最終更新：2026年12月24日</p><ul><li><span class="ph">これは一般形の一覧で、</span><span class="ph">個別の税務・労務の判断を</span><span class="ph">するものではありません。</span></li><li><span class="ph">期限は会社の決算月・</span><span class="ph">従業員数・自治体・</span><span class="ph">特例の有無で変わります。</span><br><span class="ph">判断が必要なところは</span><span class="ph">税理士・社労士へ</span><span class="ph">確認してください。</span></li><li><span class="ph">入力した内容は</span><span class="ph">この端末のブラウザ内に保存され、</span><span class="ph">サーバーには送られません。</span></li><li><span class="ph">保存した内容は</span><span class="ph">消えることがあります。</span><br><span class="ph">変更したら</span><span class="ph">バックアップ出力（JSON）を</span><span class="ph">してください。</span><br><span class="ph">別の端末へ移すときも使います。</span></li><li><span class="ph">個人制作のため、</span><span class="ph">必ず一次情報を</span><span class="ph">ご確認ください。</span></li></ul><a class="srclink" href="#sources">一次情報へのリンクはこちら ↓</a></div>
+</details>
 <div class="howtoBox"><strong>使い方</strong>
 <div class="steps">
 <a class="step" href="#yearTitle"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>年間カレンダー<br>一般的な法人に関係する<br>手続きや支払いを確認</p></a>
@@ -760,7 +767,7 @@ async function copyFeedback(){
 <small style="display:block;margin-top:8px">※相談先のURLは公開時に設定します。</small>
 </div>
 
-<div class="must" id="must"><strong>ご利用前にお読みください</strong><p class="asof">最終更新：2026年12月24日</p><ul><li><span class="ph">これは一般形の一覧で、</span><span class="ph">個別の税務・労務の判断を</span><span class="ph">するものではありません。</span></li><li><span class="ph">期限は会社の決算月・</span><span class="ph">従業員数・自治体・</span><span class="ph">特例の有無で変わります。</span><br><span class="ph">判断が必要なところは</span><span class="ph">税理士・社労士へ</span><span class="ph">確認してください。</span></li><li><span class="ph">入力した内容は</span><span class="ph">この端末のブラウザ内に保存され、</span><span class="ph">サーバーには送られません。</span></li><li><span class="ph">保存した内容は</span><span class="ph">消えることがあります。</span><br><span class="ph">変更したら</span><span class="ph">バックアップ出力（JSON）を</span><span class="ph">してください。</span><br><span class="ph">別の端末へ移すときも使います。</span></li><li><span class="ph">個人制作のため、</span><span class="ph">必ず一次情報を</span><span class="ph">ご確認ください。</span></li></ul><a class="srclink" href="#sources">一次情報へのリンクはこちら ↓</a></div>
+
 <h2 id="sources">公式の情報源と問い合わせ先</h2>
 <div class="card">
 <p>期限や制度の最新情報は、公式ページで確認してください。分からないときの問い合わせ先も合わせて置きます。</p>
