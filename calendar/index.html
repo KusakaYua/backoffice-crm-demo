@@ -625,6 +625,8 @@ main #summary b{font-size:var(--fs-body)!important}
 :root:is([data-skin="ai"],:not([data-skin])) main .consult-btn{color:#1f4e8c;border-color:#1f4e8c;background:#fff}
 :root:is([data-skin="ai"],:not([data-skin])) .intro .fine{border-top-color:#c5cbd2}
 :root:is([data-skin="ai"],:not([data-skin])) .children .line>label,:root:is([data-skin="ai"],:not([data-skin])) .children .child label{color:#14181f!important}
+/* 冒頭の説明は左に太線（下の箱の並びと区別する） */
+main .intro .lead{border-left:4px solid var(--ink,#14181f);padding-left:12px}
 </style></head><body><main>
 <nav aria-label="デモの順路" id="demoNav" hidden><ol class="flow" id="demoFlow">
 <li><a data-crm="/"><b>1</b>このデモについて</a></li>
