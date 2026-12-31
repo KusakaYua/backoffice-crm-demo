@@ -47,14 +47,14 @@
 <div class="card" id="profile">
 <div id="nextDue"></div>
 <div id="summary"></div>
-<details id="pfBox"><summary><span>対象：<span id="pfLine"></span></span><span class="pfopen">変更</span></summary>
+<details id="pfBox"><summary><span id="pfLine"></span><span class="pfopen">変更</span></summary>
 <div class="grid" style="margin-top:8px">
 <label>決算月<select id="pfFiscal"></select></label>
 <label>従業員数<select id="pfEmployees"></select></label>
 <label>源泉所得税の納期の特例<select id="pfSpecial"><option value="no">なし（毎月納付）</option><option value="yes">あり（年2回納付）</option></select></label>
 </div>
 </details>
-<small style="display:block;margin-top:8px"><span id="dateNote"></span>Excel・PDFは「毎月末」などの決まりの言葉のままです。「要確認」は条件で変わる項目です。</small>
+<div id="dateGuide"><span class="cap">日付の見方</span><ul><li id="dateNote"></li><li>ExcelとPDFは「毎月末」などの決まりの言葉のまま</li><li>「要確認」は、条件で変わる項目</li></ul></div>
 </div>
 <div id="filters">
 <button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button><button data-f="monthly">毎月</button>
@@ -297,7 +297,7 @@ let dateMode='real';try{if(localStorage.getItem(DATE_MODE_KEY)==='rule')dateMode
 function shiftRule(i){return dateMode==='rule'?undefined:Object.keys(SHIFT).find(k=>SHIFT[k].includes(i.id))}
 function showDateMode(){
  document.getElementById('dateMode').checked=dateMode==='real';
- document.getElementById('dateNote').textContent=dateMode==='rule'?'※今は、土日祝などに当たる期限もずらさずに出しています。':`※土日祝などに当たる期限は、後ろにずらした日を出しています（祝日は${HOLIDAY_YEARS[HOLIDAY_YEARS.length-1]}年まで反映）。`;
+ document.getElementById('dateNote').textContent=dateMode==='rule'?'土日祝などに当たる期限も、ずらさず表示':`土日祝などに当たる期限は、後ろにずらして表示（祝日は${HOLIDAY_YEARS[HOLIDAY_YEARS.length-1]}年まで）`;
 }
 function setDateMode(v){dateMode=v;try{localStorage.setItem(DATE_MODE_KEY,v)}catch(e){}showDateMode();render();renderYearBar();if(viewMode==='cal')renderCal()}
 const HOLIDAY_YEARS=[2026,2027];
@@ -355,21 +355,21 @@ function consultHtml(i){
 function shownItems(){return allItems().filter(applies)}
 function renderSummary(){
  // 折りたたんでいる時も、どの条件で出しているかは見せる
- document.getElementById('pfLine').textContent=`${profile.fiscalMonth}月決算・${bandOf(profile.employees).label}・特例${profile.special?'あり':'なし'}`;
+ document.getElementById('pfLine').innerHTML=[`${profile.fiscalMonth}月決算`,bandOf(profile.employees).label,`特例${profile.special?'あり':'なし'}`].map(t=>`<span class="chip">${esc(t)}</span>`).join('');
  const data=shownItems().filter(i=>i.bucket);
   // 分母は、法人で対象になり得る件数（個人向けの項目は数えない）
  const total=DATA.items.filter(i=>i.bucket!=='excluded').length;
  document.getElementById('subCount').textContent=`（全${total}項目）`;
- document.getElementById('summary').innerHTML=`全${total}件中 <b>${data.length}件</b> があなたの会社の対象です`;
+ document.getElementById('summary').innerHTML=`<span class="cap">あなたの会社の対象</span><b>${data.length}件</b>（全${total}件中）`;
  const dated=data.map(i=>({i,o:dueDates(i)})).filter(o=>o.o).map(o=>({i:o.i,x:o.o.date,o:o.o})).sort((a,b)=>a.x-b.x);
  const el=document.getElementById('nextDue');
  if(!dated.length){el.textContent='';return}
  const first=dated[0].x,same=dated.filter(o=>+o.x===+first);
  // ずれた日があるときだけ、理由を次の行に出す
  const why=[...new Set(same.filter(o=>+o.o.date!==+o.o.raw).map(o=>`${mdText(o.o.raw)}が${closedReason(o.o.raw)}のため`))];
- if(same.some(o=>o.o.noHoliday))why.push('祝日未反映');
+ const reason=(why.length?`${why.join('、')}、この日になります`:'')+(same.some(o=>o.o.noHoliday)?'（祝日未反映）':'');
  const n=daysUntil(first);
- el.innerHTML=`<span class="nl">次の期日：<b>${first.getMonth()+1}月${first.getDate()}日（${'日月火水木金土'[first.getDay()]}）</b><span style="white-space:nowrap">【${n===0?'今日':n+'日後'}】</span></span>${why.length?`<span class="nw">${why.join('、')}</span>`:''}<span class="nt">${same.map(o=>esc(o.i.title)).join('、')}</span>`;
+ el.innerHTML=`<span class="nl"><span class="cap">次の期日</span><b>${mdText(first)}（${'日月火水木金土'[first.getDay()]}）</b><span class="after">${n===0?'今日':n+'日後'}</span></span><span class="nt">${same.map(o=>esc(o.i.title)).join('、')}</span>${reason?`<span class="nw">${reason}</span>`:''}`;
 }
 function setupProfile(){
  const f=document.getElementById('pfFiscal'),e=document.getElementById('pfEmployees'),p=document.getElementById('pfSpecial');

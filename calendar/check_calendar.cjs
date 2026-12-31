@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
   assert.ok(await page.locator('#demoNav').isVisible());
   // 会社の条件は、最初は折りたたんで1行で見せる
   assert.ok(await page.locator('#pfFiscal').isHidden());
-  assert.equal(await page.locator('#pfLine').textContent(), '3月決算・1〜9人・特例なし');
+  assert.equal(await page.locator('#pfLine').textContent(), '3月決算1〜9人特例なし'); // 条件は1つずつの札で並べる
   await page.click('#pfBox>summary');
   assert.ok(await page.locator('#pfFiscal').isVisible());
 
@@ -51,7 +51,7 @@ const { chromium } = require('playwright');
   const state = async () => {
     const summary = await page.textContent('#summary');
     const next = await page.textContent('#nextDue');
-    const count = Number(/全51件中 (\d+)件/.exec(summary)[1]);
+    const count = Number(/(\d+)件（全51件中）/.exec(summary)[1]);
     // 畳んであるグループも含めて数えるため、データの判定結果を直接読む
     const ids = await page.evaluate(() => shownItems().filter(i => i.bucket === 'annual').map(i => i.id));
     return { count, next, ids };
@@ -258,12 +258,12 @@ const { chromium } = require('playwright');
   assert.deepEqual(byMode, [['2026/12/31', [31], false], ['2027/1/4', [], true]]);
   // 上の「次の期日」は、日付・曜日・何日後の順。ずれたときだけ理由の行が出る
   await page.evaluate(() => { profile.fiscalMonth = 3; renderSummary(); });
-  assert.match(await page.textContent('#nextDue'), /次の期日：1月4日（月）【4日後】12月31日が年末年始のため/);
+  assert.match(await page.textContent('#nextDue'), /次の期日1月4日（月）4日後社会保険料.*12月31日が年末年始のため、この日になります/);
   // 各行は「○月○日が○曜日のため、次回○月○日」。「・」と「/」は使わない
   const row = await page.evaluate(() => dueHtml(defaults.find(i => i.id === 'd1')));
   assert.ok(row.includes('毎月10日（1月10日が日曜日のため、次回1月12日）'), row);
   await page.uncheck('#dateMode');
-  assert.match(await page.textContent('#nextDue'), /次の期日：12月31日（木）【今日】社会保険料/);
+  assert.match(await page.textContent('#nextDue'), /次の期日12月31日（木）今日社会保険料/);
   await page.reload();
   assert.equal(await page.isChecked('#dateMode'), false); // 外した状態を覚えている
   await page.check('#dateMode');

@@ -461,15 +461,28 @@ html:root body main .children .child.line>.dateinput{grid-column:2/-1;min-width:
 html:root body main .children .child.line.add>input:not(.dayinput){grid-column:1;width:100%!important;flex:none}
 html:root body main .children .child.line.add>button{margin:0;min-height:36px;padding:4px 10px;font-size:13px!important}
 html:root body main #detailPanel{border:0;border-left:4px solid var(--accent-dark,#163a6b);border-radius:0;box-shadow:none;margin:8px 0;scroll-margin-top:70px}
-/* 年間カレンダーの上の欄：次の期限を一番上に。条件は枠を付けず1行 */
-html:root body main #profile #nextDue{margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid var(--line,#c5cbd2)}
-html:root body main #profile #nextDue .nl,html:root body main #profile #nextDue .nw,html:root body main #profile #nextDue .nt{display:block}
-html:root body main #profile #nextDue .nw{font-size:14px!important}
-html:root body main #profile #nextDue .nl b{font-size:20px!important}
-html:root body main #profile #nextDue .nt{font-weight:700}
-html:root body main #profile #summary{margin:0}
-html:root body main #profile #pfBox{margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important}
-html:root body main #profile #pfBox>summary{padding:0;margin:0;min-height:36px;font-weight:400}
+/* 「期限の一覧」の上の欄：次の期日、対象の会社、日付の見方の3段 */
+html:root body main #profile .cap{font-size:13px!important;font-weight:700}
+html:root body main #profile #nextDue{margin:0;padding:0 0 12px;border-bottom:1px solid #9aa1ab}
+html:root body main #profile #nextDue .nl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;white-space:nowrap}
+html:root body main #profile #nextDue .nl b{font-size:24px!important}
+html:root body main #profile #nextDue .after{background:var(--accent-dark,#163a6b);color:#fff;font-size:14px!important;font-weight:700;border-radius:4px;padding:1px 8px}
+html:root body main #profile #nextDue .nt,html:root body main #profile #nextDue .nw{display:block}
+html:root body main #profile #nextDue .nt{font-weight:700;margin-top:4px}
+html:root body main #profile #nextDue .nw{font-size:13px!important;margin-top:4px}
+@media(max-width:400px){html:root body main #profile #nextDue .nl{gap:4px 6px} html:root body main #profile #nextDue .nl b{font-size:21px!important} html:root body main #profile #nextDue .after{padding:1px 6px;font-size:13px!important}}
+html:root body main #profile #summary{margin:0;padding-top:12px}
+html:root body main #profile #summary .cap{display:block}
+html:root body main #profile #summary b{font-size:22px!important;margin-right:2px}
+html:root body main #profile #pfBox{margin:0;padding:0 0 12px;border:0!important;border-bottom:1px solid #9aa1ab!important;border-radius:0;background:none!important;box-shadow:none!important}
+html:root body main #profile #pfBox>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0;margin:6px 0 0;min-height:36px;font-weight:400}
+html:root body main #profile #pfLine{display:flex;flex-wrap:wrap;gap:6px}
+html:root body main #profile #pfLine .chip{border:1px solid #6b7280;border-radius:4px;padding:2px 8px;font-size:13px!important}
+html:root body main #profile #pfBox .pfopen{margin-left:auto;border:1px solid var(--accent-dark,#163a6b);border-radius:4px;padding:6px 16px;font-weight:700;text-decoration:none}
+html:root body main #profile #pfBox .pfopen::before{content:none}
+html:root body main #profile #pfBox[open] .pfopen{background:var(--accent-dark,#163a6b);color:#fff!important}
+html:root body main #profile #dateGuide{padding-top:12px}
+html:root body main #profile #dateGuide ul{margin:4px 0 0;padding-left:1.2em;font-size:13px;line-height:1.8}
 html:root body main .calgrid .ev u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 /* 年間カレンダーの見出しの右に、日付の出し方のチェック */
 html:root body main .yearhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:24px 0 8px}
