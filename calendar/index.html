@@ -780,7 +780,8 @@ function xesc(s){return String(s??'').replace(/\u000B/g,'\n').replace(/[\u0000-\
 function colName(n){let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s}
 function excelSerial(ymd){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd||'');if(!m)return null;return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000)}
 function buildXlsx(rows){
- const widths=[38,10,16,16,16,28,34,30,34,16,8,16,16,30];
+ // 列の幅は、入っている文字が切れないように広げる（全角は約2、半角は約1。見出しは絞り込みの印の分を足す。上限70）
+ const widths=[38,10,16,16,16,28,34,30,34,16,8,16,16,30].map((base,ci)=>Math.max(base,Math.min(70,Math.ceil(Math.max(...rows.map((r,ri)=>[...String(r[ci]??'')].reduce((n,ch)=>n+(ch.charCodeAt(0)<256?1.2:2.2),ri===0?5:2)))))));
  const sheetRows=rows.map((r,ri)=>{
   const cells=r.map((c,ci)=>{
    const ref=colName(ci)+(ri+1);
