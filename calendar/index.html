@@ -482,10 +482,20 @@ function titleHtml(t){
  const m=/^(.+?)(（[^（）]*）)$/.exec(t||'');
  return m?`${esc(m[1])}<span class="paren">${esc(m[2])}</span>`:esc(t);
 }
+// 毎月の項目で公的な日が無いものは、入力した社内の作業日（1〜31か「末」）を日付として使う
+function monthlyOwnDay(i){
+ if(groupOf(i)!=='毎月'||isDay(dayLabelOf(i)))return '';
+ const v=String(storedDay(i.ownDate,i.ownDay)).trim();
+ if(v==='末'||v==='月末')return '月末';
+ const n=Number(v);return v&&Number.isInteger(n)&&n>=1&&n<=31?n+'日':'';
+}
+// 「毎月」の並び順。月末は31、日付が無いものは最後
+function monthlyOrder(i){const l=isDay(dayLabelOf(i))?dayLabelOf(i):monthlyOwnDay(i);return l==='月末'?31:parseInt(l)||99}
 function boxHtml(i){
  const l=dayLabelOf(i);
+ const own=monthlyOwnDay(i);
  const mine=i.group==='時期は会社による'&&i.ownDate;
- const chip=mine?`<span class="daychip mine">${Number(i.ownDate.slice(8,10))}日</span>`:isDay(l)?`<span class="daychip">${esc(l)}</span>`:'<span class="daychip empty">日付未定</span>';
+ const chip=own?`<span class="daychip mine">${own}</span>`:mine?`<span class="daychip mine">${Number(i.ownDate.slice(8,10))}日</span>`:isDay(l)?`<span class="daychip">${esc(l)}</span>`:'<span class="daychip empty">日付未定</span>';
  return `<span class="box"><span class="tag ${i.category}">${names[i.category]||'その他'}</span>${chip}</span>`;
 }
 function isMine(i){return !defaults.some(d=>d.id===i.id)}
@@ -531,6 +541,7 @@ function render(){
  let h='';
  for(const g of GROUP_ORDER){
   const items=shown.filter(i=>groupOf(i)===g);
+  if(g==='毎月')items.sort((a,b)=>monthlyOrder(a)-monthlyOrder(b));
   if(!items.length)continue;
   const closed=filter==='all'&&closedGroups.has(g);
   h+=`<section class="group"><div class="group-head" role="button" aria-expanded="${!closed}" onclick="toggleGroup('${esc(g)}')"><span class="${g==='時期は会社による'?'gsmall':''}">${esc(g)}<span class="gchev">${closed?'▸ 開く':'▾'}</span></span><small>${items.length}件</small></div>`;
@@ -556,7 +567,7 @@ function toggleSubtask(id,index){
  const wasOpen=document.getElementById('row-'+id)?.classList.contains('open');
  save();if(wasOpen)document.getElementById('row-'+id)?.classList.add('open');
 }
-function setOwnDay(id,value){const item=ensureCustom(id);item.ownDay=String(value||'').trim();item.ownDate='';save();document.getElementById('row-'+id)?.classList.add('open')}
+function setOwnDay(id,value){const item=ensureCustom(id);item.ownDay=String(value||'').trim();item.ownDate='';save();const row=document.getElementById('row-'+id);if(row){row.classList.add('open');row.scrollIntoView({block:'nearest'})}}
 function setSubtaskDay(id,index,value){const item=ensureCustom(id);item.subtasks=(item.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);if(item.subtasks[index]){item.subtasks[index].dueDay=String(value||'').trim();item.subtasks[index].due=''}save();document.getElementById('row-'+id)?.classList.add('open')}
 function addSubtask(id){
  const input=document.getElementById('subtask-'+id);
