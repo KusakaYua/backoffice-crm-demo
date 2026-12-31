@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>忘れないための年間カレンダー｜経理・労務・総務の期限一覧</title>
+<meta name="description" content="経理・労務・総務の年間期限52項目を一覧で確認。社内作業日・手順書の場所・関連リンク・備考を入れて、Excelの社内作業表とカレンダー（.ics）に出力できる無料ツール。入力はブラウザ内保存でサーバー送信なし。">
+<meta name="keywords" content="経理 期限一覧,労務 年間カレンダー,総務 期限,バックオフィス カレンダー,年末調整 期限,労働保険 年度更新,算定基礎届,償却資産申告">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="忘れないための年間カレンダー｜経理・労務・総務の期限一覧">
+<meta property="og:description" content="経理・労務・総務の年間期限52項目。社内作業日に直してExcel・カレンダー（.ics）へ出力できます。">
+<meta name="twitter:card" content="summary">
+<!-- 公開時に差し替え: canonical / og:url / og:image を公開URLに合わせる -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"忘れないための年間カレンダー","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"経理・労務・総務の年間期限を一覧で確認し、Excelとカレンダー（.ics）に出力できる無料ツール"}</script>
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f6f4ef;color:#222;line-height:1.6}
+main{max-width:880px;margin:auto;padding:24px 16px 64px}h1{font-size:26px;line-height:1.4}h2{margin-top:36px;font-size:20px;line-height:1.45;padding-top:2px;scroll-margin-top:16px}.lead,small{color:#555}
+.card{background:#fff;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 1px 6px #0001}
+button{border:1px solid #bbb;background:#fff;border-radius:999px;padding:7px 14px;margin:3px;cursor:pointer}button.on,.cta{background:#234;color:#fff;border-color:#234}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;color:#fff}.keiri{background:#2f6f5e}.roumu{background:#7a5aa6}.soumu{background:#b06a2c}.other{background:#666}
+.row{border-bottom:1px solid #eee}.head{display:flex;gap:8px;padding:11px 0;cursor:pointer;align-items:flex-start}.grow{flex:1;min-width:0}.chev{color:#777}
+.group-head{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 2px;padding:7px 10px;background:#234;color:#fff;border-radius:9px;font-weight:700;font-size:17px;line-height:1.4}
+.group-head:first-child{margin-top:0}.group-head small{color:#d7dee6;font-weight:400}
+.group-head{cursor:pointer}.group-head .gchev{font-weight:400;margin-left:8px}.period{font-size:13px;color:#555}.period.soon{color:#b06a2c;font-weight:700}.period.over{color:#b03a2e;font-weight:700}
+.daychip{display:inline-block;min-width:44px;text-align:center;font-size:12px;font-weight:700;border:1px solid #c9c2b2;background:#faf8f3;border-radius:999px;padding:1px 7px;margin-right:2px;vertical-align:1px}
+.dayinput{width:64px!important;display:inline-block!important;text-align:center;padding:7px 4px!important}
+.weekday{color:#555;font-size:13px;white-space:nowrap}.weekday.weekend{color:#b03a2e;font-weight:700}
+.children{display:none;margin:0 0 12px 8px;padding:10px 12px;background:#faf8f3;border-radius:10px}.row.open .children{display:block}
+.child{padding:5px 0;border-bottom:1px dashed #e5e0d5}.child:last-child{border-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}label{font-size:14px;font-weight:700}
+input,select,textarea{box-sizing:border-box;width:100%;padding:9px;margin-top:4px;border:1px solid #bbb;border-radius:8px;font:inherit}
+a{color:#175c9c}.empty{color:#777;padding:12px 0}
+#detailPanel{display:none;border:2px solid #234}
+.howto{margin:14px 0;padding-left:22px}.howto li{margin:4px 0}.ad{margin:28px 0;padding:18px;border:1px dashed #bbb;border-radius:14px;text-align:center;color:#777;background:#fff;font-size:13px}
+@media(max-width:640px){main{padding:16px 12px 48px}h1{font-size:22px}.children{margin-left:0}.card{padding:14px}button{padding:8px 12px}.dayinput{width:58px!important}}
+h1{overflow-wrap:anywhere;word-break:keep-all}.sub{font-size:15px;color:#444;margin-top:-6px}.pill{display:inline-block;background:#e8efe9;border:1px solid #c9d8cc;border-radius:999px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}.consult{border:2px solid #234}.consult a.cta{display:inline-block;text-decoration:none;border-radius:999px;padding:9px 18px;margin-top:6px}.ad small{display:block;margin-top:4px}footer{margin-top:40px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:16px}details{margin:8px 0}summary{cursor:pointer;font-weight:700}
+</style></head><body><main>
+<h1>忘れないための<br>年間カレンダー</h1>
+<p class="sub">経理・労務・総務の期限一覧（全52項目）</p>
+<p class="lead">小さな会社のバックオフィスが、期限を忘れないための一般形の一覧です。源泉所得税・住民税・社会保険・年末調整・労働保険年度更新・算定基礎届・償却資産申告など、毎月と年間の期限を月ごとに並べました。会社ごとの決算月や締め日に合わせて、社内の作業日に直して使ってください。</p>
+<p><span class="pill">無料</span><span class="pill">登録不要</span><span class="pill">入力はブラウザ内保存</span><span class="pill">Excel出力</span><span class="pill">カレンダー出力（.ics）</span></p>
+<div class="card">
+<strong>使い方</strong>
+<ol class="howto">
+<li>年間カレンダーで、自分の会社に関係する項目を確認する（行を開くと細かい手順が見えます。「時期は会社による」は最初は畳んであります）。</li>
+<li>詳細編集で、社内作業日（半角数字で「何日か」だけ）・手順書の場所・関連リンク・備考を入れる。</li>
+<li>Excel出力（社内作業表）で社内に共有するか、カレンダー出力（.ics）で普段のカレンダーに入れる。</li>
+</ol>
+<small>※これは一般形の一覧で、個別の税務・労務の判断をするものではありません。期限は会社の決算月・従業員数・自治体・特例の有無で変わります。判断が必要なところは税理士・社労士へ確認してください。入力した内容はこのブラウザ内に保存され、サーバーには送られません。保管・移行にはバックアップ出力（JSON）を使ってください。</small>
+</div>
+
+<h2>年間カレンダー</h2>
+<div id="filters">
+<button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button><button data-f="monthly">毎月</button>
+</div>
+<div class="card" id="cal"></div>
+<small>※期限は会社の決算月・従業員数・自治体・特例の有無で変わります。税務・労務の判断そのものは税理士・社労士へつなぐ前提で、ここは「忘れない・資料を揃える」まで。</small>
+
+<!-- 広告枠はここ1か所だけ。公開→審査→カテゴリ停止設定→この枠へ広告コード、の順。審査前は空のまま -->
+<div class="ad" aria-label="広告枠">広告枠（仮置き）<small>公開後に広告を入れる場合の位置です。現在は広告を表示していません。</small></div>
+
+<h2>期限を追加</h2>
+<div class="card">
+<div class="grid">
+<label>タイトル<input id="title" placeholder="例：支払調書の提出"></label>
+<label>期限<input id="date" type="date"></label>
+<label>リンク（必要であれば）<input id="docUrl" placeholder="関連書類・保存場所のURL"></label>
+</div>
+<p><button class="cta" onclick="addItem()">追加する</button>
+<button onclick="exportIcs()">カレンダー出力（.ics）</button>
+<button onclick="exportExcel()">Excel出力（社内作業表）</button>
+<button onclick="exportJson()">バックアップ出力（JSON）</button>
+<label style="font-weight:400">復元 <input id="importFile" type="file" accept="application/json" style="width:auto;border:0;padding:0"></label></p>
+<small>正本の置き場所：基本項目はこのHTMLファイル、入力・変更した内容はこのブラウザ内（localStorage）。パソコンやブラウザを変えると入力内容は移らないので、保管・移行は「バックアップ出力（JSON）」を正本として残してください。Excelは社内で見るための出力表で、この画面へは戻せません。</small>
+</div>
+
+<div class="card" id="detailPanel">
+<h2 style="margin-top:0">詳細編集</h2>
+<input type="hidden" id="editId">
+<div class="grid">
+<label>タイトル<input id="editTitle"></label>
+<label>いつから<input id="editStartDate" type="date"></label>
+<label>いつまで（作業・提出期限）<input id="editDate" type="date"></label>
+<label>制度の対象期間（いつから）<input id="editPeriodStart" type="date"></label>
+<label>制度の対象期間（いつまで）<input id="editPeriodEnd" type="date"></label>
+<label>社内作業開始日<input id="editPrepDate" type="date"></label>
+<label>分類<select id="editCategory"><option value="keiri">経理</option><option value="roumu">労務</option><option value="soumu">総務</option><option value="other">その他</option></select></label>
+<label>繰り返し<select id="editRepeat"><option value="none">なし</option><option value="monthly">毎月</option><option value="yearly">毎年</option></select></label>
+<label>関連リンク<input id="editDocUrl"></label>
+<label>手順書の場所<input id="editDocName"></label>
+</div>
+<label style="display:block;margin-top:12px">備考<textarea id="editMemo" rows="3"></textarea></label>
+<label style="display:block;margin-top:12px">子行（細かい手順、1行に1つ）<textarea id="editSubtasks" rows="5" placeholder="例：資料を揃える&#10;税理士に相談する&#10;申告書を確認する&#10;納付する"></textarea></label>
+<p><button class="cta" onclick="saveDetail()">保存する</button><button onclick="closeDetail()">閉じる</button><button onclick="deleteEditing()">削除する</button></p>
+</div>
+<h2>間違い・不足の指摘</h2>
+<div class="card">
+<p>期限の間違い、古い制度、足りない項目があれば教えてください。項目名と、できれば根拠になる公式ページを添えてもらえると直しやすいです。</p>
+<form id="feedbackForm">
+<label>項目名<input id="fbItem" placeholder="例：源泉所得税の納付"></label>
+<label>指摘内容<textarea id="fbBody" rows="4" placeholder="例：期限が違う／制度が変わっている／この項目が足りない"></textarea></label>
+<label>根拠URL（任意）<input id="fbUrl" placeholder="公式ページのURL"></label>
+<label>連絡先（任意）<input id="fbContact" placeholder="返信が必要な場合だけ"></label>
+<p>
+<button class="cta" type="button" onclick="sendFeedbackMail()">メールで送る</button>
+<button type="button" onclick="copyFeedback()">内容をコピーしてXで送る</button>
+</p>
+</form>
+<small style="display:block;margin-top:8px">※個別の税務・労務相談ではなく、この一覧の修正指摘を受け付ける窓口です。送信先メールは公開時に確定します。</small>
+<script>
+function feedbackText(){
+  const item=document.getElementById('fbItem').value.trim();
+  const body=document.getElementById('fbBody').value.trim();
+  const url=document.getElementById('fbUrl').value.trim();
+  const contact=document.getElementById('fbContact').value.trim();
+  return ['バックオフィスカレンダー指摘','項目名：'+item,'指摘内容：'+body,'根拠URL：'+url,'連絡先：'+contact].join('\n');
+}
+function sendFeedbackMail(){
+  const subject=encodeURIComponent('バックオフィスカレンダー指摘');
+  const body=encodeURIComponent(feedbackText());
+  location.href='mailto:feedback@justanap.com?subject='+subject+'&body='+body;
+}
+async function copyFeedback(){
+  await navigator.clipboard.writeText(feedbackText());
+  window.open('https://x.com/Justanap_wt','_blank','noopener');
+  alert('指摘内容をコピーしました。Xの投稿またはDMに貼ってください。');
+}
+</script>
+</div>
+
+<h2>期限の整理で困ったら</h2>
+<div class="card consult">
+<p>この一覧で「自社の場合はいつが期限か」「資料をどう揃えるか」が分からないときは、期限と資料の整理から相談できます。税務・労務の判断そのものは税理士・社労士へつなぎます。</p>
+<!-- 相談入口: 公開時に href を相談フォーム等のURLへ差し替える。未決定の間はリンク先なし -->
+<a class="cta" href="#" aria-disabled="true" onclick="return false">相談入口（準備中）</a>
+<small style="display:block;margin-top:8px">※相談先のURLは公開時に設定します。</small>
+</div>
+
+<h2>よくある質問</h2>
+<div class="card">
+<details><summary>入力した内容はどこに保存されますか？</summary><p>このブラウザ内（localStorage）に保存され、サーバーには送られません。パソコンやブラウザを変えると移らないので、バックアップ出力（JSON）を保管してください。</p></details>
+<details><summary>期限はそのまま使えますか？</summary><p>一般形の一覧です。決算月・従業員数・自治体・特例の有無で変わるため、自社の条件に合わせて社内作業日を入れてください。個別の税務・労務判断は税理士・社労士へ確認してください。</p></details>
+<details><summary>Excelやカレンダーへ出せますか？</summary><p>Excel出力（社内作業表）とカレンダー出力（.ics）があります。カレンダー出力は、日付が決まっている項目だけが入ります。時期が会社による項目は、詳細編集で自社の日付を入れると出力できます。</p></details>
+<details><summary>項目は追加できますか？</summary><p>「期限を追加」から自社だけの期限を足せます。詳細編集で手順・関連リンク・備考も入れられます。</p></details>
+</div>
+
+<footer>
+<p>忘れないための年間カレンダー（経理・労務・総務の期限一覧）／最終更新：2026-12-16</p>
+<p>このページは一般的な情報提供を目的としたもので、税務・労務の個別判断を提供するものではありません。制度・期限は改正されることがあります。最新の内容は国税庁・厚生労働省・自治体等の公式情報で確認してください。</p>
+<p>入力データはブラウザ内にのみ保存され、外部へ送信されません。広告を掲載する場合は、このページ内に表示されます。</p>
+</footer>
+</main>
+<script>
+const KEY='backoffice-calendar-selfuse-v06';
+const defaults=[
+{id:'d1',group:'毎月',day:'10日',when:'毎月10日',title:'源泉所得税の納付（納期の特例なら 7/10・1/20）',category:'keiri',monthly:true,subtasks:['給与・報酬の源泉額を確認','納付書またはe-Taxで納付']},
+{id:'d2',group:'毎月',day:'10日',when:'毎月10日',title:'住民税 特別徴収の納付',category:'keiri',monthly:true,subtasks:['特別徴収税額を確認','納付']},
+{id:'d3',group:'毎月',day:'月末',when:'毎月末',title:'社会保険料の納付（翌月末が納付期限）',category:'roumu',monthly:true,subtasks:['納付額を確認','納付（口座振替の場合は残高確認）']},
+{id:'d4',group:'毎月',day:'',when:'毎月',title:'給与計算・勤怠締め・残業時間の確認',category:'roumu',monthly:true,subtasks:['勤怠を締める','残業時間を確認','給与計算','明細を配る']},
+{id:'d5',group:'毎月',day:'',when:'毎月',title:'請求書発行・入金消込・未入金チェック',category:'keiri',monthly:true,subtasks:['請求書を発行','入金を消し込む','未入金を確認']},
+{id:'d6',group:'毎月',day:'',when:'毎月',title:'領収書・レシートの回収と月次締め',category:'keiri',monthly:true,subtasks:['領収書を回収','仕訳入力','月次を締める']},
+{id:'d7',group:'毎月',day:'',when:'毎月',title:'備品・契約更新・車検/保険満期の棚卸し',category:'soumu',monthly:true,subtasks:['満期が近い契約を確認']},
+{id:'d8',group:'1月',day:'31日',when:'種類により期限が違う（報酬等は翌年1月31日）',title:'法定調書（支払調書等）',category:'keiri',subtasks:['支払先ごとの年間支払額を集計','支払調書を作成','配当等は支払確定・支払から1か月以内など種類ごとの期限を確認','提出']},
+{id:'d9',group:'1月',day:'20日',when:'1月20日',title:'源泉所得税 納期特例分（7〜12月分）',category:'keiri',subtasks:['対象期間の源泉額を確認','納付']},
+{id:'d10',group:'2月',day:'2〜3月',when:'2〜3月',title:'個人の確定申告（3/15）／消費税申告（3/31）',category:'keiri',subtasks:['資料を揃える','税理士に相談する','申告書を確認する','納付する']},
+{id:'d11',group:'4月',day:'',when:'4月',title:'入退社手続き・雇用保険/社会保険の資格取得喪失',category:'roumu',subtasks:['入社書類を回収','社会保険 資格取得届（5日以内）','雇用保険 資格取得届（翌月10日まで）','退社時 社会保険 喪失届（5日以内）','退社時 雇用保険 喪失届（10日以内）']},
+{id:'d12',group:'5月',day:'5月末',when:'5月',title:'自動車税の納付',category:'soumu',subtasks:['納税通知書を確認','納付']},
+{id:'d13',group:'6月',day:'6〜7月',when:'6〜7月',title:'労働保険 年度更新（6/1〜7/10）',category:'roumu',subtasks:['賃金総額を集計','申告書を作成','納付']},
+{id:'d14',group:'7月',day:'10日',when:'7月10日',title:'算定基礎届／源泉 納期特例分（1〜6月分）',category:'roumu',subtasks:['4〜6月の報酬を確認','算定基礎届を提出','源泉を納付']},
+{id:'d15',group:'7月',day:'7月・11月',when:'7月・11月',title:'個人の所得税 予定納税（該当者のみ）',category:'keiri',subtasks:['通知額を確認','納付']},
+{id:'d16',group:'時期は会社による',day:'年1回',when:'年1回',title:'健康診断（常時使用する労働者）',category:'roumu',subtasks:['日程を決める','受診案内','結果を保管']},
+{id:'d17',group:'時期は会社による',day:'年1回',when:'年1回',title:'36協定の更新・届出（残業がある場合）',category:'roumu',subtasks:['協定内容を確認','届出']},
+{id:'d18',group:'時期は会社による',day:'年1回',when:'年1回',title:'ストレスチェック（労働者50人以上の事業場）',category:'roumu',subtasks:['実施時期を決める','結果を保管']},
+{id:'d19',group:'時期は会社による',day:'決算後2か月',when:'決算後2か月',title:'法人税・消費税等の申告納付（決算月で変動）',category:'keiri',subtasks:['資料を揃える','税理士に相談する','申告書を確認する','納付する']},
+{id:'d20',group:'時期は会社による',day:'随時',when:'随時',title:'月額変更届（固定給が大きく変わったとき）',category:'roumu',subtasks:['変更内容を確認','届出']},
+{id:'d21',group:'時期は会社による',day:'随時',when:'随時',title:'契約書・賃貸・保険・リースの満了確認',category:'soumu',subtasks:['満了日を一覧で確認','更新・解約を判断']},
+{id:'d22',group:'12月',day:'',when:'12月〜1月',title:'年末調整（給与の天引き精算）',category:'roumu',subtasks:['10月頃から申告書を配る','扶養控除等申告書を回収','保険料控除証明書を回収','税額を計算して給与で精算','源泉徴収票を作成']},
+{id:'d23',group:'1月',day:'31日',when:'1月31日',title:'給与支払報告書の提出',category:'keiri',subtasks:['1月1日現在の給与受給者分を作成','提出先の市区町村を確認','1月31日までに提出']},
+{id:'d24',group:'1月',day:'31日',when:'1月31日',title:'償却資産申告',category:'keiri',subtasks:['1月1日現在所有の償却資産を確認','資産の所在地の市区町村へ申告','1月31日までに提出']},
+{id:'d25',group:'時期は会社による',day:'5日以内',when:'賞与支給日から5日以内',title:'賞与支払届（賞与を支給したとき）',category:'roumu',subtasks:['被保険者賞与支払届を作成','支給日から5日以内に提出','予定月に支給しなかった場合は賞与不支給報告書']},
+{id:'d26',group:'10月',day:'31日',when:'10月31日',title:'労働保険料 分割納付 第2期（分割納付の場合）',category:'roumu',subtasks:['分割納付の対象か確認','第2期分を納付','事務組合委託の場合は11月14日']},
+{id:'d27',group:'1月',day:'31日',when:'1月31日',title:'労働保険料 分割納付 第3期（分割納付の場合）',category:'roumu',subtasks:['分割納付の対象か確認','第3期分を納付','事務組合委託の場合は2月14日']},
+{id:'d28',group:'5月',day:'',when:'5月通知・6月給与から変更',title:'住民税 特別徴収税額の変更確認',category:'keiri',subtasks:['5月31日までに届く決定通知を確認','従業員へ通知書を渡す','6月給与から翌年5月まで新税額で天引き']},
+{id:'d29',group:'3月',day:'',when:'3月分から（4月納付分）',title:'健康保険・介護保険料率の変更確認',category:'roumu',subtasks:['加入先・都道府県の料率を確認','給与計算の設定を変更','3月分（4月納付分）から適用']},
+{id:'d30',group:'4月',day:'1日',when:'4月1日から',title:'雇用保険料率の変更確認',category:'roumu',subtasks:['事業の種類ごとの料率を確認','給与計算の設定を変更','4月1日から翌年3月31日までの料率を確認']},
+{id:'d31',group:'9月',day:'',when:'9月分から適用',title:'定時改定による社会保険料の変更確認',category:'roumu',subtasks:['算定基礎届で決まった標準報酬月額を確認','9月分から翌年8月分まで適用','給与からの控除月は会社の支払日に合わせて確認']},
+{id:'d32',group:'10月',day:'',when:'都道府県の発効日前',title:'最低賃金の確認（発効日は都道府県で違う）',category:'roumu',subtasks:['事業場のある都道府県の最低賃金額を確認','発効日を確認','時給・月給換算が下回らないか確認']},
+{id:'d33',group:'時期は会社による',day:'',when:'中間申告対象期間の末日の翌日から2か月以内',title:'消費税の中間申告（該当する場合）',category:'keiri',subtasks:['前課税期間の消費税額で要否と回数を確認','中間申告書を作成','対象期間の末日の翌日から2か月以内に申告・納付']},
+{id:'d34',group:'時期は会社による',day:'',when:'事業年度開始後6か月を経過した日から2か月以内',title:'法人税の中間申告（該当する場合）',category:'keiri',subtasks:['事業年度が6か月超か確認','予定申告か仮決算か決める','6か月を経過した日から2か月以内に申告・納付']},
+{id:'d35',group:'時期は会社による',day:'',when:'決算後、確定申告期限までに',title:'決算整理仕訳・決算書作成',category:'keiri',subtasks:['決算整理仕訳を入れる','貸借対照表・損益計算書を作成','株主総会等の承認と確定申告に間に合わせる']},
+{id:'d36',group:'時期は会社による',day:'',when:'事業年度終了後、定款の定めに従って',title:'定時株主総会',category:'soumu',subtasks:['定款の基準日・開催時期を確認','決算書類を承認','議事録を作成・保管']},
+{id:'d37',group:'時期は会社による',day:'',when:'決算日時点',title:'実地棚卸',category:'keiri',subtasks:['決算日時点の在庫を種類・品質・型番ごとに数える','棚卸表を作成','帳簿残高と差異を確認']},
+{id:'d38',group:'時期は会社による',day:'2週間以内',when:'登記の事由から2週間以内',title:'役員変更登記（任期満了・重任・就任・退任）',category:'soumu',subtasks:['取締役の任期は原則2年、譲渡制限会社は定款で最長10年','同じ人の再任（重任）でも登記が必要','事由発生から2週間以内に本店所在地で登記']},
+{id:'d39',group:'時期は会社による',day:'2週間以内',when:'住所変更から2週間以内',title:'代表取締役の住所変更登記',category:'soumu',subtasks:['変更後の住所で申請書を作成','変更から2週間以内に登記']},
+{id:'d40',group:'時期は会社による',day:'2週間以内',when:'移転日から2週間以内',title:'本店移転登記',category:'soumu',subtasks:['管轄内か管轄外か確認','管轄外は旧・新所在地の登記を同時に申請','移転日から2週間以内に登記']},
+{id:'d41',group:'時期は会社による',day:'2週間以内',when:'変更から2週間以内',title:'商号・目的の変更登記',category:'soumu',subtasks:['株主総会で定款変更を決議','変更から2週間以内に登記']},
+{id:'d42',group:'時期は会社による',day:'2週間以内',when:'変更から2週間以内',title:'資本金の額の変更登記（増資・減資）',category:'soumu',subtasks:['募集株式発行・減資など手続きの種類を確認','資本金の額の計上に関する証明書等を準備','変更から2週間以内に登記']},
+{id:'d43',group:'時期は会社による',day:'',when:'最後の登記から12年経過前',title:'みなし解散の確認（休眠会社）',category:'soumu',subtasks:['最後の登記から12年経っていないか確認','必要な変更登記をする','事業を廃止していない旨の届出も選択肢']},
+{id:'d44',group:'時期は会社による',day:'',when:'納税通知書の各納期（原則年4回）',title:'固定資産税・都市計画税の納付',category:'keiri',subtasks:['納税通知書の納期・金額を確認','原則年4回の納期ごとに納付','納期は自治体の条例で決まる']},
+{id:'d45',group:'7月',day:'15日',when:'6月1日現在の状況を7月15日まで（対象事業主）',title:'高年齢者・障害者雇用状況等報告',category:'roumu',subtasks:['対象事業主か確認','6月1日現在の雇用状況を集計','本社で取りまとめてハローワークへ提出']},
+{id:'d46',group:'時期は会社による',day:'',when:'リストが届いたら案内の提出期限まで',title:'被扶養者資格の再確認（被扶養者状況リスト）',category:'roumu',subtasks:['リストが届いたら被保険者に確認','資格を失った人がいれば異動手続き','該当なしでもリストを提出']},
+{id:'d47',group:'時期は会社による',day:'',when:'休業4日以上は遅滞なく／4日未満は四半期ごとに翌月末',title:'労働者死傷病報告',category:'roumu',subtasks:['休業日数を確認','4日以上は遅滞なく労働基準監督署へ','4日未満は四半期分を翌月末までに提出']},
+{id:'d48',group:'時期は会社による',day:'',when:'常時10人以上になったとき・作成／変更したとき',title:'就業規則の作成・変更届出',category:'roumu',subtasks:['事業場ごとに常時10人以上か確認','過半数代表等の意見書を添付','労働基準監督署へ届出・従業員へ周知']},
+{id:'d49',group:'時期は会社による',day:'',when:'機器点検6か月・総合点検1年／報告は用途により1年または3年',title:'消防用設備等の点検・報告（建物の管理権限がある場合）',category:'soumu',subtasks:['建物の所有・管理・賃貸条件で担当を確認','機器点検は6か月に1回、総合点検は1年に1回','特定防火対象物は年1回、その他は3年に1回報告']},
+{id:'d50',group:'時期は会社による',day:'',when:'付与日（基準日）から1年以内',title:'年次有給休暇5日取得義務の確認',category:'roumu',subtasks:['10日以上付与された労働者を抽出','基準日から1年以内に5日取得できているか確認','年次有給休暇管理簿を作成し3年間保存']},
+{id:'d51',group:'4月',day:'',when:'4月1日〜5月15日（常用雇用100人超）',title:'障害者雇用納付金の申告（100人超の場合）',category:'roumu',subtasks:['常用雇用労働者が100人を超えるか確認','4月1日から5月15日までに申告','土日祝で期間が変わる年があるので案内を確認']},
+{id:'d52',group:'時期は会社による',day:'',when:'適用したい課税期間の初日の前日まで',title:'消費税 課税事業者・簡易課税の選択届出の要否確認',category:'keiri',subtasks:['課税事業者選択・簡易課税選択の要否を決める','適用したい課税期間の初日の前日までに提出','初日の前日が休日でも期限は延びない']}
+];
+let custom=JSON.parse(localStorage.getItem(KEY)||'[]');
+let filter='all';
+const closedGroups=new Set(['時期は会社による']);
+const names={keiri:'経理',roumu:'労務',soumu:'総務',other:'その他'};
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function allItems(){const m={};defaults.forEach(i=>m[i.id]={...i});custom.forEach(i=>m[i.id]={...(m[i.id]||{}),...i});return Object.values(m)}
+function save(){localStorage.setItem(KEY,JSON.stringify(custom));render()}
+const GROUP_ORDER=['毎月','1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月','時期は会社による','その他'];
+function groupOf(i){
+ if(i.group)return i.group;
+ if(i.monthly||i.repeat==='monthly')return '毎月';
+ const m=/^\d{4}-(\d{2})-\d{2}$/.exec(i.date||'');
+ if(m)return Number(m[1])+'月';
+ return 'その他';
+}
+function dayLabelOf(i){
+ if(i.day)return i.day;
+ const m=/^\d{4}-\d{2}-(\d{2})$/.exec(i.date||'');
+ return m?Number(m[1])+'日':'';
+}
+// 入力された「日」(1〜31 or 末)について、次に来る該当日の曜日を出す。
+// 毎月なら今月（過ぎていれば来月）、○月なら次のその月。時期不定は来月で仮表示。
+function nextWeekdayLabel(i,dayValue){
+ const v=String(dayValue||'').trim();
+ if(!v)return '';
+ const isEnd=(v==='末'||v==='月末');
+ const day=isEnd?null:Number(v);
+ if(!isEnd&&(!Number.isInteger(day)||day<1||day>31))return '1〜31か「末」で入れてください';
+ const now=new Date();const g=groupOf(i);
+ let year=now.getFullYear(),month=now.getMonth();
+ const gm=/^(\d{1,2})月$/.exec(g);
+ if(gm){month=Number(gm[1])-1;if(month<now.getMonth())year++;}
+ const make=(y,m)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,isEnd?last:Math.min(day,last))};
+ let d=make(year,month);
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(d<today){if(gm){d=make(year+1,month)}else{d=make(year,month+1)}}
+ const wd='日月火水木金土'[d.getDay()];
+ const weekend=(d.getDay()===0||d.getDay()===6);
+ return `<span class="weekday${weekend?' weekend':''}">次回 ${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${wd}）${weekend?' ※土日':''}</span>`;
+}
+function storedDay(fullDate,dayValue){
+ if(dayValue)return dayValue;
+ const m=/^\d{4}-\d{2}-(\d{2})$/.exec(fullDate||'');
+ return m?String(Number(m[1])):'';
+}
+function dayInputHtml(i,value,onchange,aria,setEnd){
+ return `<input class="dayinput" type="text" inputmode="numeric" maxlength="2" placeholder="日" aria-label="${aria}（半角数字、月末は末ボタン）" value="${esc(value)}" onclick="event.stopPropagation()" onchange="${onchange}"> 日 <button type="button" onclick="event.stopPropagation();${setEnd}">末</button> ${nextWeekdayLabel(i,value)}`;
+}
+function dueText(i,fullDate,dayValue){
+ const v=storedDay(fullDate,dayValue);
+ if(!v)return '';
+ const g=groupOf(i);
+ const day=(v==='末'||v==='月末')?'月末':v+'日';
+ return (g==='毎月'?'毎月':g==='時期は会社による'||g==='その他'?'':g)+day;
+}
+function periodHtml(i){
+ if(!i.periodStart&&!i.periodEnd)return '';
+ const label=`対象期間：${i.periodStart||'—'}〜${i.periodEnd||'—'}`;
+ if(!i.periodEnd)return `<div class="period">${esc(label)}</div>`;
+ const end=new Date(i.periodEnd+'T00:00:00');const today=new Date();today.setHours(0,0,0,0);
+ const days=Math.round((end-today)/86400000);
+ if(days<0)return `<div class="period over">${esc(label)}（過ぎています）</div>`;
+ if(days<=90)return `<div class="period soon">${esc(label)}（あと${days}日）</div>`;
+ return `<div class="period">${esc(label)}</div>`;
+}
+function childHtml(i){
+ const subs=(i.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
+ let h=`<div class="child"><b>社内作業日</b> ${dayInputHtml(i,storedDay(i.ownDate,i.ownDay),`setOwnDay('${i.id}',this.value)`,'社内作業日',`setOwnDay('${i.id}','末')`)} <small>公的期限：${esc(i.when||i.date||'未設定')}</small></div>`;
+ h+=subs.map((t,index)=>`<div class="child"><label style="font-weight:400"><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="toggleSubtask('${i.id}',${index})"> ${esc(t.text)}</label> ${dayInputHtml(i,storedDay(t.due,t.dueDay),`setSubtaskDay('${i.id}',${index},this.value)`,'サブタスクの作業日',`setSubtaskDay('${i.id}',${index},'末')`)}</div>`).join('');
+ if(i.startDate)h+=`<div class="child">いつから：${esc(i.startDate)}</div>`;
+ if(i.periodStart||i.periodEnd)h+=`<div class="child">${periodHtml(i)}</div>`;
+ if(i.prepDate)h+=`<div class="child">社内作業開始日：${esc(i.prepDate)}</div>`;
+ if(i.memo)h+=`<div class="child">${esc(i.memo)}</div>`;
+ if(i.docName)h+=`<div class="child">書類：${esc(i.docName)}</div>`;
+ if(i.docUrl)h+=`<div class="child"><a href="${esc(i.docUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">関連書類を開く</a></div>`;
+ h+=`<div class="child"><input id="subtask-${i.id}" placeholder="サブタスクを追加" style="width:min(300px,52%);display:inline-block" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtask('${i.id}')}"> <input id="subtask-due-${i.id}" class="dayinput" type="text" inputmode="numeric" maxlength="2" placeholder="日" aria-label="追加するサブタスクの作業日（半角数字、月末は末）" onclick="event.stopPropagation()"> 日 <button onclick="event.stopPropagation();addSubtask('${i.id}')">サブタスク追加</button></div>`;
+ h+=`<div class="child"><button onclick="event.stopPropagation();openDetail('${i.id}')">詳細編集</button></div>`;
+ return h;
+}
+function render(){
+ const shown=allItems().filter(i=>filter==='all'||i.category===filter||(filter==='monthly'&&groupOf(i)==='毎月'));
+ if(!shown.length){document.getElementById('cal').innerHTML='<div class="empty">該当する期限がありません。</div>';return}
+ let h='';
+ for(const g of GROUP_ORDER){
+  const items=shown.filter(i=>groupOf(i)===g);
+  if(!items.length)continue;
+  const closed=filter==='all'&&closedGroups.has(g);
+  h+=`<div class="group-head" role="button" aria-expanded="${!closed}" onclick="toggleGroup('${esc(g)}')"><span>${esc(g)}<span class="gchev">${closed?'▸ 開く':'▾'}</span></span><small>${items.length}件</small></div>`;
+  if(!closed)h+=items.map(i=>{const own=dueText(i,i.ownDate,i.ownDay);return `<div class="row" id="row-${i.id}"><div class="head" onclick="toggleRow('${i.id}')"><div class="grow">${dayLabelOf(i)?`<span class="daychip">${esc(dayLabelOf(i))}</span>`:''}<span class="tag ${i.category}">${names[i.category]||'その他'}</span> ${esc(i.title)}${periodHtml(i)}${own?`<div><small>社内作業日：${esc(own)}</small></div>`:''}</div><div class="chev">▾</div></div><div class="children">${childHtml(i)}</div></div>`}).join('');
+ }
+ document.getElementById('cal').innerHTML=h;
+}
+function toggleRow(id){document.getElementById('row-'+id).classList.toggle('open')}
+function toggleGroup(g){closedGroups.has(g)?closedGroups.delete(g):closedGroups.add(g);render()}
+function ensureCustom(id){
+ let item=custom.find(i=>i.id===id);
+ if(!item){const base=defaults.find(i=>i.id===id);item=JSON.parse(JSON.stringify(base));custom.push(item)}
+ return item;
+}
+function toggleSubtask(id,index){
+ const item=ensureCustom(id);
+ item.subtasks=(item.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
+ if(item.subtasks[index])item.subtasks[index].done=!item.subtasks[index].done;
+ const wasOpen=document.getElementById('row-'+id)?.classList.contains('open');
+ save();if(wasOpen)document.getElementById('row-'+id)?.classList.add('open');
+}
+function setOwnDay(id,value){const item=ensureCustom(id);item.ownDay=String(value||'').trim();item.ownDate='';save();document.getElementById('row-'+id)?.classList.add('open')}
+function setSubtaskDay(id,index,value){const item=ensureCustom(id);item.subtasks=(item.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);if(item.subtasks[index]){item.subtasks[index].dueDay=String(value||'').trim();item.subtasks[index].due=''}save();document.getElementById('row-'+id)?.classList.add('open')}
+function addSubtask(id){
+ const input=document.getElementById('subtask-'+id);
+ const text=input.value.trim();
+ if(!text)return;
+ const item=ensureCustom(id);
+ item.subtasks=(item.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
+ item.subtasks.push({text,done:false,dueDay:(document.getElementById('subtask-due-'+id)?.value||'').trim()});
+ save();
+ document.getElementById('row-'+id)?.classList.add('open');
+ document.getElementById('subtask-'+id)?.focus();
+}
+function addItem(){
+ const title=document.getElementById('title').value.trim();
+ const date=document.getElementById('date').value;
+ if(!title||!date){alert('タイトルと期限を入れてください');return}
+ custom.push({id:'c'+Date.now(),title,date,when:date,category:'other',repeat:'none',docUrl:document.getElementById('docUrl').value.trim(),subtasks:[]});
+ ['title','date','docUrl'].forEach(id=>document.getElementById(id).value='');
+ save();
+}
+function openDetail(id){
+ const i=ensureCustom(id);
+ document.getElementById('editId').value=id;
+ document.getElementById('editTitle').value=i.title||'';
+ document.getElementById('editStartDate').value=i.startDate||'';
+ document.getElementById('editDate').value=i.date||'';
+ document.getElementById('editPeriodStart').value=i.periodStart||'';
+ document.getElementById('editPeriodEnd').value=i.periodEnd||'';
+ document.getElementById('editPrepDate').value=i.prepDate||'';
+ document.getElementById('editCategory').value=i.category||'other';
+ document.getElementById('editRepeat').value=i.repeat||'none';
+ document.getElementById('editDocUrl').value=i.docUrl||'';
+ document.getElementById('editDocName').value=i.docName||'';
+ document.getElementById('editMemo').value=i.memo||'';
+ document.getElementById('editSubtasks').value=(i.subtasks||[]).map(t=>typeof t==='string'?t:t.text).join('\n');
+ const p=document.getElementById('detailPanel');p.style.display='block';p.scrollIntoView({behavior:'smooth'});
+}
+function closeDetail(){document.getElementById('detailPanel').style.display='none'}
+function saveDetail(){
+ const id=document.getElementById('editId').value;
+ const i=ensureCustom(id);
+ i.title=document.getElementById('editTitle').value.trim();
+ i.startDate=document.getElementById('editStartDate').value;
+ i.date=document.getElementById('editDate').value;
+ if(i.date)i.when=i.date;
+ i.periodStart=document.getElementById('editPeriodStart').value;
+ i.periodEnd=document.getElementById('editPeriodEnd').value;
+ i.prepDate=document.getElementById('editPrepDate').value;
+ i.category=document.getElementById('editCategory').value;
+ i.repeat=document.getElementById('editRepeat').value;
+ i.docUrl=document.getElementById('editDocUrl').value.trim();
+ i.docName=document.getElementById('editDocName').value.trim();
+ i.memo=document.getElementById('editMemo').value.trim();
+ const oldSubs={};(i.subtasks||[]).forEach(t=>{if(typeof t!=='string')oldSubs[t.text]={done:!!t.done,due:t.due||'',dueDay:t.dueDay||''}});
+ i.subtasks=document.getElementById('editSubtasks').value.split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({text,done:!!oldSubs[text]?.done,due:oldSubs[text]?.due||'',dueDay:oldSubs[text]?.dueDay||''}));
+ save();closeDetail();
+}
+function deleteEditing(){
+ const id=document.getElementById('editId').value;
+ if(!confirm('この期限を消しますか？'))return;
+ custom=custom.filter(i=>i.id!==id);
+ if(defaults.some(i=>i.id===id))alert('基本項目は完全には消えません。詳細編集で内容を変えてください。');
+ save();closeDetail();
+}
+document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');filter=b.dataset.f;render()});
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function exportJson(){download('backoffice-calendar-backup.json',JSON.stringify(custom,null,2),'application/json')}
+function icsEscape(s){return String(s||'').replaceAll('\\','\\\\').replaceAll(',','\\,').replaceAll(';','\\;').replace(/\r?\n/g,'\\n')}
+function icsDateFor(i){
+ if(/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return{date:i.date,rrule:i.repeat==='monthly'?'RRULE:FREQ=MONTHLY':i.repeat==='yearly'?'RRULE:FREQ=YEARLY':''};
+ const dayText=String(i.day||'').trim();
+ const isEnd=(dayText==='月末'||dayText==='末'||/^\d{1,2}月末$/.test(dayText));
+ const dm=/^(\d{1,2})日$/.exec(dayText);
+ if(!isEnd&&!dm)return null;
+ const day=isEnd?null:Number(dm[1]);
+ const today=new Date();today.setHours(0,0,0,0);
+ const make=(y,m)=>{const last=new Date(y,m+1,0).getDate();const d=new Date(y,m,isEnd?last:Math.min(day,last));return d};
+ const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ if(groupOf(i)==='毎月'||i.monthly){
+  let d=make(today.getFullYear(),today.getMonth());
+  if(d<today)d=make(today.getFullYear(),today.getMonth()+1);
+  return{date:fmt(d),rrule:`RRULE:FREQ=MONTHLY;BYMONTHDAY=${isEnd?-1:day}`};
+ }
+ const gm=/^(\d{1,2})月$/.exec(groupOf(i));
+ if(gm){
+  const month=Number(gm[1])-1;
+  let d=make(today.getFullYear(),month);
+  if(d<today)d=make(today.getFullYear()+1,month);
+  return{date:fmt(d),rrule:'RRULE:FREQ=YEARLY'};
+ }
+ return null;
+}
+function exportIcs(){
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Just a nap//Backoffice Calendar//JA'];
+ let included=0,skipped=0;
+ allItems().forEach(i=>{
+  const when=icsDateFor(i);
+  if(!when){skipped++;return}
+  included++;
+  lines.push('BEGIN:VEVENT',`UID:${i.id}@justanap.local`,`DTSTART;VALUE=DATE:${when.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(i.title)}`);
+  if(when.rrule)lines.push(when.rrule);
+  const desc=[i.when?`公的期限: ${i.when}`:'',dueText(i,i.ownDate,i.ownDay)?`社内作業日: ${dueText(i,i.ownDate,i.ownDay)}`:'',i.startDate?`いつから: ${i.startDate}`:'',(i.periodStart||i.periodEnd)?`対象期間: ${i.periodStart||'—'}〜${i.periodEnd||'—'}`:'',i.prepDate?`社内作業開始日: ${i.prepDate}`:'',i.memo,...(i.subtasks||[]).map(t=>`${typeof t==='string'?'[未] '+t:(t.done?'[済] ':'[未] ')+t.text+(dueText(i,t.due,t.dueDay)?'（作業日 '+dueText(i,t.due,t.dueDay)+'）':'')}`),i.docName,i.docUrl].filter(Boolean).join('\n');
+  if(desc)lines.push(`DESCRIPTION:${icsEscape(desc)}`);
+  lines.push('END:VEVENT');
+ });
+ lines.push('END:VCALENDAR');
+ download('backoffice-calendar.ics',lines.join('\r\n'),'text/calendar');
+ alert(`カレンダー出力：日付が決まっている${included}件を入れました。時期が会社による等の${skipped}件は、詳細編集で日付を入れると出力できます。`);
+}
+
+function crc32(bytes){let table=crc32.t;if(!table){table=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}}let crc=0xFFFFFFFF;for(const b of bytes)crc=table[(crc^b)&0xFF]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0}
+function zipStore(files){
+ const enc=new TextEncoder();const chunks=[];const central=[];let offset=0;
+ const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255];
+ for(const [name,text] of files){
+  const nameB=enc.encode(name),data=enc.encode(text),crc=crc32(data);
+  const head=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nameB.length),...u16(0)]);
+  chunks.push(head,nameB,data);
+  central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nameB.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset)]),nameB);
+  offset+=head.length+nameB.length+data.length;
+ }
+ const centralSize=central.reduce((s,c)=>s+c.length,0);
+ const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(centralSize),...u32(offset),...u16(0)]);
+ return new Blob([...chunks,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xesc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function colName(n){let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s}
+function excelSerial(ymd){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd||'');if(!m)return null;return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000)}
+function buildXlsx(rows){
+ const widths=[38,10,16,16,16,28,34,30,34,16,8,16,16];
+ const sheetRows=rows.map((r,ri)=>{
+  const cells=r.map((c,ci)=>{
+   const ref=colName(ci)+(ri+1);
+   if(ri>0&&(ci===3||ci===4||ci===9||ci===11||ci===12)){const s=excelSerial(c);if(s!==null)return `<c r="${ref}" s="1"><v>${s}</v></c>`}
+   if(ri>0&&ci===6&&/^https?:\/\//.test(c||''))return `<c r="${ref}" t="str"><f>HYPERLINK("${xesc(String(c).replace(/"/g,'""'))}","${xesc(String(c).replace(/"/g,'""'))}")</f><v>${xesc(c)}</v></c>`;
+   return `<c r="${ref}" t="inlineStr"${ri===0?' s="2"':''}><is><t xml:space="preserve">${xesc(c)}</t></is></c>`;
+  }).join('');
+  return `<row r="${ri+1}">${cells}</row>`;
+ }).join('');
+ const last=colName(rows[0].length-1)+rows.length;
+ const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sheetRows}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`;
+ return zipStore([
+  ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+  ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="社内作業表" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+  ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/worksheets/sheet1.xml',sheet],
+  ['xl/styles.xml',styles]
+ ]);
+}
+function exportExcel(){
+ const rows=[['項目','分類','公的期限','社内作業開始日','社内作業日','手順書の場所','関連リンク','備考','子項目','子項目作業日','完了','対象期間（いつから）','対象期間（いつまで）']];
+ allItems().forEach(i=>{
+  const subs=(i.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
+  if(!subs.length)subs.push({text:'',done:false,due:''});
+  subs.forEach(t=>rows.push([i.title||'',names[i.category]||'その他',i.when||i.date||'',i.prepDate||i.startDate||'',dueText(i,i.ownDate,i.ownDay),i.docName||'',i.docUrl||'',i.memo||'',t.text||'',dueText(i,t.due,t.dueDay),t.done?'済':'未',i.periodStart||'',i.periodEnd||'']));
+ });
+ const a=document.createElement('a');a.href=URL.createObjectURL(buildXlsx(rows));a.download='backoffice-work-schedule.xlsx';a.click();URL.revokeObjectURL(a.href);
+}
+
+document.getElementById('importFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw new Error();custom=data;save();alert('復元しました')}
+ catch{alert('JSONを読み込めませんでした')}
+});
+render();
+</script></body></html>

@@ -1,0 +1,112 @@
+# テスト・データ検査・カレンダー検査・期限計算の突き合わせ（Issue #6）、Postgres でのテスト（Issue #10）。
+# 秘密の値は使わない。DJANGO_SECRET_KEY は実行のたびにその場で作る使い捨ての値。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DJANGO_DEBUG: "False"
+      DJANGO_SECURE_COOKIES: "False"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: crm/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Python の依存を入れる
+        run: |
+          python -m venv crm/.venv
+          crm/.venv/bin/pip install -r crm/requirements.txt
+
+      - name: 使い捨ての秘密鍵を作る
+        run: echo "DJANGO_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
+
+      - name: Django のテスト
+        run: cd crm && .venv/bin/python manage.py test consult tasks -v 2
+
+      - name: 本番向け設定の検査（check --deploy）
+        env:
+          DJANGO_SECURE_COOKIES: "True"
+          DJANGO_BEHIND_HTTPS_PROXY: "True"
+          DJANGO_ALLOWED_HOSTS: "example.invalid"
+          DJANGO_HSTS_SECONDS: "3600"
+        run: cd crm && .venv/bin/python manage.py check --deploy --fail-level WARNING
+
+      - name: データ検査
+        run: node data/check_items.mjs
+
+      - name: 共通の見た目の検査（カレンダーの写しが CRM と同じか）
+        run: node tools/design/check_design.mjs
+
+      - name: Playwright を入れる
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: カレンダー検査
+        run: node calendar/check_calendar.cjs
+
+      - name: 期限計算の突き合わせ（JavaScript と Python）
+        run: |
+          node tools/due_parity/js_dates.cjs "$RUNNER_TEMP/js_due.json"
+          crm/.venv/bin/python tools/due_parity/compare.py "$RUNNER_TEMP/js_due.json"
+
+  # Postgres でも同じテストが通るかを確かめる（Issue #10。移す先の標準の形に寄せるため）。
+  # パスワードは CI の中だけの使い捨て。本番の値ではない
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: crm
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: crm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U crm"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DJANGO_DEBUG: "False"
+      DJANGO_SECURE_COOKIES: "False"
+      DATABASE_URL: postgres://crm:ci-only-password@127.0.0.1:5432/crm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: crm/requirements.txt
+
+      - name: Python の依存を入れる
+        run: |
+          python -m venv crm/.venv
+          crm/.venv/bin/pip install -r crm/requirements.txt
+
+      - name: 使い捨ての秘密鍵を作る
+        run: echo "DJANGO_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
+
+      - name: Django のテスト（Postgres）
+        run: cd crm && .venv/bin/python manage.py test consult tasks -v 2

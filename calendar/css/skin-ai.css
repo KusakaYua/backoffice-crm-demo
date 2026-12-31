@@ -1,0 +1,62 @@
+/* きせかえ：標準（藍） */
+/* 色（標準の見た目だけ。きせかえはそれぞれの色のまま） */
+:root:is([data-skin="ai"],:not([data-skin])){--bg:#e6e9ee;--card:#fff;--ink:#14181f;--ink2:#14181f;--text:#14181f;--muted:#14181f;--sub-ink:#14181f;--line:#c5cbd2;--accent:#1f4e8c;--accent-dark:#163a6b;--tint:#e8eef7;--group:transparent;--link:#1f4e8c;--primary:#1f4e8c;--primary-ink:#fff;--danger:#9e2f28;--over:#9e2f28;--warn:#9e2f28;--alert:#9e2f28;--soft:#fff;--own-ink:#14181f;--own-bg:#fff;--own-line:#c5cbd2;--own-line2:#c5cbd2}
+:root:is([data-skin="ai"],:not([data-skin])) body{color:#14181f}
+:root:is([data-skin="ai"],:not([data-skin])) .intro .fine p,:root:is([data-skin="ai"],:not([data-skin])) .intro .fine strong,:root:is([data-skin="ai"],:not([data-skin])) .paren,:root:is([data-skin="ai"],:not([data-skin])) .cond,:root:is([data-skin="ai"],:not([data-skin])) .note,:root:is([data-skin="ai"],:not([data-skin])) .chev,:root:is([data-skin="ai"],:not([data-skin])) .ad,:root:is([data-skin="ai"],:not([data-skin])) label,:root:is([data-skin="ai"],:not([data-skin])) footer p,:root:is([data-skin="ai"],:not([data-skin])) #skinMenu p,:root:is([data-skin="ai"],:not([data-skin])) .card small,:root:is([data-skin="ai"],:not([data-skin])) .card>small,:root:is([data-skin="ai"],:not([data-skin])) main>small,:root:is([data-skin="ai"],:not([data-skin])) .due-note,:root:is([data-skin="ai"],:not([data-skin])) .weekday{color:#14181f!important}
+:root:is([data-skin="ai"],:not([data-skin])) .lead,:root:is([data-skin="ai"],:not([data-skin])) .intro .lead,:root:is([data-skin="ai"],:not([data-skin])) main .intro .lead,:root:is([data-skin="ai"],:not([data-skin])) .head,:root:is([data-skin="ai"],:not([data-skin])) .group-head,:root:is([data-skin="ai"],:not([data-skin])) .group-head:first-child,:root:is([data-skin="ai"],:not([data-skin])) .group-head small,:root:is([data-skin="ai"],:not([data-skin])) h1,:root:is([data-skin="ai"],:not([data-skin])) h2,:root:is([data-skin="ai"],:not([data-skin])) main .intro h1,:root:is([data-skin="ai"],:not([data-skin])) .sub,:root:is([data-skin="ai"],:not([data-skin])) main .intro .sub,:root:is([data-skin="ai"],:not([data-skin])) .must strong,:root:is([data-skin="ai"],:not([data-skin])) .must .asof,:root:is([data-skin="ai"],:not([data-skin])) .est,:root:is([data-skin="ai"],:not([data-skin])) .pill,:root:is([data-skin="ai"],:not([data-skin])) main .intro .pills .pill{color:#14181f}
+:root:is([data-skin="ai"],:not([data-skin])) h2{border-left-color:#14181f}
+:root:is([data-skin="ai"],:not([data-skin])) .card,:root:is([data-skin="ai"],:not([data-skin])) .row,:root:is([data-skin="ai"],:not([data-skin])) .howtoBox,:root:is([data-skin="ai"],:not([data-skin])) #skinMenu,:root:is([data-skin="ai"],:not([data-skin])) #backupBar,:root:is([data-skin="ai"],:not([data-skin])) .children,:root:is([data-skin="ai"],:not([data-skin])) .child,:root:is([data-skin="ai"],:not([data-skin])) .srclist li,:root:is([data-skin="ai"],:not([data-skin])) details,:root:is([data-skin="ai"],:not([data-skin])) footer,:root:is([data-skin="ai"],:not([data-skin])) .intro .fine{border-color:#c5cbd2}
+:root:is([data-skin="ai"],:not([data-skin])) .card,:root:is([data-skin="ai"],:not([data-skin])) .row,:root:is([data-skin="ai"],:not([data-skin])) .children,:root:is([data-skin="ai"],:not([data-skin])) .calgrid div,:root:is([data-skin="ai"],:not([data-skin])) .ad,:root:is([data-skin="ai"],:not([data-skin])) main .howtoBox .step{background:#fff}
+:root:is([data-skin="ai"],:not([data-skin])) .card:first-of-type,:root:is([data-skin="ai"],:not([data-skin])) main>.card:first-of-type,:root:is([data-skin="ai"],:not([data-skin])) #cal{background:transparent}
+:root:is([data-skin="ai"],:not([data-skin])) .group-head,:root:is([data-skin="ai"],:not([data-skin])) .group-head:first-child,:root:is([data-skin="ai"],:not([data-skin])) .group{background:transparent}
+:root:is([data-skin="ai"],:not([data-skin])) .group-head small{background:#fff}
+:root:is([data-skin="ai"],:not([data-skin])) a{color:#1f4e8c}
+:root:is([data-skin="ai"],:not([data-skin])) a:hover,:root:is([data-skin="ai"],:not([data-skin])) a:active,:root:is([data-skin="ai"],:not([data-skin])) #pfBox>summary:hover .pfopen{color:#163a6b}
+:root:is([data-skin="ai"],:not([data-skin])) main button,:root:is([data-skin="ai"],:not([data-skin])) main .seg button{background:#fff;color:#1f4e8c;border-color:#1f4e8c}
+:root:is([data-skin="ai"],:not([data-skin])) main button:hover,:root:is([data-skin="ai"],:not([data-skin])) main button:active,:root:is([data-skin="ai"],:not([data-skin])) main .seg button:hover{color:#163a6b;border-color:#163a6b}
+:root:is([data-skin="ai"],:not([data-skin])) main button.on,:root:is([data-skin="ai"],:not([data-skin])) main .seg button.on,:root:is([data-skin="ai"],:not([data-skin])) main #filters button.on,:root:is([data-skin="ai"],:not([data-skin])) #skinMenu button[aria-pressed="true"]{background:#e8eef7;color:#1f4e8c;border-color:#1f4e8c}
+:root:is([data-skin="ai"],:not([data-skin])) main .cta,:root:is([data-skin="ai"],:not([data-skin])) #backupNow{background:#1f4e8c;color:#fff;border-color:#1f4e8c}
+:root:is([data-skin="ai"],:not([data-skin])) main .cta:hover,:root:is([data-skin="ai"],:not([data-skin])) main .cta:active,:root:is([data-skin="ai"],:not([data-skin])) #backupNow:hover{background:#163a6b;color:#fff;border-color:#163a6b}
+:root:is([data-skin="ai"],:not([data-skin])) main button:disabled{color:#14181f;border-color:#9aa1ab}
+:root:is([data-skin="ai"],:not([data-skin])) input,:root:is([data-skin="ai"],:not([data-skin])) select,:root:is([data-skin="ai"],:not([data-skin])) textarea{border-color:#c5cbd2;color:#14181f}
+:root:is([data-skin="ai"],:not([data-skin])) button:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) a:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) input:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) select:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) textarea:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) summary:focus-visible{outline-color:#163a6b}
+:root:is([data-skin="ai"],:not([data-skin])) main #filters button[data-f="keiri"]:not(.on){color:#006d77;border-color:#006d77}
+:root:is([data-skin="ai"],:not([data-skin])) main #filters button[data-f="roumu"]:not(.on){color:#a1207a;border-color:#a1207a}
+:root:is([data-skin="ai"],:not([data-skin])) main #filters button[data-f="soumu"]:not(.on){color:#1c5fc4;border-color:#1c5fc4}
+:root:is([data-skin="ai"],:not([data-skin])) .tag.keiri{background:#006d77}
+:root:is([data-skin="ai"],:not([data-skin])) .tag.roumu{background:#a1207a}
+:root:is([data-skin="ai"],:not([data-skin])) .tag.soumu{background:#1c5fc4}
+:root:is([data-skin="ai"],:not([data-skin])) .tag.other,:root:is([data-skin="ai"],:not([data-skin])) .ev.task i,:root:is([data-skin="ai"],:not([data-skin])) .other{background:#4a5058;border-color:#4a5058;color:#fff}
+:root:is([data-skin="ai"],:not([data-skin])) .tag.check{background:#fdecea;color:#9e2f28;border-color:#9e2f28}
+:root:is([data-skin="ai"],:not([data-skin])) .u-red,:root:is([data-skin="ai"],:not([data-skin])) .u-yellow{background:#9e2f28;color:#fff}
+:root:is([data-skin="ai"],:not([data-skin])) .u-gray{background:#4a5058;color:#fff}
+:root:is([data-skin="ai"],:not([data-skin])) .box>.daychip{background:#e6e9ee;color:#14181f}
+:root:is([data-skin="ai"],:not([data-skin])) .box>.daychip.mine,:root:is([data-skin="ai"],:not([data-skin])) .grow>div.own small{background:#fff;color:#14181f;border-color:#c5cbd2;box-shadow:inset 0 0 0 1px #c5cbd2}
+:root:is([data-skin="ai"],:not([data-skin])) .box>.daychip.empty{background:#fff;color:#14181f!important}
+:root:is([data-skin="ai"],:not([data-skin])) .empty,:root:is([data-skin="ai"],:not([data-skin])) .daychip.empty::before{color:#14181f}
+:root:is([data-skin="ai"],:not([data-skin])) .ev.pub i{background:#fff;color:#1f4e8c;border-color:#1f4e8c}
+:root:is([data-skin="ai"],:not([data-skin])) .ev.own i{background:#fff;color:#14181f;border-color:#4a5058}
+:root:is([data-skin="ai"],:not([data-skin])) .calgrid .has{background:#fff;border-color:#4a5058}
+:root:is([data-skin="ai"],:not([data-skin])) .calgrid b,:root:is([data-skin="ai"],:not([data-skin])) .calgrid div.wd{color:#14181f}
+:root:is([data-skin="ai"],:not([data-skin])) .est.soon,:root:is([data-skin="ai"],:not([data-skin])) .period.soon,:root:is([data-skin="ai"],:not([data-skin])) .period.over,:root:is([data-skin="ai"],:not([data-skin])) .weekday.weekend{color:#9e2f28!important}
+:root:is([data-skin="ai"],:not([data-skin])) .yearbar button{background:#1f4e8c}
+:root:is([data-skin="ai"],:not([data-skin])) .yearbar button:hover,:root:is([data-skin="ai"],:not([data-skin])) .yearbar button:active{background:#163a6b}
+:root:is([data-skin="ai"],:not([data-skin])) .yearbar button[data-n="0件"]{background:#9aa1ab}
+:root:is([data-skin="ai"],:not([data-skin])) #yearlabels span,:root:is([data-skin="ai"],:not([data-skin])) .yearbar button::before{color:#14181f!important}
+:root:is([data-skin="ai"],:not([data-skin])) main .howtoBox .step .no{background:#1f4e8c;color:#fff}
+:root:is([data-skin="ai"],:not([data-skin])) main .howtoBox a.step:hover,:root:is([data-skin="ai"],:not([data-skin])) main .howtoBox a.step:focus-visible{border-color:#163a6b;box-shadow:0 0 0 1px #163a6b}
+:root:is([data-skin="ai"],:not([data-skin])) main .consult-btn{color:#1f4e8c;border-color:#1f4e8c;background:#fff}
+:root:is([data-skin="ai"],:not([data-skin])) .intro .fine{border-top-color:#c5cbd2}
+:root:is([data-skin="ai"],:not([data-skin])) .children .line>label,:root:is([data-skin="ai"],:not([data-skin])) .children .child label{color:#14181f!important}
+/* 縁取り：題名の下の線と、濃い縁の四角い箱（標準の見た目だけ） */
+:root:is([data-skin="ai"],:not([data-skin])) .intro .titlerow{border-bottom:2px solid #14181f;padding-bottom:10px}
+:root:is([data-skin="ai"],:not([data-skin])) .card,:root:is([data-skin="ai"],:not([data-skin])) .step,:root:is([data-skin="ai"],:not([data-skin])) details,:root:is([data-skin="ai"],:not([data-skin])) .group-head .count{border:1px solid #4a5058;border-radius:2px;box-shadow:none}
+:root:is([data-skin="ai"],:not([data-skin])) .row{border:1px solid #4a5058;border-left:9px solid #4a5260;border-radius:2px;box-shadow:none}
+/* 読みにくかった説明文を黒くそろえる。枠の中の文字は枠線から離す */
+:root:is([data-skin="ai"],:not([data-skin])) main .howtoBox .step p,:root:is([data-skin="ai"],:not([data-skin])) main .card>small.chartnote,:root:is([data-skin="ai"],:not([data-skin])) main .card>small.chartnote span{color:#14181f!important;font-size:15px!important;font-weight:400}
+:root:is([data-skin="ai"],:not([data-skin])) details:not(.topnote){padding-left:14px;padding-right:14px}
+/* 一覧の項目の左の帯は分類の色（上の線の色のまとめ指定より後に置く） */
+:root:is([data-skin="ai"],:not([data-skin])) .row{border-left-color:#4a5260}
+:root:is([data-skin="ai"],:not([data-skin])) .row:has(.tag.keiri){border-left-color:var(--c-keiri)}
+:root:is([data-skin="ai"],:not([data-skin])) .row:has(.tag.roumu){border-left-color:var(--c-roumu)}
+:root:is([data-skin="ai"],:not([data-skin])) .row:has(.tag.soumu){border-left-color:var(--c-soumu)}

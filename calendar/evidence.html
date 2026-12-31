@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- tools/evidence/build.py が docs/official-check.md から生成。手で直さない -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>期限の根拠｜バックオフィス期限カレンダー</title>
+<style>
+body{margin:0;background:#e7eaee;color:#14181f;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:14px;line-height:1.55}
+main{max-width:785px;margin:auto;padding:16px 16px 64px;overflow-wrap:anywhere}
+h1{font-size:22px;margin:12px 0 8px}
+h2{font-size:18px;margin:28px 0 8px;padding-left:10px;border-left:4px solid #14181f}
+h3{font-size:15px;margin:0 0 2px}
+ul{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #4a5058;border-radius:2px}
+li{padding:10px 14px}
+li+li{border-top:1px solid #c5cbd2}
+p{margin:4px 0}
+a{color:#1f4e8c}
+</style></head>
+<body><main>
+<p><a href="index.html">← カレンダーへ戻る</a></p>
+<h1>期限の根拠</h1>
+<p>このカレンダーの日付と対象の条件を、公式の情報と照らし合わせた記録です（2026年12月18日〜31日に確認）。</p>
+<p>期限は目安で、正確さを保証するものではありません。年ごとに変わる日付は、書いてある年の値です。最新の内容はリンク先で確認してください。</p>
+<h2>土日祝でずれる期限</h2>
+<p>「次の期限」、各項目の目安、カレンダー表示、.icsに反映しています。画面の「期日が土日祝の場合は次の平日を表示」のチェックを外すとずらしません。Excel・PDFは「毎月末」などの決まりの言葉のままです。祝日は内閣府の一覧で、2027年まで反映しています。</p>
+<ul>
+<li><h3>土日・祝日・12/29〜1/3 は翌日以降（税金）</h3><p>対象：源泉所得税の納付、住民税 特別徴収の納付、法定調書（支払調書等）、源泉所得税 納期特例分（7〜12月分）、自動車税の納付、源泉所得税 納期特例分（1〜6月分）、法人税・消費税等の申告納付（決算月で変動）、給与支払報告書の提出、償却資産申告、法人税の中間申告（該当する場合）</p><p>根拠：<a href="https://laws.e-gov.go.jp/law/337AC0000000066" target="_blank" rel="noopener">国税通則法</a>10条・施行令2条、<a href="https://laws.e-gov.go.jp/law/325AC0000000226" target="_blank" rel="noopener">地方税法</a>20条の5・施行令6条の18。1月2日・3日は<a href="https://www.nta.go.jp/law/tsutatsu/kihon/tsusoku/01/03/10.htm" target="_blank" rel="noopener">国税通則法基本通達 第10条関係</a>の「一般の休日」</p></li>
+<li><h3>休日は翌営業日</h3><p>対象：社会保険料の納付、算定基礎届</p><p>根拠：日本年金機構の<a href="https://www.nenkin.go.jp/service/kounen/hokenryo/nofu/20121121.html" target="_blank" rel="noopener">納付期限</a>、<a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20121017.html" target="_blank" rel="noopener">算定基礎届</a></p></li>
+<li><h3>土日・祝日・12/29〜1/3 は翌日以降（労働保険）</h3><p>対象：労働保険 年度更新（6/1〜7/10）、労働保険料 分割納付 第2期（分割納付の場合）、労働保険料 分割納付 第3期（分割納付の場合）</p><p>根拠：土日祝は<a href="https://jsite.mhlw.go.jp/tokyo-roudoukyoku/content/contents/001946856.pdf" target="_blank" rel="noopener">東京労働局の事務組合向け資料</a>、12/29〜1/3 は<a href="https://laws.e-gov.go.jp/law/363AC0000000091" target="_blank" rel="noopener">行政機関の休日に関する法律</a>の扱いに合わせた</p></li>
+<li><h3>土日祝・12/29〜1/3 は翌日以降</h3><p>対象：高年齢者・障害者雇用状況等報告</p><p>根拠：<a href="https://laws.e-gov.go.jp/law/363AC0000000091" target="_blank" rel="noopener">行政機関の休日に関する法律</a>1・2条</p></li>
+<li><h3>土日祝・12/29〜1/3 は翌日以降（令和9年度は 5/17）</h3><p>対象：障害者雇用納付金の申告（100人超の場合）</p><p>根拠：<a href="https://www.jeed.go.jp/disability/about_levy_grant_Q_A.html" target="_blank" rel="noopener">JEED の Q&amp;A</a></p></li>
+<li><h3>ずらさない</h3><p>対象：消費税 課税事業者・簡易課税の選択届出の要否確認</p><p>根拠：<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6629.htm" target="_blank" rel="noopener">国税庁 No.6629</a></p></li>
+</ul>
+<h2>項目ごとの根拠</h2>
+<ul>
+<li><h3>源泉所得税の納付</h3><p><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2505.htm" target="_blank" rel="noopener">国税庁 No.2505</a>［令和8年4月1日現在法令等］「給与などを実際に支払った月の翌月10日まで」</p></li>
+<li><h3>住民税 特別徴収の納付</h3><p>地方税法第321条の5（<a href="https://laws.e-gov.go.jp/law/325AC0000000226" target="_blank" rel="noopener">e-Gov</a>）「徴収した月の翌月の十日までに」</p></li>
+<li><h3>社会保険料の納付</h3><p><a href="https://www.nenkin.go.jp/service/kounen/hokenryo/nofu/20121121.html" target="_blank" rel="noopener">日本年金機構 納付期限</a>「納付対象月の翌月末日」</p></li>
+<li><h3>法定調書（支払調書等）</h3><p><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/hotei/7411.htm" target="_blank" rel="noopener">国税庁 No.7411</a>［令和8年4月1日現在法令等］「翌年の1月31日までに提出」。令和9年1月1日以後のみなし提出の記述あり</p></li>
+<li><h3>源泉所得税 納期特例分（7〜12月分）</h3><p><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2505.htm" target="_blank" rel="noopener">国税庁 No.2505</a>「7月から12月まで…は翌年1月20日」</p></li>
+<li><h3>入退社手続き・雇用保険/社会保険の資格取得喪失</h3><p>社会保険の資格取得届は「事実発生から5日以内」（<a href="https://www.nenkin.go.jp/service/kounen/tekiyo/hihokensha1/20150422.html" target="_blank" rel="noopener">日本年金機構</a>）。雇用保険の資格取得届は「被保険者となった日の属する月の翌月10日まで」、喪失届は「翌日から起算して10日以内」（<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/koyouhoken/tetsuduki_ichiran01.html" target="_blank" rel="noopener">厚生労働省 手続き一覧表</a>）。社会保険の資格喪失届は「事実発生から5日以内」（<a href="https://www.nenkin.go.jp/service/kounen/tekiyo/hihokensha1/20150407-02.html" target="_blank" rel="noopener">日本年金機構</a>、2026-12-24 確認）</p></li>
+<li><h3>自動車税の納付</h3><p>地方税法第156条「五月中において、当該道府県の条例で定める」</p></li>
+<li><h3>労働保険 年度更新（6/1〜7/10）</h3><p><a href="https://www.mhlw.go.jp/www2/topics/seido/daijin/hoken/980916_3.htm" target="_blank" rel="noopener">厚生労働省 労働保険料の申告・納付</a>「例年6月1日から7月10日までの間」（土日の場合のずれの記述あり）</p></li>
+<li><h3>算定基礎届</h3><p><a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20121017.html" target="_blank" rel="noopener">日本年金機構 定時決定</a>「毎年7月10日まで（10日が土曜または日曜の場合は翌営業日）」</p></li>
+<li><h3>源泉所得税 納期特例分（1〜6月分）</h3><p><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2505.htm" target="_blank" rel="noopener">国税庁 No.2505</a>「1月から6月まで…は7月10日」</p></li>
+<li><h3>健康診断（常時使用する労働者）</h3><p><a href="https://jsite.mhlw.go.jp/kochi-roudoukyoku/hourei_seido_tetsuzuki/anzen_eisei/hourei_seido/kenkou01.html" target="_blank" rel="noopener">高知労働局</a>「常時使用する労働者に対し、1年以内ごとに1回、定期に実施」</p></li>
+<li><h3>36協定の更新・届出（残業がある場合）</h3><p><a href="https://www.mhlw.go.jp/content/001744323.pdf" target="_blank" rel="noopener">厚生労働省 36協定リーフレット</a>「有効期間の開始前までに所轄労働基準監督署へ届出」</p></li>
+<li><h3>ストレスチェック（労働者50人以上の事業場）</h3><p><a href="https://jsite.mhlw.go.jp/tokyo-roudoukyoku/hourei_seido_tetsuzuki/roudoukijun_mental_0003.html" target="_blank" rel="noopener">東京労働局</a>「50人未満の事業場は当分の間努力義務」。<a href="https://jsite.mhlw.go.jp/yamanashi-roudoukyoku/hourei_seido_tetsuzuki/anzen_eisei/hourei_seido/stresscheck_R100401.html" target="_blank" rel="noopener">山梨労働局</a>「令和10年4月1日から施行」で50人未満も義務</p></li>
+<li><h3>法人税・消費税等の申告納付（決算月で変動）</h3><p><a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/hojin/shinkoku/01.htm" target="_blank" rel="noopener">国税庁 C1-1</a>「確定申告書については事業年度終了の日の翌日から２か月以内」。<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6610.htm" target="_blank" rel="noopener">No.6610</a>［令和8年4月1日現在法令等］消費税も2か月以内、延長は1か月</p></li>
+<li><h3>月額変更届（固定給が大きく変わったとき）</h3><p><a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-02.html" target="_blank" rel="noopener">日本年金機構 随時改定</a>「提出時期 速やかに」</p></li>
+<li><h3>年末調整（給与の天引き精算）</h3><p><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2662.htm" target="_blank" rel="noopener">国税庁 No.2662</a>［令和8年4月1日現在法令等］1月1日から12月31日までの給与で精算する</p></li>
+<li><h3>給与支払報告書の提出</h3><p>地方税法第317条の6「同月三十一日までに」</p></li>
+<li><h3>償却資産申告</h3><p>地方税法第383条「毎年一月一日現在における当該償却資産について…一月三十一日までに」</p></li>
+<li><h3>賞与支払届（賞与を支給したとき）</h3><p><a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20141203.html" target="_blank" rel="noopener">日本年金機構</a>「賞与支払日から5日以内」</p></li>
+<li><h3>労働保険料 分割納付 第2期（分割納付の場合）</h3><p><a href="https://www.mhlw.go.jp/www2/topics/seido/daijin/hoken/980916_3.htm" target="_blank" rel="noopener">厚生労働省</a>：概算保険料40万円以上（一方だけなら20万円以上）か事務組合に委託している場合に3回に分割できる。第2期10月31日、事務組合に委託している場合は原則11月14日</p></li>
+<li><h3>労働保険料 分割納付 第3期（分割納付の場合）</h3><p>同上。第3期1月31日、事務組合に委託している場合は原則2月14日</p></li>
+<li><h3>住民税 特別徴収税額の変更確認</h3><p>地方税法第321条の4第2項「五月三十一日までにしなければならない」（市町村から会社への通知）</p></li>
+<li><h3>健康保険・介護保険料率の変更確認</h3><p><a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/index.html" target="_blank" rel="noopener">協会けんぽ</a>「令和8年度の協会けんぽの保険料率は3月分（4月納付分）から改定」</p></li>
+<li><h3>雇用保険料率の変更確認</h3><p><a href="https://jsite.mhlw.go.jp/tokyo-hellowork/list/tachikawa/kyushokusha/koyouhokenryouritu08.html" target="_blank" rel="noopener">ハローワーク立川</a>「令和8(2026)年4月1日から令和9(2027)年3月31日までの雇用保険料率」</p></li>
+<li><h3>定時改定による社会保険料の変更確認</h3><p><a href="https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20121017.html" target="_blank" rel="noopener">日本年金機構 定時決定</a>「9月から翌年8月までの各月に適用」</p></li>
+<li><h3>最低賃金の確認（発効日は都道府県で違う）</h3><p><a href="https://www.mhlw.go.jp/stf/newpage_75950.html" target="_blank" rel="noopener">厚生労働省 令和8年度最低賃金額答申</a>「令和8年10月1日から令和8年12月2日までの間に順次発効される予定」</p></li>
+<li><h3>消費税の中間申告（該当する場合）</h3><p><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6609.htm" target="_blank" rel="noopener">国税庁 No.6609</a>［令和8年4月1日現在法令等］回数は直前の課税期間の確定消費税額で決まり、期限は「各中間申告の対象となる期間の末日の翌日から2か月以内」。年3回の最初は5か月目の末日になる</p></li>
+<li><h3>法人税の中間申告（該当する場合）</h3><p><a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/hojin/shinkoku/01.htm" target="_blank" rel="noopener">国税庁 C1-1</a>「中間申告書については事業年度開始の日以後６月を経過した日から２月以内」。中間税額の算式の金額が「10万円以下である場合又はその金額がない場合には、中間申告書の提出は必要ありません」（<a href="https://www.nta.go.jp/publication/pamph/hojin/aramashi2026/pdf/01-03.pdf" target="_blank" rel="noopener">国税庁 令和8年版 法人税のあらましと申告の手引</a>、2026-12-24 確認）</p></li>
+<li><h3>定時株主総会</h3><p>会社法第296条「毎事業年度の終了後一定の時期に招集」、第124条第2項「基準日から三箇月以内」</p></li>
+<li><h3>役員変更登記（任期満了・重任・就任・退任）</h3><p>会社法第915条「二週間以内に」。<a href="https://www.moj.go.jp/MINJI/minji06_00091.html" target="_blank" rel="noopener">法務省</a>「再任の場合でも役員変更の登記は必要」</p></li>
+<li><h3>代表取締役の住所変更登記</h3><p>会社法第915条</p></li>
+<li><h3>本店移転登記</h3><p>会社法第915条。管轄の外への移転は旧・新の管轄あての申請書を作り、同時に申請する（<a href="https://houmukyoku.moj.go.jp/homu/shogyo_online04.html" target="_blank" rel="noopener">法務局</a>、2026-12-24 確認）</p></li>
+<li><h3>商号・目的の変更登記</h3><p>会社法第915条</p></li>
+<li><h3>資本金の額の変更登記（増資・減資）</h3><p>会社法第915条</p></li>
+<li><h3>みなし解散の確認（休眠会社）</h3><p>会社法第472条「最後にあった日から十二年」。<a href="https://www.moj.go.jp/MINJI/minji06_00082.html" target="_blank" rel="noopener">法務省</a>「毎年１０月頃…官報公告」「公告から２か月以内」</p></li>
+<li><h3>固定資産税・都市計画税の納付</h3><p>地方税法第362条「四月、七月、十二月及び二月中において、当該市町村の条例で定める」</p></li>
+<li><h3>高年齢者・障害者雇用状況等報告</h3><p><a href="https://jsite.mhlw.go.jp/nara-roudoukyoku/riyousha_mokuteki_menu/jigyounushi/61houkoku.html" target="_blank" rel="noopener">奈良労働局</a>「毎年6月1日現在の…雇用状況等を…報告」「報告期限：令和8年7月15日（水）」。障害者雇用状況報告は「従業員37.5人以上の事業主」「7月15日までに報告」（<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/jigyounushi/page10.html" target="_blank" rel="noopener">厚生労働省 事業主の方へ</a>、2026-12-24 確認）</p></li>
+<li><h3>被扶養者資格の再確認（被扶養者状況リスト）</h3><p><a href="https://www.kyoukaikenpo.or.jp/shibu/oita/news/r08_aug/5843.html" target="_blank" rel="noopener">協会けんぽ大分支部</a>「健康保険法施行規則第50条に基づき」「令和8年10月下旬から11月中旬（予定）にかけて…被扶養者状況リストを順次送付」</p></li>
+<li><h3>労働者死傷病報告</h3><p><a href="https://jsite.mhlw.go.jp/akita-roudoukyoku/newpage_02300.html" target="_blank" rel="noopener">秋田労働局</a>「遅滞なく報告」、休業4日未満は四半期ごと。令和7年1月1日から電子申請が義務</p></li>
+<li><h3>就業規則の作成・変更届出</h3><p><a href="https://jsite.mhlw.go.jp/hokkaido-roudoukyoku/hourei_seido_tetsuzuki/roudoukijun_keiyaku02/kantokuka_hourei_02/_119904.html" target="_blank" rel="noopener">北海道労働局</a>「常時10人以上の労働者を使用している事業場では…届け出る必要」</p></li>
+<li><h3>消防用設備等の点検・報告（建物の管理権限がある場合）</h3><p><a href="https://www.fdma.go.jp/mission/prevention/suisin/items/appli_leaflet.pdf" target="_blank" rel="noopener">消防庁 点検アプリ案内</a>「機器点検：６か月に１回」「総合点検：１年に１回」、報告は「飲食店や宿泊施設など：１年に１回」「共同住宅や事務所など：３年に１回」</p></li>
+<li><h3>年次有給休暇5日取得義務の確認</h3><p><a href="https://www.mhlw.go.jp/content/11201250/000487338.pdf" target="_blank" rel="noopener">厚生労働省 わかりやすい解説</a>「年10日以上の年次有給休暇が付与される労働者…年５日については、使用者が時季を指定して取得させる」</p></li>
+<li><h3>障害者雇用納付金の申告（100人超の場合）</h3><p><a href="https://www.jeed.go.jp/disability/levy_grant_system_term.html" target="_blank" rel="noopener">高齢・障害・求職者雇用支援機構</a>「100人超…令和８年４月１日から５月15日まで」</p></li>
+<li><h3>消費税 課税事業者・簡易課税の選択届出の要否確認</h3><p><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6629.htm" target="_blank" rel="noopener">国税庁 No.6629</a>［令和8年11月1日現在法令等］「適用を受けようとする課税期間の初日の前日まで」（法人では今の事業年度の最後の日）</p></li>
+</ul>
+<h2>公的な根拠がない項目</h2>
+<p>次は社内の作業です。法令で決まった期限ではありません。</p>
+<ul><li>給与計算・勤怠締め・残業時間の確認、請求書発行・入金消込・未入金チェック、領収書・レシートの回収と月次締め、備品・契約更新・車検/保険満期の棚卸し、契約書・賃貸・保険・リースの満了確認、決算整理仕訳・決算書作成、実地棚卸</li></ul>
+</main></body></html>

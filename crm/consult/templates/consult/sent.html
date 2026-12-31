@@ -1,0 +1,22 @@
+{% extends "consult/base.html" %}
+{% block title %}届きました｜問い合わせ管理（デモ）{% endblock %}
+{% block heading %}相談が届きました{% endblock %}
+{% block content %}
+<div class="card">
+<p>次のラベルを自動で付けました。</p>
+<p style="font-size:18px">
+<span class="tag f-{{ row.field }}">分野：{{ row.field }}</span>
+<span class="tag u-{{ row.urgency.code }}">緊急度：{{ row.urgency.label }}</span>
+{% for h in row.hints %}<span class="tag hint">本文から：{{ h }}？</span> {% endfor %}
+</p>
+<dl class="kv">
+<dt>項目</dt><dd>{{ row.c.item_title }}</dd>
+<dt>相談の種類</dt><dd>{{ row.kind_label }}</dd>
+<dt>期限の目安</dt><dd>{{ row.deadline_text }}{% if row.due_note %}<br><small>{{ row.due_note }}</small>{% endif %}</dd>
+<dt>呼び名</dt><dd>{{ row.c.nickname|default:"（なし）" }}</dd>
+<dt>相談内容</dt><dd>{{ row.c.body|linebreaksbr }}</dd>
+</dl>
+<small>分野は項目名から、緊急度は期限までの日数（30日以内は赤、90日以内は黄、それ以外は灰）から決めています。「本文から」の印は補助で、分野は変えません。</small>
+</div>
+<p class="btn-row"><a class="btn primary" href="{% url 'inbox' %}#c{{ row.c.pk }}">次へ：相談一覧で仕分けを見る</a></p>
+{% endblock %}

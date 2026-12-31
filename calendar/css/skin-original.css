@@ -1,0 +1,64 @@
+/* きせかえ：元の見た目 */
+/* R: きせかえ「オリジナル」。2026-12-16 版（publish-ready.css）の色と形を、今の画面の部品に当てはめる */
+:root[data-skin="original"]{--accent:#234;--ink2:#111;--bg:#f6f4ef;--group:transparent;--tint:#faf8f3;--card:#fff;--line:#ddd;--c-keiri:#2f6f5e;--c-roumu:#7a5aa6;--c-soumu:#b06a2c}
+:root[data-skin="original"] body{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;background:#f6f4ef;color:#111;line-height:1.55}
+:root[data-skin="original"] main{max-width:880px;padding-top:32px}
+:root[data-skin="original"] h1,:root[data-skin="original"] .intro h1,:root[data-skin="original"] .titlerow h1{color:#111}
+:root[data-skin="original"] h2{margin-top:48px;line-height:1.45;border-left:0;padding-left:0}
+:root[data-skin="original"] .intro{background:none;padding:0;font-family:inherit}
+:root[data-skin="original"] .intro .lead{line-height:1.6;color:#111;max-width:42em}
+:root[data-skin="original"] .card,:root[data-skin="original"] main>.card:first-of-type{background:#fff;border:0;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 1px 6px #0001}
+:root[data-skin="original"] .card.consult{border:2px solid #234}
+:root[data-skin="original"] .must{border-radius:14px}
+:root[data-skin="original"] .demo-note{border-color:#234;border-radius:14px}
+:root[data-skin="original"] button{border:1px solid #767676;background:#fff;border-radius:999px;font-weight:400}
+:root[data-skin="original"] button.on,:root[data-skin="original"] .cta,:root[data-skin="original"] #filters button.on,:root[data-skin="original"] #viewList.on,:root[data-skin="original"] #viewCal.on,:root[data-skin="original"] .seg button.on{background:#234;color:#fff;border-color:#234;font-weight:700}
+:root[data-skin="original"] .seg button{border-color:#234}
+:root[data-skin="original"] input,:root[data-skin="original"] select,:root[data-skin="original"] textarea{border:1px solid #bbb;border-radius:8px}
+:root[data-skin="original"] a{color:#175c9c}
+:root[data-skin="original"] .consult-btn{color:#14181f;border-color:#234;border-radius:999px}
+:root[data-skin="original"] .consult-btn:hover{color:#fff;background:#234}
+:root[data-skin="original"] .consult a.cta{color:#fff;border-radius:999px}
+:root[data-skin="original"] .step{border:1px solid #ddd;border-radius:12px;padding:14px;background:#fff;display:block}
+:root[data-skin="original"] .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;border-top:0}
+:root[data-skin="original"] .step .no{background:#234;color:#fff;border-radius:999px;font-size:12px}
+:root[data-skin="original"] .step .steprow{margin:10px 0 6px}
+:root[data-skin="original"] .step svg{display:block}
+:root[data-skin="original"] .howtoBox{background:#fff;border:0;border-radius:14px;padding:18px;box-shadow:0 1px 6px #0001}
+:root[data-skin="original"] .yearbar button{background:#7fc79b;border-radius:8px 8px 0 0}
+:root[data-skin="original"] .yearbar button:hover{background:#2f8f5b}
+:root[data-skin="original"] #filters{background:#f6f4ef;border-bottom:0}
+:root[data-skin="original"] #filters button[data-f="keiri"]:not(.on){background:#d9ebe4}
+:root[data-skin="original"] #filters button[data-f="roumu"]:not(.on){background:#e7def3}
+:root[data-skin="original"] #filters button[data-f="soumu"]:not(.on){background:#f3e2d1}
+:root[data-skin="original"] .toggle-all{border:2px solid #234;border-radius:8px;color:#111}
+/* 一覧：月の見出しは濃紺の帯、項目は区切り線の行 */
+:root[data-skin="original"] .group{background:none;border-radius:0;padding:0;margin:22px 0 0}
+:root[data-skin="original"] .group-head,:root[data-skin="original"] .group-head:first-child{background:#234;color:#fff;border-radius:9px;padding:7px 10px;margin:0 0 2px}
+:root[data-skin="original"] .group-head small{background:none;color:#d7dee6!important;font-weight:400;padding:0}
+:root[data-skin="original"] .row,:root[data-skin="original"] .row:has(.tag){background:#fff;border:0;border-bottom:1px solid #ddd;border-radius:0;margin:0}
+:root[data-skin="original"] .row:nth-child(odd){background:#fafafa}
+:root[data-skin="original"] .head{padding:13px 6px;color:#111}
+:root[data-skin="original"] .grow{padding-left:0;min-height:0}
+:root[data-skin="original"] .grow>.box{position:static;display:inline-flex;flex-direction:row;align-items:center;gap:4px;width:auto;margin-right:4px;vertical-align:1px}
+:root[data-skin="original"] .box>.tag{display:inline-block;width:auto;min-width:44px;border-radius:999px;font-size:12px;line-height:1.6;padding:1px 9px;align-self:center}
+:root[data-skin="original"] .box>.daychip,:root[data-skin="original"] .box>.daychip.empty{display:inline-block;width:64px;height:auto;border:1px solid #c9c2b2;background:#faf8f3;color:#111;border-radius:999px;line-height:1.6;padding:1px 7px;text-align:center}
+:root[data-skin="original"] .box>.daychip.empty{border-color:transparent;background:transparent;color:transparent!important;white-space:nowrap;overflow:hidden;padding:1px 0}
+:root[data-skin="original"] .box>.daychip.mine{background:var(--own-bg);color:var(--own-ink);border-color:var(--own-line);box-shadow:none}
+:root[data-skin="original"] .children{background:#faf8f3;margin:0 0 12px 8px;padding:10px 12px;border-radius:10px;border-top:0}
+:root[data-skin="original"] .child{border-bottom:1px dashed #e5e0d5}
+:root[data-skin="original"] .calgrid div{border-color:#ddd;border-radius:10px}
+:root[data-skin="original"] .calgrid .has{background:#eef7f1;border-color:#7fc79b}
+:root[data-skin="original"] .ad{border:1px dashed #bbb;border-radius:14px}
+ @media(max-width:640px){
+  :root[data-skin="original"] main{padding:16px 12px 48px}
+  :root[data-skin="original"] .card,:root[data-skin="original"] main>.card:first-of-type{padding:14px}
+  :root[data-skin="original"] .intro{padding:0}
+  :root[data-skin="original"] .grow,:root[data-skin="original"] .grow>.box{min-height:0}
+  :root[data-skin="original"] .grow>.box{width:auto}
+  :root[data-skin="original"] .box>.daychip,:root[data-skin="original"] .box>.daychip.empty{width:56px;height:auto;padding:1px 5px}
+  :root[data-skin="original"] .box>.tag{font-size:12px;min-width:0;padding:1px 8px}
+  :root[data-skin="original"] .head{line-height:1.6;padding:11px 2px}
+  :root[data-skin="original"] .children{margin-left:0}
+  :root[data-skin="original"] #filters{position:static}
+ }

@@ -1,0 +1,6 @@
+{% extends "tasks/base.html" %}
+{% block content %}
+<h1>閲覧専用です</h1>
+<p>このアカウント（法人閲覧）では、追加・編集・削除はできません。編集するときは、編集者のアカウントでログインしてください。</p>
+<p><a href="{% url 'tasks:dashboard' %}">一覧へ戻る</a></p>
+{% endblock %}

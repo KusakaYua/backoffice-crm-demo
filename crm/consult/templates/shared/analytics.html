@@ -1,0 +1,2 @@
+{% comment %}計測（Issue #10）。測定IDがあるときだけ出す。無ければ何も出さない（Google のスクリプトも読まない）{% endcomment %}{% if ga_measurement_id %}<script>window.GA_MEASUREMENT_ID="{{ ga_measurement_id }}";
+{% include "shared/analytics.js" %}</script>{% endif %}

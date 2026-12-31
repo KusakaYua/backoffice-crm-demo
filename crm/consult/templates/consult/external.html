@@ -1,0 +1,36 @@
+{% extends "consult/base.html" %}
+{% block title %}外部送信について｜問い合わせ管理（デモ）{% endblock %}
+{% block heading %}外部送信について{% endblock %}
+{% block content %}
+{% comment %}Issue #11。測定IDがあるときだけ計測の説明を出し、無いときは計測していないことを出す。文面の元は docs/analytics.md{% endcomment %}
+{% if ga_measurement_id %}
+<div class="card" id="external-on">
+<p style="margin-top:0">このサイト（入口・相談CRM・法人タスクのデモ）では、閲覧数とボタンが押された回数を数えるため、<strong>Google アナリティクス</strong>を使っています。画面を開いたときやボタンを押したときに、お使いのブラウザから次の情報が Google に送られます。</p>
+<h2>送信先</h2>
+<p>Google（サービスの名前：Google アナリティクス）</p>
+<h2>送る情報</h2>
+<ul>
+<li>見た画面の種類と、画面ごとに決めた名前（例：「相談一覧」「法人タスク」）。実際のページの題名は送りません</li>
+<li>見たページのURLと、直前に見たページのURL。「?」から後ろ（絞り込みの条件など）を落とし、番号を「:id」に置き換えてから送ります</li>
+<li>押したボタンの種類（相談の送信、CSVの書き出し、カレンダー（.ics）の書き出し）</li>
+<li>Google のタグが自動で付ける情報（ブラウザの言語、画面の解像度など）と、利用者や訪問を区別するための Cookie（_ga、_ga_ で始まるもの）</li>
+</ul>
+<h2>目的</h2>
+<p>このデモがどのくらい見られ、どのボタンが使われているかを数えて、公開を続けるかどうかを判断するためです。</p>
+<h2>送らない情報</h2>
+<p>相談の内容、呼び名、会社名、担当の名前、金額、社内メモ、メールアドレス、タスクの名前、絞り込みの条件、カレンダーに入れた決算月・従業員数などは送りません。</p>
+<h2>広告への利用</h2>
+<p>Google シグナルと広告のパーソナライズを使わない設定にしています（allow_google_signals と allow_ad_personalization_signals を false）。</p>
+<h2>送らないようにしたいとき</h2>
+<ul>
+<li>ブラウザの設定で Cookie を消す、または受け付けないようにする</li>
+<li>Google が配っている「<a href="https://support.google.com/analytics/answer/181881?hl=ja" rel="noopener">Google アナリティクス オプトアウト アドオン</a>」を使う</li>
+</ul>
+<p><small>カレンダーの計測については、カレンダーの「外部送信について」をご覧ください。</small></p>
+</div>
+{% else %}
+<div class="card" id="external-off">
+<p style="margin:0"><strong>このサイトでは今、計測をしていません。</strong>Google アナリティクスなどの計測のためのタグは入っておらず、計測のために外部へ情報を送ることはありません。計測を始めるときは、このページに送る情報・送信先・目的を書きます。</p>
+</div>
+{% endif %}
+{% endblock %}

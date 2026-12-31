@@ -1,0 +1,1 @@
+{% comment %}フッター（Issue #11）。計測しているときだけ「外部送信について」へのリンクを出す{% endcomment %}{% if ga_measurement_id %}<footer class="site-foot"><a href="{% url 'external' %}">外部送信について</a></footer>{% endif %}

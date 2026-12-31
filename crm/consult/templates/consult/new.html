@@ -1,0 +1,28 @@
+{% extends "consult/base.html" %}
+{% block title %}相談する｜問い合わせ管理（デモ）{% endblock %}
+{% block heading %}{{ preview.kind_label }}{% endblock %}
+{% block content %}
+<div class="card">
+<dl class="kv">
+<dt>項目</dt><dd>{{ preview.c.item_title }}</dd>
+<dt>期限の目安</dt><dd>{{ preview.deadline_text }}{% if preview.due_note %}<br><small>{{ preview.due_note }}</small>{% endif %}</dd>
+<dt>決算月</dt><dd>{{ fiscal_month }}月</dd>
+<dt>従業員数</dt><dd>{{ preview.employees_label }}</dd>
+<dt>自動で付くラベル</dt><dd><span class="tag f-{{ preview.field }}">{{ preview.field }}</span> <span class="tag u-{{ preview.urgency.code }}">{{ preview.urgency.label }}</span></dd>
+</dl>
+<small>カレンダーで選んだ条件から入れています。変えるときはカレンダーに戻ってください。</small>
+</div>
+
+<form method="post" class="card" novalidate data-track="consult_submit">
+{% csrf_token %}
+{{ form.fiscal_month.as_hidden }}{{ form.employees.as_hidden }}{{ form.item.as_hidden }}{{ form.kind.as_hidden }}
+{{ form.non_field_errors }}
+<p class="notice strong">本物の情報（会社名・個人名・連絡先・金額など）は入れないでください。名前は聞きません。呼び名は仮名で、空でもかまいません。</p>
+<label for="{{ form.nickname.id_for_label }}">{{ form.nickname.label }}</label>
+{{ form.nickname.errors }}{{ form.nickname }}
+<label for="{{ form.body.id_for_label }}">{{ form.body.label }}（{{ body_max }}文字まで）</label>
+{{ form.body.errors }}{{ form.body }}
+<p><button type="submit" class="primary">送る</button></p>
+<small>送ってもメールは届きません。送った内容は、このブラウザの相談一覧にだけ出ます。</small>
+</form>
+{% endblock %}

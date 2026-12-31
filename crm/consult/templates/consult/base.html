@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja" data-screen="{{ analytics_screen }}" data-screen-title="{{ analytics_title }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}問い合わせ管理（デモ）{% endblock %}</title>
+<style>
+{% include "shared/design.css" %}
+/* 相談CRMだけの見た目 */
+main{max-width:960px}
+.tag.hint{background:#fff;color:#444;border:1px dashed #999}
+.tag.sample{background:#e8efe9;color:#2f4f3e;border:1px solid #c9d8cc}.tag.mine{background:var(--primary)}
+dl.kv{display:grid;grid-template-columns:9em 1fr;gap:4px 12px;margin:0}dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
+.btn-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:st 1}ol.steps li{counter-increment:st;position:relative;padding:8px 0 10px 34px;border-bottom:1px dashed var(--line)}ol.steps li:last-child{border-bottom:0}ol.steps li::before{content:counter(st);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;background:#e4e9ef;color:var(--primary);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}ol.steps .btn{margin:6px 0 0;display:flex;width:max-content}
+/* 携帯幅：項目名を上、中身を下にして、相談内容を横幅いっぱいで読めるようにする（Issue #9） */
+@media(max-width:640px){dl.kv{grid-template-columns:1fr;gap:0}dl.kv dt{font-size:13px;margin-top:6px}}
+</style>
+{% include "shared/analytics.html" %}
+</head>
+<body><main>
+{% include "shared/flow.html" %}
+<h1>{% block heading %}問い合わせ管理（デモ）{% endblock %}</h1>
+<div class="demo-note" id="demo-notice">
+<strong>制作事例のデモです。</strong>中身はすべて架空で、ここから送った相談は<strong>だれにも届きません</strong>。入力は<strong>{{ keep_hours }}時間</strong>で消えます。本物の会社のデータ・金額・社内メモ・個人情報は入れないでください。
+<details><summary>デモについてくわしく</summary>
+<ul>
+<li>見本の相談はすべて架空です。本当の相談としては受け付けていません。</li>
+<li>メールは送りません（通知は画面の表示だけです）。</li>
+<li>あなたが送った相談と、一覧で変えた内容は<strong>このブラウザだけ</strong>に表示され、他の人には見えません。他の人の入力もあなたには見えません。</li>
+<li>サーバーが再起動したときも入力は消えます。見本データは全員に共通です。</li>
+{% include "shared/analytics_note.html" %}
+</ul>
+</details>
+</div>
+{% block content %}{% endblock %}
+{% include "shared/footer.html" %}
+</main>
+{% block script %}{% endblock %}
+</body>
+</html>
