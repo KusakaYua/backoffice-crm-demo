@@ -237,6 +237,20 @@ const { chromium } = require('playwright');
   await page.evaluate(() => { profile.fiscalMonth = 1; });
   assert.deepEqual(await dueOn('2026-12-31', 'd52'), ['2026/12/31', '2026/12/31', false]); // 選択届出は休日でも延びない
 
+  // .ics は「ずらした日」と「原則の日」を選べる
+  const icsText = async shifted => {
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(s => { window.alert = () => {}; exportIcs(s); }, shifted)]);
+    return require('node:fs').readFileSync(await dl.path(), 'utf8').replaceAll('\r\n ', '');
+  };
+  await page.clock.setFixedTime(new Date('2026-12-31T10:00:00+09:00'));
+  const moved = await icsText(true), plain = await icsText(false);
+  assert.ok(moved.includes('UID:d3-20270104@') && moved.includes('原則の日: 2026/12/31') && !moved.includes('UID:d3@'));
+  assert.ok(plain.includes('UID:d3@') && !plain.includes('UID:d3-2027'));
+  assert.ok(moved.includes('SUMMARY:社会保険料の納付（翌月末が納付期限）（12/31が年末年始のため後ろ倒し）'));
+  assert.ok(moved.includes('（1/31が日曜日のため後ろ倒し）') && !plain.includes('後ろ倒し'));
+  const uids = moved.match(/^UID:.*$/gm);
+  assert.equal(new Set(uids).size, uids.length);
+
   // 書き出しがエラーにならない
   await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
 

@@ -54,7 +54,7 @@
 <label>源泉所得税の納期の特例<select id="pfSpecial"><option value="no">なし（毎月納付）</option><option value="yes">あり（年2回納付）</option></select></label>
 </div>
 </details>
-<small style="display:block;margin-top:8px">※土日祝などで後ろにずれる期限は、ずらした日を出しています（祝日は2027年まで反映）。カレンダー表示と書き出しは原則の日付です。「要確認」は条件で変わる項目です。</small>
+<small style="display:block;margin-top:8px">※土日祝などで後ろにずれる期限は、ずらした日を出しています（祝日は2027年まで反映）。カレンダー表示・Excel・PDFは原則の日付です。.icsは「ずらした日」か「原則の日」を選べます。「要確認」は条件で変わる項目です。</small>
 </div>
 <div id="filters">
 <button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button><button data-f="monthly">毎月</button>
@@ -77,7 +77,7 @@
 
 <h2 id="outTitle">書き出し・保存</h2>
 <div class="outbox" id="outBtns">
-<div class="outsec"><b>社内で共有</b><div class="outlist"><button data-track="excel_export" onclick="exportExcel()">Excel</button><button data-track="ics_export" onclick="exportIcs()">カレンダー（.ics）</button><button type="button" data-print="one" onclick="printList('one')">PDF（1枚）</button><button type="button" data-print="detail" onclick="printList('detail')">PDF（詳しい）</button></div></div>
+<div class="outsec"><b>社内で共有</b><div class="outlist"><button data-track="excel_export" onclick="exportExcel()">Excel</button><button data-track="ics_export" onclick="exportIcs(true)">カレンダー（.ics・ずらした日）</button><button data-track="ics_export" onclick="exportIcs()">カレンダー（.ics・原則の日）</button><button type="button" data-print="one" onclick="printList('one')">PDF（1枚）</button><button type="button" data-print="detail" onclick="printList('detail')">PDF（詳しい）</button></div></div>
 <div class="outsec"><b>入力の控え</b><div class="outlist"><button onclick="exportJson()">バックアップ出力（JSON）</button><label class="filebtn">バックアップから戻す<input id="importFile" type="file" accept="application/json"></label></div></div>
 <small>正本の置き場所：基本項目はこのページの項目データ、入力・変更した内容はこのブラウザ内（localStorage）。パソコンやブラウザを変えると入力内容は移らないので、保管・移行は「バックアップ出力（JSON）」を正本として残してください。Excelは社内で見るための出力表で、この画面へは戻せません。</small>
 </div>
@@ -681,22 +681,44 @@ function icsOwnFor(i){
  const v=String(i.ownDay||'').trim();if(!v)return null;
  return icsDateFor({...i,bucket:'',date:'',day:(v==='末'||v==='月末')?'月末':Number(v)+'日'});
 }
-function exportIcs(){
+// 原則の日が休みになる理由。予定の題名に入れる
+function closedReason(x){
+ const w=x.getDay();if(w===6)return '土曜日';if(w===0)return '日曜日';
+ return HOLIDAYS.has(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`)?'祝日':'年末年始';
+}
+// 土日祝でずらした日は、月や年で違うので、くり返しにせず1件ずつ出す。祝日一覧がある年の分まで
+function shiftedEvents(i){
+ const rule=Object.keys(SHIFT).find(k=>SHIFT[k].includes(i.id));
+ if(!rule||!i.bucket||/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return [];
+ const t=today0(),last=HOLIDAY_YEARS[HOLIDAY_YEARS.length-1],out=[];
+ const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+ let x=nextDue(i,new Date(t.getFullYear(),t.getMonth(),t.getDate()-10));
+ while(x&&x.getFullYear()<=last){
+  let y=x;while(isClosed(y,rule))y=new Date(y.getFullYear(),y.getMonth(),y.getDate()+1);
+  if(y.getFullYear()>last)y=x; // 一覧の範囲を越える分は原則の日のまま
+  if(y>=t)out.push({date:iso(y),rrule:'',raw:+y===+x?'':fmtDate(x),why:+y===+x?'':`（${x.getMonth()+1}/${x.getDate()}が${closedReason(x)}のため後ろ倒し）`});
+  x=nextDue(i,new Date(x.getFullYear(),x.getMonth(),x.getDate()+1));
+ }
+ return out;
+}
+function exportIcs(shifted){
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Just a nap//Backoffice Calendar//JA'];
  const stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');
  let included=0,skipped=0;
  let own=0;
  shownItems().forEach(i=>{
-  const when=icsDateFor(i),mine=icsOwnFor(i);
-  if(!when&&!mine){skipped++;return}
+  const moved=shifted===true?shiftedEvents(i):[];
+  const when=moved.length?null:icsDateFor(i),mine=icsOwnFor(i);
+  if(!when&&!mine&&!moved.length){skipped++;return}
   const desc=[i.note||'',i.when?`公的期限: ${i.when}`:'',dueText(i,i.ownDate,i.ownDay)?`社内作業日: ${dueText(i,i.ownDate,i.ownDay)}`:'',i.startDate?`いつから: ${i.startDate}`:'',(i.periodStart||i.periodEnd)?`対象期間: ${i.periodStart||'—'}〜${i.periodEnd||'—'}`:'',i.prepDate?`社内作業開始日: ${i.prepDate}`:'',i.memo,...(i.subtasks||[]).map(t=>`${typeof t==='string'?'[未] '+t:(t.done?'[済] ':'[未] ')+t.text+(dueText(i,t.due,t.dueDay)?'（作業日 '+dueText(i,t.due,t.dueDay)+'）':'')}`),i.docName,i.docUrl].filter(Boolean).join('\n');
-  const add=(uid,title,w)=>{lines.push('BEGIN:VEVENT',`UID:${uid}@justanap.local`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${w.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(title)}`);if(w.rrule)lines.push(w.rrule);if(desc)lines.push(`DESCRIPTION:${icsEscape(desc)}`);lines.push('END:VEVENT')};
+  const add=(uid,title,w)=>{const desc2=[w.raw?`原則の日: ${w.raw}`:'',desc].filter(Boolean).join('\n');lines.push('BEGIN:VEVENT',`UID:${uid}@justanap.local`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${w.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(title)}`);if(w.rrule)lines.push(w.rrule);if(desc2)lines.push(`DESCRIPTION:${icsEscape(desc2)}`);lines.push('END:VEVENT')};
   if(when){included++;add(i.id,i.title,when)}
+  if(moved.length){included++;moved.forEach(w=>add(`${i.id}-${w.date.replaceAll('-','')}`,i.title+(w.why||''),w))}
   if(mine){own++;add(i.id+'-own','【社内】'+i.title,mine)}
  });
  lines.push('END:VCALENDAR');
  download('backoffice-calendar.ics',lines.map(icsFold).join('\r\n')+'\r\n','text/calendar');
- alert(`カレンダー出力：公的期限など${included}件、社内期限${own}件を入れました。日付は原則の日付です（土日祝の調整はしていません）。日付がない${skipped}件は、日付を入れると出力できます。`);
+ alert(`カレンダー出力：公的期限など${included}件、社内期限${own}件を入れました。${shifted===true?`土日祝などでずれる期限はずらした日で、${HOLIDAY_YEARS[HOLIDAY_YEARS.length-1]}年分まで1件ずつ入れました。`:'日付は原則の日付です（土日祝の調整はしていません）。'}原則の日とずらした日の両方を取り込むと重なるので、どちらか一方を使ってください。日付がない${skipped}件は、日付を入れると出力できます。`);
 }
 
 function crc32(bytes){let table=crc32.t;if(!table){table=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}}let crc=0xFFFFFFFF;for(const b of bytes)crc=table[(crc^b)&0xFF]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0}
