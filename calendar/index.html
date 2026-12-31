@@ -878,7 +878,8 @@ const defaults=DATA.items.map(({note,...i})=>{
  return{...x,...slot(x)};
 });
 const PROFILE_KEY='backoffice-calendar-demo-profile-v1';
-let profile=Object.assign({fiscalMonth:3,employees:'1-9',special:false},JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}'));
+let profile={fiscalMonth:3,employees:'1-9',special:false};
+try{Object.assign(profile,JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}'))}catch(e){}
 function bandOf(code){return BANDS.find(b=>b.code===code)||BANDS[1]}
 // 年間の期限として日付を出す項目
 function isDated(i){return i.bucket==='annual'}
@@ -960,7 +961,20 @@ function setupProfile(){
 }
 // 前の版で保存した内容や復元したファイルに開発用のメモが入っていたら消す。利用者が自分で入力した補足は残す
 function dropDevNotes(list){list.forEach(c=>{const d=DATA.items.find(x=>x.id===c.id);if(d&&d.note&&c.note===d.note)delete c.note});return list}
-let custom=dropDevNotes(JSON.parse(localStorage.getItem(KEY)||'[]'));
+function loadCustom(){
+ const raw=localStorage.getItem(KEY);
+ try{
+  const list=JSON.parse(raw||'[]');
+  if(!Array.isArray(list)||!list.every(c=>c&&typeof c.id==='string'))throw new Error('broken');
+  return list;
+ }catch(e){
+  let kept=false;
+  try{localStorage.setItem(KEY+'-broken',raw);kept=true}catch(x){}
+  setTimeout(()=>alert('保存していた内容を読み込めなかったので、入力がない状態で開きました。'+(kept?'元の内容は、このブラウザに残しています。':'')+'バックアップがあれば「復元」で読み込んでください。'));
+  return [];
+ }
+}
+let custom=dropDevNotes(loadCustom());
 custom.forEach(i=>{if(i.id==='d14'){i.id='d14a';delete i.title;delete i.subtasks;delete i.when;delete i.category}});
 let filter='all';
 const closedGroups=new Set(['時期は会社による']);
@@ -1201,7 +1215,13 @@ document.querySelectorAll('#filters button[data-f]').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('#filters button[data-f]').forEach(x=>x.classList.remove('on'));b.classList.add('on');filter=b.dataset.f;allOpen=false;document.getElementById('toggleAll').textContent='全部開く ▼';render()});
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
 function exportJson(){download('backoffice-calendar-backup.json',JSON.stringify(custom,null,2),'application/json')}
-function icsEscape(s){return String(s||'').replaceAll('\\','\\\\').replaceAll(',','\\,').replaceAll(';','\\;').replace(/\r?\n/g,'\\n')}
+function icsEscape(s){return String(s||'').replaceAll('\\','\\\\').replaceAll(',','\\,').replaceAll(';','\\;').replace(/\r\n?|\n|\u000B/g,'\\n').replace(/[\u0000-\u0008\u000C\u000E-\u001F]/g,'')}
+// 規格（RFC 5545）の決まり：1行は75バイトまで。続きは行の先頭に空白を1つ置く。文字の途中では切らない
+function icsFold(line){
+ const enc=new TextEncoder();let out='',size=0;
+ for(const ch of line){const n=enc.encode(ch).length;if(size+n>75){out+='\r\n ';size=1}out+=ch;size+=n}
+ return out;
+}
 function icsDateFor(i){
  if(/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return{date:i.date,rrule:i.repeat==='monthly'?'RRULE:FREQ=MONTHLY':i.repeat==='yearly'?'RRULE:FREQ=YEARLY':''};
  if(i.bucket){
@@ -1239,18 +1259,19 @@ function icsOwnFor(i){
 }
 function exportIcs(){
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Just a nap//Backoffice Calendar//JA'];
+ const stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');
  let included=0,skipped=0;
  let own=0;
  shownItems().forEach(i=>{
   const when=icsDateFor(i),mine=icsOwnFor(i);
   if(!when&&!mine){skipped++;return}
   const desc=[i.note||'',i.when?`公的期限: ${i.when}`:'',dueText(i,i.ownDate,i.ownDay)?`社内作業日: ${dueText(i,i.ownDate,i.ownDay)}`:'',i.startDate?`いつから: ${i.startDate}`:'',(i.periodStart||i.periodEnd)?`対象期間: ${i.periodStart||'—'}〜${i.periodEnd||'—'}`:'',i.prepDate?`社内作業開始日: ${i.prepDate}`:'',i.memo,...(i.subtasks||[]).map(t=>`${typeof t==='string'?'[未] '+t:(t.done?'[済] ':'[未] ')+t.text+(dueText(i,t.due,t.dueDay)?'（作業日 '+dueText(i,t.due,t.dueDay)+'）':'')}`),i.docName,i.docUrl].filter(Boolean).join('\n');
-  const add=(uid,title,w)=>{lines.push('BEGIN:VEVENT',`UID:${uid}@justanap.local`,`DTSTART;VALUE=DATE:${w.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(title)}`);if(w.rrule)lines.push(w.rrule);if(desc)lines.push(`DESCRIPTION:${icsEscape(desc)}`);lines.push('END:VEVENT')};
+  const add=(uid,title,w)=>{lines.push('BEGIN:VEVENT',`UID:${uid}@justanap.local`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${w.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(title)}`);if(w.rrule)lines.push(w.rrule);if(desc)lines.push(`DESCRIPTION:${icsEscape(desc)}`);lines.push('END:VEVENT')};
   if(when){included++;add(i.id,i.title,when)}
   if(mine){own++;add(i.id+'-own','【社内】'+i.title,mine)}
  });
  lines.push('END:VCALENDAR');
- download('backoffice-calendar.ics',lines.join('\r\n'),'text/calendar');
+ download('backoffice-calendar.ics',lines.map(icsFold).join('\r\n')+'\r\n','text/calendar');
  alert(`カレンダー出力：公的期限など${included}件、社内期限${own}件を入れました。日付がない${skipped}件は、日付を入れると出力できます。`);
 }
 

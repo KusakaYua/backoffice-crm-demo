@@ -190,6 +190,28 @@ const { chromium } = require('playwright');
     return msg;
   }), /保存できませんでした/);
 
+  // .ics：予定ごとに DTSTAMP があり、行は75バイト以内。折り返しを戻すと元の文字になる
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => { window.alert = () => {}; exportIcs(); })]);
+  const ics = require('node:fs').readFileSync(await dl.path(), 'utf8');
+  assert.equal(ics.split('DTSTAMP:').length, ics.split('BEGIN:VEVENT').length);
+  assert.ok(ics.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
+  assert.ok(!ics.includes('\uFFFD') && ics.endsWith('END:VCALENDAR\r\n'));
+  assert.ok(ics.replaceAll('\r\n ', '').includes('SUMMARY:社会保険料の納付（翌月末が納付期限）'));
+  // 保存内容が壊れていても一覧が出て、元の内容は残る
+  for (const raw of ['{壊れ', '{"a":1}', '[null]']) {
+    const c = await browser.newContext();
+    const q = await c.newPage();
+    const messages = [];
+    q.on('dialog', d => { messages.push(d.message()); d.accept(); });
+    await q.addInitScript(r => { localStorage.setItem('backoffice-calendar-selfuse-v06', r); localStorage.setItem('backoffice-calendar-demo-profile-v1', '{'); }, raw);
+    await q.goto(url);
+    await q.waitForTimeout(200);
+    assert.ok(await q.locator('[id^="row-"]').count() > 0, raw);
+    assert.equal(await q.evaluate(() => localStorage.getItem('backoffice-calendar-selfuse-v06-broken')), raw);
+    assert.match(messages.join(), /読み込めなかった/);
+    await c.close();
+  }
+
   // 書き出しがエラーにならない
   await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
 
