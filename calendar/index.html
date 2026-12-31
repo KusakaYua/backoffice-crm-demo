@@ -122,7 +122,7 @@ button{padding:8px 12px;min-height:40px}
 .grid{grid-template-columns:1fr}
 }
 /* G: 移行メモの注意に沿った版 */
-:root{--card:#f7f8f9;--ink:#14181f;--muted:#333c49;--line:#a9b1bb;--alert:#9e2f28}
+:root{--card:#f7f8f9;--ink:#14181f;--muted:#14181f;--line:#a9b1bb;--alert:#9e2f28}
 body{line-height:1.75}
 h2{border-left:6px solid var(--accent)}
 .card,.row,.group-head,.step,button,.cta,input,select,textarea,.pill,.tag,.daychip,.calgrid div,.consult a.cta,.ad{border-radius:2px}
@@ -155,13 +155,13 @@ main>.card:first-of-type{background:none;border:0;padding:0}
 .grow>.tag{display:table;font-size:14px;line-height:1.6;padding:0 12px;margin:0 0 4px;border-radius:4px}
 .grow>.daychip,.grow>.daychip.empty{position:absolute;left:0;top:0;width:108px;min-height:80px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:4px;font-size:24px;line-height:1.25;font-weight:700;border-radius:6px}
 .grow>.daychip{background:#1b1340;border:0;color:#fff}
-.grow>.daychip.empty{background:#ecebf3;color:#1b1340}
+.grow>.daychip.empty{background:#ecebf3;color:#14181f}
 .grow>.daychip.empty::before{content:"日付\A未定";white-space:pre;font-size:14px}
 @media(max-width:640px){.group{padding:4px 7px 8px}.grow>.daychip,.grow>.daychip.empty{display:flex;width:76px;font-size:18px}}
 .grow>.daychip{word-break:auto-phrase}
 /* I: 日付のトーンを落とす + 公的/社内を分けて表示 */
 .grow>.daychip{background:#eceaf7;color:#2b2466;border:0}
-.grow>.daychip.empty{background:none;border:1px dashed #b9b6d0;color:#5a5678}
+.grow>.daychip.empty{background:none;border:1px dashed #b9b6d0;color:#14181f}
 .grow>div.own small{display:inline-block;background:#fff;border:2px solid #9e2f28;color:#8f1d17;border-radius:4px;padding:0 10px;font-weight:700;font-size:14px}
 .ev{display:block;margin-top:3px;font-weight:400;line-height:1.4}
 .ev i{font-style:normal;font-weight:700;border-radius:3px;border:1px solid}
@@ -232,7 +232,7 @@ main{position:relative}
 #skinMenu i{width:18px;height:18px;border-radius:3px}
 .howtoBox summary{padding:12px 0;font-size:16px}
 .notice{margin:0 0 20px}
-.notice>small{display:block;font-size:14px;line-height:1.9;border-left:4px solid var(--accent);padding:2px 0 2px 12px;color:#2c313a}
+.notice>small{display:block;font-size:14px;line-height:1.9;border-left:4px solid var(--accent);padding:2px 0 2px 12px;color:#14181f}
 
 /* 色弱対応の3種類: 分類3色は共通 */
 #skinMenu p{margin:6px 6px 2px;font-size:12px;text-align:left}
@@ -247,7 +247,7 @@ main{position:relative}
 .intro{border-radius:4px}
 .intro h1{line-height:1.4}
 .intro .pill{background:#fff}
-.intro .terms{margin:0;font-size:14px;color:#444955}
+.intro .terms{margin:0;font-size:14px;color:#14181f}
 main{padding-top:16px}
 .titlerow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .titlerow h1{margin:0}
@@ -266,7 +266,7 @@ body.has-bar{padding-bottom:110px}
 .intro .ph{display:inline-block}
 .intro .lead{line-height:1.75;font-weight:400;color:var(--ink2)}
 .intro .fine{border-top:1px solid #0002;padding-top:10px}
-.intro .fine p{margin:0;font-size:12px;line-height:1.65;color:#444955}
+.intro .fine p{margin:0;font-size:12px;line-height:1.65;color:#14181f}
 .intro .fine p+p{margin-top:2px}
 /* 薄い文字を濃く・少し太く */
 :root{--sub-ink:#1f232b}
@@ -332,7 +332,7 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
 .demo-note{margin:8px 0 12px;color:#1f232b;background:#fff;border:2px solid #1f4e8c}
 .est{font-size:12px;font-weight:400;color:#14181f;margin-top:2px;line-height:1.5}
 .est.soon{color:#9e2f28;font-weight:700}
-.due-note{font-size:12px;font-weight:400;color:#444955;line-height:1.5}
+.due-note{font-size:12px;font-weight:400;color:#14181f;line-height:1.5}
 .badges{margin-left:4px}
 .consult-btn{display:inline-block;font-size:12px;font-weight:700;text-decoration:none;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:3px;padding:1px 10px;margin-top:4px;white-space:nowrap}
 .consult-btn:hover{background:var(--accent);color:#fff}
@@ -361,7 +361,7 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
  :root[data-skin="original"] .seg button{border-color:#234}
  :root[data-skin="original"] input,:root[data-skin="original"] select,:root[data-skin="original"] textarea{border:1px solid #bbb;border-radius:8px}
  :root[data-skin="original"] a{color:#175c9c}
- :root[data-skin="original"] .consult-btn{color:#234;border-color:#234;border-radius:999px}
+ :root[data-skin="original"] .consult-btn{color:#14181f;border-color:#234;border-radius:999px}
  :root[data-skin="original"] .consult-btn:hover{color:#fff;background:#234}
  :root[data-skin="original"] .consult a.cta{color:#fff;border-radius:999px}
  :root[data-skin="original"] .step{border:1px solid #ddd;border-radius:12px;padding:14px;background:#fff;display:block}
@@ -415,7 +415,7 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
 @media(min-width:641px){.calgrid .ev i{display:inline-block;margin:0 0 1px}.calgrid .ev span{display:block;word-break:auto-phrase;line-break:strict}}
 
 /* T: 注意書きは赤枠にせず、濃い灰色の小さい文字にする。赤は残り7日以内の期限だけ */
-main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;margin:10px 0;font-weight:400;color:#333c49}
+main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;margin:10px 0;font-weight:400;color:#14181f}
 
 /* U: 印刷・PDF（1枚版と詳しい版）。ボタンを押した時だけ、早見表だけを印刷する */
 #printArea{display:none}
@@ -507,9 +507,9 @@ main #summary b{font-size:var(--fs-body)!important}
 @media(max-width:359px){main .titlerow{flex-wrap:wrap;justify-content:flex-end}main .titlerow .skin{order:-1}main .titlerow h1{width:100%}}
 
 /* 色（標準の見た目だけ。きせかえはそれぞれの色のまま） */
-:root:is([data-skin="ai"],:not([data-skin])){--bg:#e6e9ee;--card:#fff;--ink:#14181f;--ink2:#14181f;--text:#14181f;--muted:#4a5058;--sub-ink:#4a5058;--line:#c5cbd2;--accent:#1f4e8c;--accent-dark:#163a6b;--tint:#e8eef7;--group:transparent;--link:#1f4e8c;--primary:#1f4e8c;--primary-ink:#fff;--danger:#9e2f28;--over:#9e2f28;--warn:#9e2f28;--alert:#9e2f28;--soft:#fff;--own-ink:#4a5058;--own-bg:#fff;--own-line:#c5cbd2;--own-line2:#c5cbd2}
+:root:is([data-skin="ai"],:not([data-skin])){--bg:#e6e9ee;--card:#fff;--ink:#14181f;--ink2:#14181f;--text:#14181f;--muted:#14181f;--sub-ink:#14181f;--line:#c5cbd2;--accent:#1f4e8c;--accent-dark:#163a6b;--tint:#e8eef7;--group:transparent;--link:#1f4e8c;--primary:#1f4e8c;--primary-ink:#fff;--danger:#9e2f28;--over:#9e2f28;--warn:#9e2f28;--alert:#9e2f28;--soft:#fff;--own-ink:#14181f;--own-bg:#fff;--own-line:#c5cbd2;--own-line2:#c5cbd2}
 :root:is([data-skin="ai"],:not([data-skin])) body{color:#14181f}
-:root:is([data-skin="ai"],:not([data-skin])) .intro .fine p,:root:is([data-skin="ai"],:not([data-skin])) .intro .fine strong,:root:is([data-skin="ai"],:not([data-skin])) .paren,:root:is([data-skin="ai"],:not([data-skin])) .cond,:root:is([data-skin="ai"],:not([data-skin])) .note,:root:is([data-skin="ai"],:not([data-skin])) .chev,:root:is([data-skin="ai"],:not([data-skin])) .ad,:root:is([data-skin="ai"],:not([data-skin])) label,:root:is([data-skin="ai"],:not([data-skin])) footer p,:root:is([data-skin="ai"],:not([data-skin])) #skinMenu p,:root:is([data-skin="ai"],:not([data-skin])) .card small,:root:is([data-skin="ai"],:not([data-skin])) .card>small,:root:is([data-skin="ai"],:not([data-skin])) main>small,:root:is([data-skin="ai"],:not([data-skin])) .due-note,:root:is([data-skin="ai"],:not([data-skin])) .weekday{color:#4a5058!important}
+:root:is([data-skin="ai"],:not([data-skin])) .intro .fine p,:root:is([data-skin="ai"],:not([data-skin])) .intro .fine strong,:root:is([data-skin="ai"],:not([data-skin])) .paren,:root:is([data-skin="ai"],:not([data-skin])) .cond,:root:is([data-skin="ai"],:not([data-skin])) .note,:root:is([data-skin="ai"],:not([data-skin])) .chev,:root:is([data-skin="ai"],:not([data-skin])) .ad,:root:is([data-skin="ai"],:not([data-skin])) label,:root:is([data-skin="ai"],:not([data-skin])) footer p,:root:is([data-skin="ai"],:not([data-skin])) #skinMenu p,:root:is([data-skin="ai"],:not([data-skin])) .card small,:root:is([data-skin="ai"],:not([data-skin])) .card>small,:root:is([data-skin="ai"],:not([data-skin])) main>small,:root:is([data-skin="ai"],:not([data-skin])) .due-note,:root:is([data-skin="ai"],:not([data-skin])) .weekday{color:#14181f!important}
 :root:is([data-skin="ai"],:not([data-skin])) .lead,:root:is([data-skin="ai"],:not([data-skin])) .intro .lead,:root:is([data-skin="ai"],:not([data-skin])) main .intro .lead,:root:is([data-skin="ai"],:not([data-skin])) .head,:root:is([data-skin="ai"],:not([data-skin])) .group-head,:root:is([data-skin="ai"],:not([data-skin])) .group-head:first-child,:root:is([data-skin="ai"],:not([data-skin])) .group-head small,:root:is([data-skin="ai"],:not([data-skin])) h1,:root:is([data-skin="ai"],:not([data-skin])) h2,:root:is([data-skin="ai"],:not([data-skin])) main .intro h1,:root:is([data-skin="ai"],:not([data-skin])) .sub,:root:is([data-skin="ai"],:not([data-skin])) main .intro .sub,:root:is([data-skin="ai"],:not([data-skin])) .must strong,:root:is([data-skin="ai"],:not([data-skin])) .must .asof,:root:is([data-skin="ai"],:not([data-skin])) .est,:root:is([data-skin="ai"],:not([data-skin])) .pill,:root:is([data-skin="ai"],:not([data-skin])) main .intro .pills .pill{color:#14181f}
 :root:is([data-skin="ai"],:not([data-skin])) h2{border-left-color:#14181f}
 :root:is([data-skin="ai"],:not([data-skin])) .card,:root:is([data-skin="ai"],:not([data-skin])) .row,:root:is([data-skin="ai"],:not([data-skin])) .howtoBox,:root:is([data-skin="ai"],:not([data-skin])) #skinMenu,:root:is([data-skin="ai"],:not([data-skin])) #backupBar,:root:is([data-skin="ai"],:not([data-skin])) .children,:root:is([data-skin="ai"],:not([data-skin])) .child,:root:is([data-skin="ai"],:not([data-skin])) .srclist li,:root:is([data-skin="ai"],:not([data-skin])) details,:root:is([data-skin="ai"],:not([data-skin])) footer,:root:is([data-skin="ai"],:not([data-skin])) .intro .fine{border-color:#c5cbd2}
@@ -524,7 +524,7 @@ main #summary b{font-size:var(--fs-body)!important}
 :root:is([data-skin="ai"],:not([data-skin])) main button.on,:root:is([data-skin="ai"],:not([data-skin])) main .seg button.on,:root:is([data-skin="ai"],:not([data-skin])) main #filters button.on,:root:is([data-skin="ai"],:not([data-skin])) #skinMenu button[aria-pressed="true"]{background:#e8eef7;color:#1f4e8c;border-color:#1f4e8c}
 :root:is([data-skin="ai"],:not([data-skin])) main .cta,:root:is([data-skin="ai"],:not([data-skin])) #backupNow{background:#1f4e8c;color:#fff;border-color:#1f4e8c}
 :root:is([data-skin="ai"],:not([data-skin])) main .cta:hover,:root:is([data-skin="ai"],:not([data-skin])) main .cta:active,:root:is([data-skin="ai"],:not([data-skin])) #backupNow:hover{background:#163a6b;color:#fff;border-color:#163a6b}
-:root:is([data-skin="ai"],:not([data-skin])) main button:disabled{color:#9aa1ab;border-color:#9aa1ab}
+:root:is([data-skin="ai"],:not([data-skin])) main button:disabled{color:#14181f;border-color:#9aa1ab}
 :root:is([data-skin="ai"],:not([data-skin])) input,:root:is([data-skin="ai"],:not([data-skin])) select,:root:is([data-skin="ai"],:not([data-skin])) textarea{border-color:#c5cbd2;color:#14181f}
 :root:is([data-skin="ai"],:not([data-skin])) button:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) a:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) input:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) select:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) textarea:focus-visible,:root:is([data-skin="ai"],:not([data-skin])) summary:focus-visible{outline-color:#163a6b}
 :root:is([data-skin="ai"],:not([data-skin])) main #filters button[data-f="keiri"]:not(.on){color:#006d77;border-color:#006d77}
@@ -538,18 +538,18 @@ main #summary b{font-size:var(--fs-body)!important}
 :root:is([data-skin="ai"],:not([data-skin])) .u-red,:root:is([data-skin="ai"],:not([data-skin])) .u-yellow{background:#9e2f28;color:#fff}
 :root:is([data-skin="ai"],:not([data-skin])) .u-gray{background:#4a5058;color:#fff}
 :root:is([data-skin="ai"],:not([data-skin])) .box>.daychip{background:#e6e9ee;color:#14181f}
-:root:is([data-skin="ai"],:not([data-skin])) .box>.daychip.mine,:root:is([data-skin="ai"],:not([data-skin])) .grow>div.own small{background:#fff;color:#4a5058;border-color:#c5cbd2;box-shadow:inset 0 0 0 1px #c5cbd2}
-:root:is([data-skin="ai"],:not([data-skin])) .box>.daychip.empty{background:#fff;color:#9aa1ab!important}
-:root:is([data-skin="ai"],:not([data-skin])) .empty,:root:is([data-skin="ai"],:not([data-skin])) .daychip.empty::before{color:#9aa1ab}
+:root:is([data-skin="ai"],:not([data-skin])) .box>.daychip.mine,:root:is([data-skin="ai"],:not([data-skin])) .grow>div.own small{background:#fff;color:#14181f;border-color:#c5cbd2;box-shadow:inset 0 0 0 1px #c5cbd2}
+:root:is([data-skin="ai"],:not([data-skin])) .box>.daychip.empty{background:#fff;color:#14181f!important}
+:root:is([data-skin="ai"],:not([data-skin])) .empty,:root:is([data-skin="ai"],:not([data-skin])) .daychip.empty::before{color:#14181f}
 :root:is([data-skin="ai"],:not([data-skin])) .ev.pub i{background:#fff;color:#1f4e8c;border-color:#1f4e8c}
-:root:is([data-skin="ai"],:not([data-skin])) .ev.own i{background:#fff;color:#4a5058;border-color:#4a5058}
+:root:is([data-skin="ai"],:not([data-skin])) .ev.own i{background:#fff;color:#14181f;border-color:#4a5058}
 :root:is([data-skin="ai"],:not([data-skin])) .calgrid .has{background:#fff;border-color:#4a5058}
-:root:is([data-skin="ai"],:not([data-skin])) .calgrid b,:root:is([data-skin="ai"],:not([data-skin])) .calgrid div.wd{color:#4a5058}
+:root:is([data-skin="ai"],:not([data-skin])) .calgrid b,:root:is([data-skin="ai"],:not([data-skin])) .calgrid div.wd{color:#14181f}
 :root:is([data-skin="ai"],:not([data-skin])) .est.soon,:root:is([data-skin="ai"],:not([data-skin])) .period.soon,:root:is([data-skin="ai"],:not([data-skin])) .period.over,:root:is([data-skin="ai"],:not([data-skin])) .weekday.weekend{color:#9e2f28!important}
 :root:is([data-skin="ai"],:not([data-skin])) .yearbar button{background:#1f4e8c}
 :root:is([data-skin="ai"],:not([data-skin])) .yearbar button:hover,:root:is([data-skin="ai"],:not([data-skin])) .yearbar button:active{background:#163a6b}
 :root:is([data-skin="ai"],:not([data-skin])) .yearbar button[data-n="0件"]{background:#9aa1ab}
-:root:is([data-skin="ai"],:not([data-skin])) #yearlabels span,:root:is([data-skin="ai"],:not([data-skin])) .yearbar button::before{color:#4a5058!important}
+:root:is([data-skin="ai"],:not([data-skin])) #yearlabels span,:root:is([data-skin="ai"],:not([data-skin])) .yearbar button::before{color:#14181f!important}
 :root:is([data-skin="ai"],:not([data-skin])) main .howtoBox .step .no{background:#1f4e8c;color:#fff}
 :root:is([data-skin="ai"],:not([data-skin])) main .howtoBox a.step:hover,:root:is([data-skin="ai"],:not([data-skin])) main .howtoBox a.step:focus-visible{border-color:#163a6b;box-shadow:0 0 0 1px #163a6b}
 :root:is([data-skin="ai"],:not([data-skin])) main .consult-btn{color:#1f4e8c;border-color:#1f4e8c;background:#fff}
