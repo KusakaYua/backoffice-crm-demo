@@ -1225,7 +1225,7 @@ function icsDateFor(i){
 function icsOwnFor(i){
  if(/^\d{4}-\d{2}-\d{2}$/.test(i.ownDate||''))return{date:i.ownDate,rrule:groupOf(i)==='毎月'?'RRULE:FREQ=MONTHLY':''};
  const v=String(i.ownDay||'').trim();if(!v)return null;
- return icsDateFor({...i,date:'',day:(v==='末'||v==='月末')?'月末':Number(v)+'日'});
+ return icsDateFor({...i,bucket:'',date:'',day:(v==='末'||v==='月末')?'月末':Number(v)+'日'});
 }
 function exportIcs(){
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Just a nap//Backoffice Calendar//JA'];
@@ -1294,7 +1294,8 @@ function printHtml(kind){
  const head=`<p class="pt">バックオフィス期限 早見表</p><p class="pc">決算月 ${profile.fiscalMonth}月／従業員 ${esc(bandOf(profile.employees).label)}／源泉所得税の納期の特例 ${profile.special?'あり':'なし'}　（${fmtDate(t)} 作成）</p>`;
  const foot='<p class="pc">期限は目安です。土日祝の調整はしていません。※は条件で変わる項目です。公式ページで確認してください。</p>';
  const mark=i=>i.needsCheck?' ※':'';
- if(kind==='one')return head+'<div class="cols">'+groups.map(o=>`<div class="blk"><div class="gh">${esc(o.g)}</div>${o.list.map(i=>`<div class="ln"><b>${esc(day(i))}</b><span>${esc(i.title)}${mark(i)}</span></div>`).join('')}</div>`).join('')+'</div>'+foot;
+ const inner=i=>{const v=dueText(i,i.ownDate,i.ownDay);return v?`（社内 ${esc(v)}）`:''};
+ if(kind==='one')return head+'<div class="cols">'+groups.map(o=>`<div class="blk"><div class="gh">${esc(o.g)}</div>${o.list.map(i=>`<div class="ln"><b>${esc(day(i))}</b><span>${esc(i.title)}${mark(i)}${inner(i)}</span></div>`).join('')}</div>`).join('')+'</div>'+foot;
  return head+groups.map(o=>`<table class="${o.list.length<=8?'keep':''}"><caption>${esc(o.g)}</caption><thead><tr><th style="width:11mm">分類</th><th style="width:11mm">日</th><th style="width:52mm">項目</th><th>期限と注意</th><th style="width:16mm">社内期限</th><th style="width:14mm">担当</th><th style="width:7mm">済</th></tr></thead><tbody>${o.list.map(i=>{
   const info=[i.when||i.date,i.dueNote,i.needsCheck?i.checkNote:'',i.note,i.memo].filter(Boolean).map(esc).join('<br>');
   const own=dueText(i,i.ownDate,i.ownDay)||i.ownDate||'';

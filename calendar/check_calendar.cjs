@@ -150,6 +150,19 @@ const { chromium } = require('playwright');
   await page.reload();
   assert.deepEqual(await page.evaluate(() => ['d1', 'd14a'].map(id => allItems().find(i => i.id === id).note || '')), ['', '自分で入れた補足']);
 
+  // 社内の日を入れた項目は、.ics でも公的な期限の日ではなく社内の日になる。1枚版の印刷にも出る
+  const own = await page.evaluate(() => {
+    const list = shownItems().filter(i => groupOf(i) === '毎月' || /^\d+月$/.test(groupOf(i)));
+    list.forEach(i => { ensureCustom(i.id).ownDay = '5'; });
+    window.print = () => {}; printList('one');
+    const print = document.getElementById('printArea').textContent;
+    window.dispatchEvent(new Event('afterprint'));
+    const now = shownItems().filter(i => list.some(x => x.id === i.id));
+    return { n: now.length, days: [...new Set(now.map(i => (icsOwnFor(i) || { date: '' }).date.slice(8)))], inner: print.split('（社内 ').length - 1 };
+  });
+  assert.deepEqual(own.days, ['05']);
+  assert.equal(own.inner, own.n);
+
   // 書き出しがエラーにならない
   await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
 
