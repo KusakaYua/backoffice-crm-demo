@@ -581,6 +581,8 @@ h1 .ver{display:inline-block;font-size:24px;font-weight:700;white-space:nowrap}
 /* 読みにくかった説明文を黒くそろえる。枠の中の文字は枠線から離す */
 :root:is([data-skin="ai"],:not([data-skin])) main .howtoBox .step p,:root:is([data-skin="ai"],:not([data-skin])) main .card>small.chartnote,:root:is([data-skin="ai"],:not([data-skin])) main .card>small.chartnote span{color:#14181f!important;font-size:15px!important;font-weight:400}
 :root:is([data-skin="ai"],:not([data-skin])) details:not(.topnote){padding-left:14px;padding-right:14px}
+/* 使い方の本文は1文字分右へ */
+main .howtoBox .step p{padding-left:1em}
 /* 一覧の項目の左の帯は分類の色（上の線の色のまとめ指定より後に置く） */
 :root:is([data-skin="ai"],:not([data-skin])) .row{border-left-color:#4a5260}
 :root:is([data-skin="ai"],:not([data-skin])) .row:has(.tag.keiri){border-left-color:var(--c-keiri)}
