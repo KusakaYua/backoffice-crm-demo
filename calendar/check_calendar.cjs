@@ -166,6 +166,30 @@ const { chromium } = require('playwright');
   // 社内の日が月末の時は「毎月末」「5月末」と出る
   assert.deepEqual(await page.evaluate(() => ['毎月', '5月', 'その他'].map(group => dueText({ group }, '', '末'))), ['毎月末', '5月末', '月末']);
 
+  // Excel に使えない制御文字を入れない。スクリプトになるリンクは作らない
+  assert.equal(await page.evaluate(() => xesc('a\u000Bb\u0001c')), 'a\nbc');
+  assert.deepEqual(await page.evaluate(() => [' JavaScript:x', 'java\nscript:x', 'data:text/html,x', 'https://example.com/', '\\\\server\\share'].map(isScriptUrl)), [true, true, true, false, false]);
+  // 全項目を入力した状態のバックアップは読み込める。形が違うものは読み込まない
+  assert.equal(await page.evaluate(() => {
+    const keep = JSON.stringify(custom);
+    defaults.forEach(d => ensureCustom(d.id));
+    const n = checkBackup(JSON.parse(JSON.stringify(custom))).length - defaults.length;
+    custom = JSON.parse(keep);
+    return n >= 0;
+  }), true);
+  for (const bad of [{ a: 1 }, [null], [1, 2], [{ x: 1 }], [{ id: "a');alert(1)//", title: 't' }], [{ id: 'c1' }], [{ id: 'c1', title: 't', category: 'x" onclick="' }], [{ id: 'c1', title: 't', subtasks: [1] }]]) {
+    assert.equal(await page.evaluate(d => { try { checkBackup(d); return true; } catch { return false; } }, bad), false, JSON.stringify(bad));
+  }
+  // 保存に失敗したら知らせる
+  assert.match(await page.evaluate(() => {
+    const set = Storage.prototype.setItem, show = window.alert; let msg = '';
+    Storage.prototype.setItem = () => { throw new Error('full'); };
+    window.alert = m => { msg = m; };
+    save();
+    Storage.prototype.setItem = set; window.alert = show;
+    return msg;
+  }), /保存できませんでした/);
+
   // 書き出しがエラーにならない
   await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
 

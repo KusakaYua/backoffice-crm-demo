@@ -955,7 +955,7 @@ function setupProfile(){
  f.innerHTML=Array.from({length:12},(_,k)=>`<option value="${k+1}">${k+1}月</option>`).join('');
  e.innerHTML=BANDS.map(b=>`<option value="${esc(b.code)}">${esc(b.label)}</option>`).join('');
  f.value=String(profile.fiscalMonth);e.value=bandOf(profile.employees).code;p.value=profile.special?'yes':'no';
- const onChange=()=>{profile={fiscalMonth:Number(f.value),employees:e.value,special:p.value==='yes'};localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));render();renderYearBar();if(viewMode==='cal')renderCal()};
+ const onChange=()=>{profile={fiscalMonth:Number(f.value),employees:e.value,special:p.value==='yes'};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}render();renderYearBar();if(viewMode==='cal')renderCal()};
  [f,e,p].forEach(x=>x.addEventListener('change',onChange));
 }
 // 前の版で保存した内容や復元したファイルに開発用のメモが入っていたら消す。利用者が自分で入力した補足は残す
@@ -973,7 +973,13 @@ function withProfile(i){
  return{...i,group:fiscalDueMonth(i.due)+'月',day:i.due.day==='end'?'月末':i.due.day+'日'};
 }
 function allItems(){const m={};defaults.forEach(d=>m[d.id]={...d});custom.forEach(c=>{const d=defaults.find(x=>x.id===c.id);const x={...(m[c.id]||{}),...c};if(d)FIXED_KEYS.forEach(k=>{x[k]=d[k]});m[c.id]=x});return Object.values(m).map(withProfile)}
-function save(){localStorage.setItem(KEY,JSON.stringify(custom));render();renderYearBar();if(viewMode==='cal')renderCal()}
+function save(){
+ let saved=true;
+ try{localStorage.setItem(KEY,JSON.stringify(custom))}catch(e){saved=false}
+ render();renderYearBar();if(viewMode==='cal')renderCal();
+ if(!saved)alert('保存できませんでした。このまま閉じると、今の入力が消えます。「バックアップ出力（JSON）」をしてください。');
+ return saved;
+}
 const GROUP_ORDER=['毎月','1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月','時期は会社による','その他'];
 function groupOf(i){
  if(i.group==='時期は会社による'&&/^\d{4}-\d{2}-\d{2}$/.test(i.ownDate||''))return Number(i.ownDate.slice(5,7))+'月';
@@ -1050,6 +1056,8 @@ function isMine(i){return !defaults.some(d=>d.id===i.id)}
 function noteHtml(i){return i.note?`<div class="note">${esc(i.note)}</div>`:''}
 function condHtml(i){if(isMine(i))return noteHtml(i);return !isDay(dayLabelOf(i))&&i.when?`<div class="cond">${esc(i.when)}</div>`:''}
 function setOwnDate(id,value){const item=ensureCustom(id);item.ownDate=value;item.ownDay='';closedGroups.delete(groupOf(item));save();document.getElementById('row-'+id)?.classList.add('open')}
+// ブラウザは先頭の空白や途中の改行を無視するので、取り除いてから調べる
+function isScriptUrl(u){return /^(javascript|data|vbscript):/i.test(String(u).replace(/[\u0000-\u0020]/g,''))}
 function childHtml(i){
  const subs=(i.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
  let h=`<div class="child due">${isMine(i)?'予定日':'公的期限'}：${esc(i.when||i.date||'未設定')}</div><div class="child line"><b>社内期限</b> ${i.group==='時期は会社による'?`<input type="date" class="dateinput" aria-label="社内期限の日付" value="${esc(i.ownDate||'')}" onclick="event.stopPropagation()" onchange="setOwnDate('${i.id}',this.value)">`:dayInputHtml(i,storedDay(i.ownDate,i.ownDay),`setOwnDay('${i.id}',this.value)`,'社内作業日',`setOwnDay('${i.id}','末')`)}</div>`;
@@ -1060,7 +1068,7 @@ function childHtml(i){
  if(i.prepDate)h+=`<div class="child">社内作業開始日：${esc(i.prepDate)}</div>`;
  if(i.memo)h+=`<div class="child">${esc(i.memo)}</div>`;
  if(i.docName)h+=`<div class="child">書類：${esc(i.docName)}</div>`;
- if(i.docUrl)h+=`<div class="child"><a href="${esc(i.docUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">関連書類を開く</a></div>`;
+ if(i.docUrl)h+=isScriptUrl(i.docUrl)?`<div class="child">関連書類の場所：${esc(i.docUrl)}</div>`:`<div class="child"><a href="${esc(i.docUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">関連書類を開く</a></div>`;
  h+=`<div class="child line add"><input id="subtask-${i.id}" placeholder="サブタスクを追加" style="width:min(300px,52%);display:inline-block" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtask('${i.id}')}"> <input id="subtask-due-${i.id}" class="dayinput" type="text" inputmode="numeric" maxlength="2" placeholder="日" aria-label="追加するサブタスクの作業日（半角数字、月末は末）" onclick="event.stopPropagation()"> 日 <button onclick="event.stopPropagation();addSubtask('${i.id}')">サブタスク追加</button></div>`;
  if(consultHtml(i))h+=`<div class="child">${consultHtml(i)}</div>`;
  h+=`<div class="child more"><button onclick="event.stopPropagation();openDetail('${i.id}')">詳細編集</button></div>`;
@@ -1261,7 +1269,7 @@ function zipStore(files){
  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(centralSize),...u32(offset),...u16(0)]);
  return new Blob([...chunks,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-function xesc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function xesc(s){return String(s??'').replace(/\u000B/g,'\n').replace(/[\u0000-\u0008\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function colName(n){let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s}
 function excelSerial(ymd){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd||'');if(!m)return null;return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000)}
 function buildXlsx(rows){
@@ -1319,10 +1327,25 @@ function exportExcel(){
  const a=document.createElement('a');a.href=URL.createObjectURL(buildXlsx(rows));a.download='backoffice-work-schedule.xlsx';a.click();URL.revokeObjectURL(a.href);
 }
 
+// 形が違えば例外を出す。id と分類は画面の部品の中にそのまま入るので、使える文字を限る
+function checkBackup(data){
+ const need=ok=>{if(!ok)throw new Error('backup')};
+ const text=v=>v==null||typeof v==='string';
+ need(Array.isArray(data));
+ data.forEach(c=>{
+  need(c&&typeof c==='object'&&!Array.isArray(c));
+  need(typeof c.id==='string'&&/^[\w-]{1,40}$/.test(c.id));
+  need(c.category==null||/^[a-z]{0,10}$/.test(c.category));
+  ['title','note','when','date','repeat','ownDate','ownDay','startDate','prepDate','periodStart','periodEnd','docName','docUrl','memo'].forEach(k=>need(text(c[k])));
+  need(c.subtasks==null||Array.isArray(c.subtasks)&&c.subtasks.every(t=>typeof t==='string'||t&&typeof t.text==='string'));
+  if(!defaults.some(d=>d.id===c.id)){need(typeof c.title==='string'&&c.title);delete c.due;delete c.bucket;delete c.conditions}
+ });
+ return data;
+}
 document.getElementById('importFile').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
- try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw new Error();if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';return}custom=dropDevNotes(data);save();window.backupDone();e.target.value='';alert('復元しました')}
- catch{alert('JSONを読み込めませんでした')}
+ try{const data=checkBackup(JSON.parse(await file.text()));if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';return}custom=dropDevNotes(data);const saved=save();e.target.value='';if(saved){window.backupDone();alert('復元しました')}}
+ catch{e.target.value='';alert('このページのバックアップ出力（JSON）ではないため、読み込めませんでした。今の入力内容は変わっていません。')}
 });
 setupProfile();
 render();
