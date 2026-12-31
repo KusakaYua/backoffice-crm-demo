@@ -480,14 +480,3 @@ html:root body main .yearhead .datecheck input{width:20px;height:20px;margin:0;a
 html:root body main .box:has(>.tag.keiri)>.daychip:not(.mine):not(.empty){box-shadow:inset 0 0 0 2px var(--c-keiri)!important}
 html:root body main .box:has(>.tag.roumu)>.daychip:not(.mine):not(.empty){box-shadow:inset 0 0 0 2px var(--c-roumu)!important}
 html:root body main .box:has(>.tag.soumu)>.daychip:not(.mine):not(.empty){box-shadow:inset 0 0 0 2px var(--c-soumu)!important}
-/* 上の帯のメニュー。ノートのインデックス風：選んでいない札は下に線が入り、ホバーで入れ替わる */
-html:root body main .asofbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 16px;padding-top:10px!important;padding-bottom:0!important}
-html:root body main .asofbar p{margin:0 0 0 auto!important;min-height:42px;display:flex;align-items:center}
-html:root body main .topnav{display:flex;gap:4px}
-html:root body main .topnav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;background:var(--bg) padding-box!important;color:var(--ink,#14181f)!important;font-size:14px;font-weight:700;text-decoration:none;border-bottom:5px solid transparent;border-radius:8px 8px 0 0}
-html:root body main .topnav a:first-child{border-bottom-width:0}
-html:root body main .topnav:has(a:hover,a:focus-visible) a{border-bottom-width:5px}
-html:root body main .topnav a:hover,html:root body main .topnav a:focus-visible{border-bottom-width:0!important}
-@media(max-width:640px){html:root body main .asofbar p{order:-1;width:100%;justify-content:flex-end;min-height:32px} html:root body main .topnav{width:100%;gap:3px} html:root body main .topnav a{flex:1;padding:0 2px;font-size:13px}}
-@media print{html:root body main .topnav{display:none}}
-@media(min-width:641px){#addTask,#outTitle{scroll-margin-top:80px}}
