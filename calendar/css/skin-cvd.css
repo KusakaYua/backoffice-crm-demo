@@ -1,0 +1,7 @@
+/* きせかえ：色の見え方に配慮した3種 */
+:root[data-skin^="cvd"]{--c-keiri:#0c8097;--c-roumu:#4b0617;--c-soumu:#08085e}
+:root[data-skin="cvd-gray"]{--accent:#44596b;--ink2:#1c2833;--group:#d5dce2;--tint:#ebeef1;--bg:#e8eaec}
+:root[data-skin="cvd-budou"]{--accent:#6a3d55;--ink2:#2b1722;--group:#e0d3da;--tint:#f0e9ed;--bg:#eae8e9}
+:root[data-skin="cvd-line"]{--accent:#3a4048;--ink2:#16191d;--group:transparent;--tint:#eef0f2;--bg:#eef0f2}
+:root[data-skin="cvd-line"] .group{border-top:3px solid var(--ink2);border-radius:0}
+:root[data-skin="cvd-line"] .row{box-shadow:0 0 0 1px #c5c9d0}

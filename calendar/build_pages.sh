@@ -10,6 +10,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 out="$here/../dist/pages"
 rm -rf "$out" && mkdir -p "$out"
 cp "$here/index.html" "$here/external.html" "$here/items.js" "$here/_headers" "$out/"
+cp -r "$here/css" "$out/"
 
 crm="${CRM_PUBLIC_ORIGIN:-}"
 cal="${CALENDAR_PUBLIC_URL:-}"
@@ -40,4 +41,4 @@ s = s.replace(mark, f'<link rel="canonical" href="{url}">\n<meta property="og:ur
 open(p, "w", encoding="utf-8").write(s)
 PY
 fi
-echo "$out に $(ls "$out" | wc -l) ファイルを置きました（CRM：${crm:-ローカル}、計測：$([ -n "$ga" ] && echo あり || echo なし)）"
+echo "$out に $(find "$out" -type f | wc -l) ファイルを置きました（CRM：${crm:-ローカル}、計測：$([ -n "$ga" ] && echo あり || echo なし)）"

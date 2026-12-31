@@ -5,7 +5,7 @@
 ## どこに書いてあるか
 
 - 元：`crm/consult/templates/shared/design.css`（相談CRMと法人タスクの画面が読み込む）
-- カレンダー（`calendar/index.html`）は CRM と別の場所に置くので、同じ中身を写して持つ。`/* design:start */`〜`/* design:end */` の間
+- カレンダー（`calendar/css/base.css`）は CRM と別の場所に置くので、同じ中身を写して持つ。`/* design:start */`〜`/* design:end */` の間
 - 写しがずれていないかは `node tools/design/check_design.mjs` で検査する（CI でも回す）。変えるときは元を直し、カレンダーへ同じ中身を写す
 - 計測のコード（`crm/consult/templates/shared/analytics.js`、`/* analytics:start */`〜`/* analytics:end */`、Issue #10）も同じ決まりで写し、同じ検査で確かめる
 
@@ -33,7 +33,7 @@
 
 ## カレンダーの文字と色（2026-12-30）
 
-カレンダー（`calendar/index.html`）だけの決まり。上の共通の見た目と違う所は、こちらを優先する。CRM の画面は変えていない。指定は `calendar/index.html` の「Y:」の所。
+カレンダー（`calendar/index.html`）だけの決まり。上の共通の見た目と違う所は、こちらを優先する。CRM の画面は変えていない。指定は `calendar/css/` の「Y:」の所。きせかえごとの指定は `css/skin-*.css`、全部に共通の指定は `css/base.css`。
 
 | 役割 | PC | スマホ（640px 以下） |
 |---|---|---|
