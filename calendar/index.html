@@ -506,7 +506,7 @@ function childHtml(i){
  if(i.docUrl)h+=isScriptUrl(i.docUrl)?`<div class="child">関連書類の場所：${esc(i.docUrl)}</div>`:`<div class="child"><a href="${esc(i.docUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">関連書類を開く</a></div>`;
  h+=`<div class="child line add"><input id="subtask-${i.id}" placeholder="手順を追加" aria-label="追加する手順" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtask('${i.id}')}"> <input id="subtask-due-${i.id}" class="dayinput" type="text" inputmode="numeric" maxlength="2" aria-label="追加する手順の作業日（半角数字、月末は末）" onclick="event.stopPropagation()"> <span>日</span> <button onclick="event.stopPropagation();addSubtask('${i.id}')">追加</button></div>`;
  if(consultHtml(i))h+=`<div class="child">${consultHtml(i)}</div>`;
- h+=`<div class="child more"><button class="linkbtn" onclick="event.stopPropagation();openDetail('${i.id}')">くわしく編集する</button></div>`;
+ h+=`<div class="child more"><button class="linkbtn" onclick="event.stopPropagation();openDetail('${i.id}')">詳細を編集</button></div>`;
  return h;
 }
 function placeDetail(){
