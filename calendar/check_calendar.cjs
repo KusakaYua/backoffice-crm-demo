@@ -18,8 +18,7 @@ const { chromium } = require('playwright');
   await page.click('#toggleAll');
   assert.equal(await page.locator('.consult-btn').count(), 0);
   for (const sel of ['#demoNav', '#demoConsultNote', '.card.consult', 'button[onclick="sendFeedbackMail()"]']) assert.ok(await page.locator(sel).isHidden(), sel);
-  // カレンダー表示の先頭は曜日
-  await page.click('#viewCal');
+  // カレンダーは最初から出ていて、先頭は曜日
   assert.equal((await page.locator('.calgrid .wd').allTextContents()).join(''), '日月火水木金土');
   // 印刷・PDF（1枚版と詳しい版）。画面と同じ条件の項目を全部出し、入力した文字はそのまま文字として出す
   await page.evaluate(() => { window.print = () => {}; custom.push({ id: 'pt1', title: '<b>試し</b>', category: 'soumu', date: '2027-03-05' }); });

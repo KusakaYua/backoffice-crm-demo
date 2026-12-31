@@ -493,3 +493,38 @@ html:root body main .yearhead .datecheck input{width:20px;height:20px;margin:0;a
 html:root body main .box:has(>.tag.keiri)>.daychip:not(.mine):not(.empty){box-shadow:inset 0 0 0 2px var(--c-keiri)!important}
 html:root body main .box:has(>.tag.roumu)>.daychip:not(.mine):not(.empty){box-shadow:inset 0 0 0 2px var(--c-roumu)!important}
 html:root body main .box:has(>.tag.soumu)>.daychip:not(.mine):not(.empty){box-shadow:inset 0 0 0 2px var(--c-soumu)!important}
+
+/* カレンダーは開いた状態で一覧の上に置く。スマホは、期限のある日を塗り、予定名を下に並べる */
+html:root body main #calBox{margin:12px 0 0}
+html:root body main #calBox>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;background:var(--accent-dark,#163a6b);color:#fff!important;font-weight:700;border-radius:4px 4px 0 0;cursor:pointer;list-style:none}
+html:root body main #calBox>summary::-webkit-details-marker{display:none}
+html:root body main #calBox>summary::before{content:none}
+html:root body main #calBox>summary::after{content:"開く ▼";font-size:13px}
+html:root body main #calBox[open]>summary::after{content:"閉じる ▲"}
+html:root body main #calview{background:#fff;border:1px solid var(--accent-dark,#163a6b);border-radius:0 0 4px 4px;padding:12px}
+html:root body main #calview .calhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+html:root body main #calview .calhead strong{order:-1}
+html:root body main #calview .calhead button{margin:0}
+html:root body main #calview .daylist{display:none}
+html:root body main .openall{display:flex;justify-content:flex-end;margin-top:8px}
+html:root body main .openall #toggleAll{margin:0;min-width:0;min-height:36px;border:0!important;background:none!important;color:var(--accent-dark,#163a6b)!important;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){
+html:root body main #calview{padding:10px}
+html:root body main #calview .calhead{justify-content:space-between;flex-wrap:nowrap}
+html:root body main #calview .calhead strong{order:0;flex:1;text-align:center;font-size:18px!important}
+html:root body main #calview .calhead button:first-of-type{order:-1}
+html:root body main #calview .calhead button{min-height:44px;min-width:64px}
+html:root body main #calview .calword,html:root body main #calview .calgrid .ev,html:root body main #calview>small{display:none}
+html:root body main #calview .calgrid{gap:2px;margin:8px 0 0}
+html:root body main #calview .calgrid>div{min-height:40px;padding:3px 0;text-align:center}
+html:root body main #calview .calgrid>div.wd{min-height:0}
+html:root body main #calview .calgrid>div.has{background:var(--accent-dark,#163a6b)!important;border-color:var(--accent-dark,#163a6b)!important}
+html:root body main #calview .calgrid>div.has b{color:#fff!important}
+html:root body main #calview .daylist{display:block;margin:10px 0 0;padding:0;list-style:none;border-top:1px solid #9aa1ab}
+html:root body main #calview .daylist li{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid #9aa1ab}
+html:root body main #calview .daylist .d{flex:0 0 100px;white-space:nowrap;font-weight:700;font-size:14px}
+html:root body main #calview .daylist .t{font-weight:700}
+html:root body main #calview .daylist i{font-style:normal;font-size:13px;border:1px solid #4a5058;border-radius:4px;padding:0 4px;margin-right:4px}
+html:root body main #calview .daylist small{display:block;font-weight:400}
+}
+html:root body main #calBox{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}

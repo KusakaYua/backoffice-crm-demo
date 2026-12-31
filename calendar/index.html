@@ -37,7 +37,7 @@
 <div class="howtoBox"><strong>使い方</strong>
 <div class="steps">
 <a class="step" href="#yearTitle"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>一般的な法人に関係する<br><span style="display:inline-block">手続きや支払いが</span><span style="display:inline-block">一覧で分かります</span></p></a>
-<a class="step" href="#viewList" onclick="setView('list')"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>社内の作業日、手順書の場所、<br>メモを入力できます</p></a>
+<a class="step" href="#cal"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>社内の作業日、手順書の場所、<br>メモを入力できます</p></a>
 <a class="step" href="#outBtns"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p><span style="display:inline-block">Excel・PDF・</span><span style="display:inline-block">カレンダー（.ics）に</span><br>書き出して渡せます</p></a>
 </div>
 </div>
@@ -57,10 +57,10 @@
 <div id="dateGuide"><span class="cap">日付の見方</span><ul><li id="dateNote"></li><li>ExcelとPDFは「毎月末」などの決まりの言葉のまま</li><li>「要確認」は、条件で変わる項目</li></ul></div>
 </div>
 <div id="filters">
-<button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button><button data-f="monthly">毎月</button>
+<button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button>
 
 </div>
-<div><button type="button" id="viewList" class="on" onclick="setView('list')">一覧</button><button type="button" id="viewCal" onclick="setView('cal')">カレンダー</button><button type="button" id="toggleAll" class="toggle-all" onclick="toggleAllRows()">全部開く ▼</button></div><div class="card" id="cal"></div><div class="card" id="calview" style="display:none"></div>
+<details id="calBox" open><summary>カレンダー</summary><div id="calview"></div></details><div class="openall"><button type="button" id="toggleAll" class="toggle-all" onclick="toggleAllRows()">項目をすべて開く ▼</button></div><div class="card" id="cal"></div>
 <small>※期限は会社の決算月・従業員数・自治体・特例の有無で変わります。税務・労務の判断そのものは税理士・社労士へつなぐ前提で、ここは「忘れない・資料を揃える」まで。</small>
 
 <!-- 広告枠はここ1か所だけ。公開→審査→カテゴリ停止設定→この枠へ広告コード、の順。審査前は空のまま -->
@@ -299,7 +299,7 @@ function showDateMode(){
  document.getElementById('dateMode').checked=dateMode==='real';
  document.getElementById('dateNote').textContent=dateMode==='rule'?'土日祝などに当たる期限も、ずらさず表示':`土日祝などに当たる期限は、後ろにずらして表示（祝日は${HOLIDAY_YEARS[HOLIDAY_YEARS.length-1]}年まで）`;
 }
-function setDateMode(v){dateMode=v;try{localStorage.setItem(DATE_MODE_KEY,v)}catch(e){}showDateMode();render();renderYearBar();if(viewMode==='cal')renderCal()}
+function setDateMode(v){dateMode=v;try{localStorage.setItem(DATE_MODE_KEY,v)}catch(e){}showDateMode();render();renderYearBar()}
 const HOLIDAY_YEARS=[2026,2027];
 const HOLIDAYS=new Set('2026-01-01 2026-01-12 2026-02-11 2026-02-23 2026-03-20 2026-04-29 2026-05-03 2026-05-04 2026-05-05 2026-05-06 2026-07-20 2026-08-11 2026-09-21 2026-09-22 2026-09-23 2026-10-12 2026-11-03 2026-11-23 2027-01-01 2027-01-11 2027-02-11 2027-02-23 2027-03-21 2027-03-22 2027-04-29 2027-05-03 2027-05-04 2027-05-05 2027-07-19 2027-08-11 2027-09-20 2027-09-23 2027-10-11 2027-11-03 2027-11-23'.split(' '));
 const SHIFT={tax:['d1','d2','d8','d9','d10','d10b','d12','d14b','d15','d15b','d19','d23','d24','d34'],social:['d3','d14a'],labor:['d13','d26','d27'],gov:['d45','d51']};
@@ -376,7 +376,7 @@ function setupProfile(){
  f.innerHTML=Array.from({length:12},(_,k)=>`<option value="${k+1}">${k+1}月</option>`).join('');
  e.innerHTML=BANDS.map(b=>`<option value="${esc(b.code)}">${esc(b.label)}</option>`).join('');
  f.value=String(profile.fiscalMonth);e.value=bandOf(profile.employees).code;p.value=profile.special?'yes':'no';
- const onChange=()=>{profile={fiscalMonth:Number(f.value),employees:e.value,special:p.value==='yes'};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}render();renderYearBar();if(viewMode==='cal')renderCal()};
+ const onChange=()=>{profile={fiscalMonth:Number(f.value),employees:e.value,special:p.value==='yes'};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}render();renderYearBar()};
  [f,e,p].forEach(x=>x.addEventListener('change',onChange));
 }
 // 前の版で保存した内容や復元したファイルに開発用のメモが入っていたら消す。利用者が自分で入力した補足は残す
@@ -410,7 +410,7 @@ function allItems(){const m={};defaults.forEach(d=>m[d.id]={...d});custom.forEac
 function save(){
  let saved=true;
  try{localStorage.setItem(KEY,JSON.stringify(custom))}catch(e){saved=false}
- render();renderYearBar();if(viewMode==='cal')renderCal();
+ render();renderYearBar();
  if(!saved)alert('保存できませんでした。このまま閉じると、今の入力が消えます。「バックアップ出力（JSON）」をしてください。');
  return saved;
 }
@@ -517,6 +517,7 @@ function placeDetail(){
 function render(){
  document.getElementById('detailHome').append(document.getElementById('detailPanel'));
  renderSummary();
+ renderCal();
  const shown=shownItems().filter(i=>filter==='all'||i.category===filter||(filter==='monthly'&&groupOf(i)==='毎月'));
  if(!shown.length){document.getElementById('cal').innerHTML='<div class="empty">該当する期限がありません。</div>';return}
  let h='';
@@ -533,7 +534,7 @@ function render(){
 }
 function toggleRow(id){document.getElementById('row-'+id).classList.toggle('open')}
 let allOpen=false;
-function toggleAllRows(){allOpen=!allOpen;if(allOpen){closedGroups.clear()}else{GROUP_ORDER.forEach(g=>closedGroups.add(g))}render();document.getElementById('toggleAll').textContent=allOpen?'全部閉じる ▲':'全部開く ▼'}
+function toggleAllRows(){allOpen=!allOpen;if(allOpen){closedGroups.clear()}else{GROUP_ORDER.forEach(g=>closedGroups.add(g))}render();document.getElementById('toggleAll').textContent=allOpen?'項目をすべて閉じる ▲':'項目をすべて開く ▼'}
 function toggleGroup(g){closedGroups.has(g)?closedGroups.delete(g):closedGroups.add(g);render()}
 function ensureCustom(id){
  let item=custom.find(i=>i.id===id);
@@ -620,14 +621,13 @@ function deleteEditing(){
 }
 
 function renderYearBar(){const months=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];const mode=window.barMode||'both';const isPub=(i,m)=>!isMine(i)&&i.group!=='時期は会社による'&&groupOf(i)===m;const isOwn=(i,m)=>{if(groupOf(i)==='毎月')return false;if(isMine(i))return groupOf(i)===m;if(i.ownDate)return Number(i.ownDate.slice(5,7))+'月'===m;return !!i.ownDay&&groupOf(i)===m};const counts=months.map(m=>shownItems().filter(i=>(mode!=='own'&&isPub(i,m))||(mode!=='pub'&&isOwn(i,m))).length);const max=window.chartLimit||10;document.getElementById('yearbar').innerHTML=months.map((m,idx)=>`<button type="button" data-n="${counts[idx]}件" title="${m} ${counts[idx]}件" aria-label="${m} ${counts[idx]}件" style="height:${Math.max(3,Math.min(100,counts[idx]/max*100))}%" class="${counts[idx]>max?'over':''}" onclick="jumpMonth('${m}')"></button>`).join('');document.getElementById('yearlabels').innerHTML=months.map(m=>`<span>${m}</span>`).join('')}
-function jumpMonth(m){calMonth=parseInt(m);if(viewMode==='cal'){renderCal();document.getElementById('calview').scrollIntoView({behavior:'smooth'});return}closedGroups.delete(m);render();const heads=[...document.querySelectorAll('.group-head')];const t=heads.find(h=>h.textContent.trim().startsWith(m));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
+function jumpMonth(m){calMonth=parseInt(m);closedGroups.delete(m);render();const heads=[...document.querySelectorAll('.group-head')];const t=heads.find(h=>h.textContent.trim().startsWith(m));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
 renderYearBar();
 showDateMode();
-let viewMode='list';let calMonth=new Date().getMonth()+1;let calYear=new Date().getFullYear();
+let calMonth=new Date().getMonth()+1;let calYear=new Date().getFullYear();
 function calStep(n){const d=new Date(calYear,calMonth-1+n,1);calYear=d.getFullYear();calMonth=d.getMonth()+1;renderCal()}
 
 function dropOnDay(e,d){e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(!id)return;const item=ensureCustom(id);item.ownDate=calYear+'-'+String(calMonth).padStart(2,'0')+'-'+String(d).padStart(2,'0');item.ownDay='';save();render();renderCal()}
-function setView(v){viewMode=v;document.getElementById('viewList').classList.toggle('on',v==='list');document.getElementById('viewCal').classList.toggle('on',v==='cal');document.getElementById('cal').style.display=v==='list'?'':'none';document.getElementById('calview').style.display=v==='cal'?'':'none';if(v==='cal')renderCal()}
 function pubDayOf(i,month,days){
  const g=groupOf(i);if(g!=='毎月'&&g!==month+'月')return null;
  const l=dayLabelOf(i);if(l==='月末')return days;
@@ -657,13 +657,12 @@ function pubEventsIn(year,month){
  });
  return out;
 }
-function renderCal(){const y=calYear;const pub=pubEventsIn(y,calMonth);const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));let h=`<strong>${y}年${calMonth}月のカレンダー</strong> <button type="button" onclick="calStep(-1)">前月</button><button type="button" onclick="calStep(1)">次月</button><div class="calgrid">`;h+=[...'日月火水木金土'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i,why)=>`<span class="ev ${k}"><i>${l}</i><span><u>${esc(i.title)}</u>${why||''}</span></span>`;const inYear=(date,i)=>!/^\d{4}-/.test(date||'')||groupOf(i)==='毎月'||i.repeat==='yearly'||Number(date.slice(0,4))===y;const todays=[...items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).map(i=>ev('own','社',i)),...pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).map(o=>isMine(o.i)?ev('task','個',o.i):ev('pub','公',o.i,o.why))];h+=`<div class="${todays.length?'has':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。'+(dateMode==='rule'?'休日に当たる公的期限も、ずらさずに置いています。':'休みの日に当たる公的期限は、後ろにずらした日に置いています。')+'一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
-const listItems=shownItems().filter(i=>(groupOf(i)===calMonth+'月'||groupOf(i)==='毎月')&&(filter==='all'||i.category===filter||(filter==='monthly'&&groupOf(i)==='毎月')));
-h+=`<div class="group-head"><span>${calMonth}月と毎月のリスト</span><small>${listItems.length}件</small></div>`+listItems.map(i=>`<div class="row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${i.id}')"><div class="head"><div class="grow">${boxHtml(i)} ${titleHtml(i.title)}${badgeHtml(i)}${condHtml(i)}</div></div></div>`).join('');
+function renderCal(){const y=calYear;const pub=pubEventsIn(y,calMonth);const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));const dayList=[];let h=`<div class="calhead"><strong>${y}年${calMonth}月<span class="calword">のカレンダー</span></strong><button type="button" onclick="calStep(-1)">前月</button><button type="button" onclick="calStep(1)">次月</button></div><div class="calgrid">`;h+=[...'日月火水木金土'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i,why)=>`<span class="ev ${k}"><i>${l}</i><span><u>${esc(i.title)}</u>${why||''}</span></span>`;const inYear=(date,i)=>!/^\d{4}-/.test(date||'')||groupOf(i)==='毎月'||i.repeat==='yearly'||Number(date.slice(0,4))===y;const todays=[...items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).map(i=>ev('own','社',i)),...pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).map(o=>isMine(o.i)?ev('task','個',o.i):ev('pub','公',o.i,o.why))];const line=(mark,i,why)=>dayList.push(`<li><span class="d">${calMonth}月${d}日（${'日月火水木金土'[new Date(y,calMonth-1,d).getDay()]}）</span><span><span class="t">${mark?`<i>${mark}</i>`:''}${esc(i.title)}</span>${why?`<small>${why.replace(/^（|）$/g,'')}のため</small>`:''}</span></li>`);items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).forEach(i=>line('社',i));pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).forEach(o=>isMine(o.i)?line('個',o.i):line('',o.i,o.why));h+=`<div class="${todays.length?'has':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。'+(dateMode==='rule'?'休日に当たる公的期限も、ずらさずに置いています。':'休みの日に当たる公的期限は、後ろにずらした日に置いています。')+'一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
+h+=`<ul class="daylist">${dayList.join('')||'<li>この月に、日付の決まった期限はありません。</li>'}</ul>`;
 document.getElementById('calview').innerHTML=h}
 
 document.querySelectorAll('#filters button[data-f]').forEach(b=>b.onclick=()=>{
-document.querySelectorAll('#filters button[data-f]').forEach(x=>x.classList.remove('on'));b.classList.add('on');filter=b.dataset.f;allOpen=false;document.getElementById('toggleAll').textContent='全部開く ▼';render()});
+document.querySelectorAll('#filters button[data-f]').forEach(x=>x.classList.remove('on'));b.classList.add('on');filter=b.dataset.f;allOpen=false;document.getElementById('toggleAll').textContent='項目をすべて開く ▼';render()});
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
 function exportJson(){download('backoffice-calendar-backup.json',JSON.stringify(custom,null,2),'application/json')}
 function icsEscape(s){return String(s||'').replaceAll('\\','\\\\').replaceAll(',','\\,').replaceAll(';','\\;').replace(/\r\n?|\n|\u000B/g,'\\n').replace(/[\u0000-\u0008\u000C\u000E-\u001F]/g,'')}
