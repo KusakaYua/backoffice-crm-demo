@@ -96,7 +96,7 @@
     {
       "id": "d3",
       "sourceId": "d3",
-      "title": "社会保険料の納付（翌月末が納付期限）",
+      "title": "社会保険料の納付",
       "category": "roumu",
       "when": "毎月末",
       "subtasks": [

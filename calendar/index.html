@@ -228,6 +228,7 @@ async function copyFeedback(){
 /* analytics:end */
 </script>
 <script src="items.js"></script>
+<script src="links.js"></script>
 <script>
 const KEY='backoffice-calendar-selfuse-v06';
 // 基本項目は data/items.json（calendar/items.js）の1か所で持つ
@@ -492,9 +493,15 @@ function condHtml(i){if(isMine(i))return noteHtml(i);return !isDay(dayLabelOf(i)
 function setOwnDate(id,value){const item=ensureCustom(id);item.ownDate=value;item.ownDay='';closedGroups.delete(groupOf(item));save();document.getElementById('row-'+id)?.classList.add('open')}
 // ブラウザは先頭の空白や途中の改行を無視するので、取り除いてから調べる
 function isScriptUrl(u){return /^(javascript|data|vbscript):/i.test(String(u).replace(/[\u0000-\u0020]/g,''))}
+function officialHtml(i){
+ const l=(window.OFFICIAL_LINKS||{})[i.id];
+ return l?`<div class="child official">公式ページ：${l.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>`:'';
+}
+// カレンダーの中は名前だけにする（かっこ書きとずれた理由は一覧で見る）
+function shortTitle(t){return String(t).replace(/（[^（）]*）/g,'').trim()||String(t)}
 function childHtml(i){
  const subs=(i.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
- let h=`<div class="child due">${isMine(i)?'予定日':'公的期限'}：${esc(i.when||i.date||'未設定')}</div><div class="child sect">日付</div><div class="child line"><b>社内の作業日</b> ${i.group==='時期は会社による'?`<input type="date" class="dateinput" aria-label="社内期限の日付" value="${esc(i.ownDate||'')}" onclick="event.stopPropagation()" onchange="setOwnDate('${i.id}',this.value)">`:dayInputHtml(i,storedDay(i.ownDate,i.ownDay),`setOwnDay('${i.id}',this.value)`,'社内作業日',`setOwnDay('${i.id}','末')`)}</div>`;
+ let h=`<div class="child due">${isMine(i)?'予定日':'公的期限'}：${esc(i.when||i.date||'未設定')}</div>${officialHtml(i)}<div class="child sect">日付</div><div class="child line"><b>社内の作業日</b> ${i.group==='時期は会社による'?`<input type="date" class="dateinput" aria-label="社内期限の日付" value="${esc(i.ownDate||'')}" onclick="event.stopPropagation()" onchange="setOwnDate('${i.id}',this.value)">`:dayInputHtml(i,storedDay(i.ownDate,i.ownDay),`setOwnDay('${i.id}',this.value)`,'社内作業日',`setOwnDay('${i.id}','末')`)}</div>`;
  if(subs.length)h+='<div class="child sect">手順（終わったらチェック）</div>';
  h+=subs.map((t,index)=>`<div class="child line"><label style="font-weight:400"><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="toggleSubtask('${i.id}',${index})"> ${esc(t.text)}</label> ${dayInputHtml(i,storedDay(t.due,t.dueDay),`setSubtaskDay('${i.id}',${index},this.value)`,'サブタスクの作業日',`setSubtaskDay('${i.id}',${index},'末')`)}</div>`).join('');
  if(i.checkNote)h+=`<div class="child chk"><b>要確認</b> ${esc(i.checkNote)}</div>`;
@@ -657,7 +664,7 @@ function pubEventsIn(year,month){
  });
  return out;
 }
-function renderCal(){const y=calYear;const pub=pubEventsIn(y,calMonth);const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));const dayList=[];let h=`<div class="calhead"><strong>${y}年${calMonth}月<span class="calword">のカレンダー</span></strong><button type="button" onclick="calStep(-1)">前月</button><button type="button" onclick="calStep(1)">次月</button></div><div class="calgrid">`;h+=[...'日月火水木金土'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i,why)=>`<span class="ev ${k}"><i>${l}</i><span><u>${esc(i.title)}</u>${why||''}</span></span>`;const inYear=(date,i)=>!/^\d{4}-/.test(date||'')||groupOf(i)==='毎月'||i.repeat==='yearly'||Number(date.slice(0,4))===y;const todays=[...items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).map(i=>ev('own','社',i)),...pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).map(o=>isMine(o.i)?ev('task','個',o.i):ev('pub','公',o.i,o.why))];const line=(mark,i,why)=>dayList.push(`<li><span class="d">${calMonth}月${d}日（${'日月火水木金土'[new Date(y,calMonth-1,d).getDay()]}）</span><span><span class="t">${mark?`<i>${mark}</i>`:''}${esc(i.title)}</span>${why?`<small>${why.replace(/^（|）$/g,'')}のため</small>`:''}</span></li>`);items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).forEach(i=>line('社',i));pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).forEach(o=>isMine(o.i)?line('個',o.i):line('',o.i,o.why));h+=`<div class="${todays.length?'has':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。'+(dateMode==='rule'?'休日に当たる公的期限も、ずらさずに置いています。':'休みの日に当たる公的期限は、後ろにずらした日に置いています。')+'一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
+function renderCal(){const y=calYear;const pub=pubEventsIn(y,calMonth);const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));const dayList=[];let h=`<div class="calhead"><strong>${y}年${calMonth}月<span class="calword">のカレンダー</span></strong><button type="button" onclick="calStep(-1)">前月</button><button type="button" onclick="calStep(1)">次月</button></div><div class="calgrid">`;h+=[...'日月火水木金土'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i)=>`<span class="ev ${k}"><i>${l}</i><span><u>${esc(shortTitle(i.title))}</u></span></span>`;const inYear=(date,i)=>!/^\d{4}-/.test(date||'')||groupOf(i)==='毎月'||i.repeat==='yearly'||Number(date.slice(0,4))===y;const todays=[...items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).map(i=>ev('own','社',i)),...pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).map(o=>isMine(o.i)?ev('task','個',o.i):ev('pub','公',o.i))];const line=(mark,i)=>dayList.push(`<li><span class="d">${calMonth}月${d}日（${'日月火水木金土'[new Date(y,calMonth-1,d).getDay()]}）</span><span><span class="t">${mark?`<i>${mark}</i>`:''}${esc(shortTitle(i.title))}</span></span></li>`);items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).forEach(i=>line('社',i));pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).forEach(o=>isMine(o.i)?line('個',o.i):line('',o.i));h+=`<div class="${todays.length?'has':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。'+(dateMode==='rule'?'休日に当たる公的期限も、ずらさずに置いています。':'休みの日に当たる公的期限は、後ろにずらした日に置いています。')+'一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
 h+=`<ul class="daylist">${dayList.join('')||'<li>この月に、日付の決まった期限はありません。</li>'}</ul>`;
 document.getElementById('calview').innerHTML=h}
 

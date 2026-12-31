@@ -528,3 +528,4 @@ html:root body main #calview .daylist i{font-style:normal;font-size:13px;border:
 html:root body main #calview .daylist small{display:block;font-weight:400}
 }
 html:root body main #calBox{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+html:root body main #cal .child.official a{display:block;padding:8px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px}

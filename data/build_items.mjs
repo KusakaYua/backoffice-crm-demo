@@ -40,7 +40,7 @@ const plan = {
   // A. 従業員がいる場合・毎月
   d2: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 10 }, cond: EMP,
         dueNote: '給与を受ける人が常時10人未満の事業所は、市町村の承認を受けていれば、年2回（12月10日と6月10日）の納付にできます' },
-  d3: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 'end' }, cond: EMP },
+  d3: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 'end' }, cond: EMP, title: '社会保険料の納付' },
   d4: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: EMP },
   // A. 従業員がいる場合・固定/時期固定
   d22: { bucket: 'annual', memoClass: 'A', due: { type: 'period', from: { month: 12 }, to: { month: 1 } }, cond: EMP },

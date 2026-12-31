@@ -28,7 +28,7 @@ def inline(s):
                   lambda m: f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>', out)
 
 
-cards, inhouse = [], []
+cards, inhouse, links = [], [], {}
 for r in rows(section('一覧')):
     if not r[0].startswith('d') or r[0] not in items or items[r[0]]['bucket'] == 'excluded':
         continue
@@ -36,6 +36,9 @@ for r in rows(section('一覧')):
     if source == '—':
         inhouse.append(html.escape(title))
     else:
+        found = re.findall(r'\[([^\]]+)\]\((https://[^)\s]+)\)', source)
+        if found:
+            links[r[0]] = found
         cards.append(f'<li><h3>{html.escape(title)}</h3><p>{inline(source)}</p></li>')
 
 shift = []
@@ -82,4 +85,7 @@ a{{color:#1f4e8c}}
 </main></body></html>
 '''
 (root / 'calendar/evidence.html').write_text(page, encoding='utf-8')
+(root / 'calendar/links.js').write_text(
+    '// tools/evidence/build.py が docs/official-check.md から生成。手で直さない\n'
+    'window.OFFICIAL_LINKS=' + json.dumps(links, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
 print(f'根拠 {len(cards)}件、社内の作業 {len(inhouse)}件、ずらし方 {len(shift)}件')

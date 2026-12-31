@@ -195,7 +195,7 @@ const { chromium } = require('playwright');
   assert.equal(ics.split('DTSTAMP:').length, ics.split('BEGIN:VEVENT').length);
   assert.ok(ics.split('\r\n').every(l => Buffer.byteLength(l) <= 75));
   assert.ok(!ics.includes('\uFFFD') && ics.endsWith('END:VCALENDAR\r\n'));
-  assert.ok(ics.replaceAll('\r\n ', '').includes('SUMMARY:社会保険料の納付（翌月末が納付期限）'));
+  assert.ok(ics.replaceAll('\r\n ', '').includes('SUMMARY:社会保険料の納付'));
   // 保存内容が壊れていても一覧が出て、元の内容は残る
   for (const raw of ['{壊れ', '{"a":1}', '[null]']) {
     const c = await browser.newContext();
@@ -241,7 +241,7 @@ const { chromium } = require('playwright');
   const [dl2] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => { window.alert = () => {}; exportIcs(); })]);
   const moved = require('node:fs').readFileSync(await dl2.path(), 'utf8').replaceAll('\r\n ', '');
   assert.ok(moved.includes('UID:d3-20270104@') && !moved.includes('UID:d3@'));
-  assert.ok(moved.includes('SUMMARY:社会保険料の納付（翌月末が納付期限）（12月31日が年末年始のため後ろ倒し）'));
+  assert.ok(moved.includes('SUMMARY:社会保険料の納付（12月31日が年末年始のため後ろ倒し）'));
   assert.ok(moved.includes('（1月31日が日曜日のため後ろ倒し）'));
   const uids = moved.match(/^UID:.*$/gm);
   assert.equal(new Set(uids).size, uids.length);
