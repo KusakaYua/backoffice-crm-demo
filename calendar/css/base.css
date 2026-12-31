@@ -463,7 +463,8 @@ html:root body main .children .child.line.add>button{margin:0;min-height:36px;pa
 html:root body main #detailPanel{border:0;border-left:4px solid var(--accent-dark,#163a6b);border-radius:0;box-shadow:none;margin:8px 0;scroll-margin-top:70px}
 /* 年間カレンダーの上の欄：次の期限を一番上に。条件は枠を付けず1行 */
 html:root body main #profile #nextDue{margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid var(--line,#c5cbd2)}
-html:root body main #profile #nextDue .nl,html:root body main #profile #nextDue .nt{display:block}
+html:root body main #profile #nextDue .nl,html:root body main #profile #nextDue .nw,html:root body main #profile #nextDue .nt{display:block}
+html:root body main #profile #nextDue .nw{font-size:14px!important}
 html:root body main #profile #nextDue .nl b{font-size:20px!important}
 html:root body main #profile #nextDue .nt{font-weight:700}
 html:root body main #profile #summary{margin:0}

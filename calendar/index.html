@@ -362,7 +362,11 @@ function renderSummary(){
  const el=document.getElementById('nextDue');
  if(!dated.length){el.textContent='';return}
  const first=dated[0].x,same=dated.filter(o=>+o.x===+first);
- el.innerHTML=`<span class="nl">次の期限：<b>${leftText(daysUntil(first))}</b> <span style="white-space:nowrap">（${dueText2(same[0].o)}）</span></span><span class="nt">${same.map(o=>esc(o.i.title)).join('、')}</span>`;
+ // ずれた日があるときだけ、理由を次の行に出す
+ const why=[...new Set(same.filter(o=>+o.o.date!==+o.o.raw).map(o=>`${o.o.raw.getMonth()+1}/${o.o.raw.getDate()}が${closedReason(o.o.raw)}のため`))];
+ if(same.some(o=>o.o.noHoliday))why.push('祝日未反映');
+ const n=daysUntil(first);
+ el.innerHTML=`<span class="nl">次の期日：<b>${first.getMonth()+1}月${first.getDate()}日（${'日月火水木金土'[first.getDay()]}）</b><span style="white-space:nowrap">【${n===0?'今日':n+'日後'}】</span></span>${why.length?`<span class="nw">${why.join('、')}</span>`:''}<span class="nt">${same.map(o=>esc(o.i.title)).join('、')}</span>`;
 }
 function setupProfile(){
  const f=document.getElementById('pfFiscal'),e=document.getElementById('pfEmployees'),p=document.getElementById('pfSpecial');
