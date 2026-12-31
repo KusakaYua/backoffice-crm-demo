@@ -163,6 +163,9 @@ const { chromium } = require('playwright');
   assert.deepEqual(own.days, ['05']);
   assert.equal(own.inner, own.n);
 
+  // 社内の日が月末の時は「毎月末」「5月末」と出る
+  assert.deepEqual(await page.evaluate(() => ['毎月', '5月', 'その他'].map(group => dueText({ group }, '', '末'))), ['毎月末', '5月末', '月末']);
+
   // 書き出しがエラーにならない
   await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
 

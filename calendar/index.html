@@ -1020,8 +1020,10 @@ function dueText(i,fullDate,dayValue){
  const v=storedDay(fullDate,dayValue);
  if(!v)return '';
  const g=groupOf(i);
- const day=(v==='末'||v==='月末')?'月末':v+'日';
- return (g==='毎月'?'毎月':g==='時期は会社による'||g==='その他'?'':g)+day;
+ const head=g==='時期は会社による'||g==='その他'?'':g;
+ // 「毎月」「5月」の後ろは「末」だけにする（「5月月末」にしない）
+ const day=(v==='末'||v==='月末')?(head?'末':'月末'):v+'日';
+ return head+day;
 }
 function periodHtml(i){
  if(!i.periodStart&&!i.periodEnd)return '';
