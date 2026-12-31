@@ -252,6 +252,15 @@ const { chromium } = require('playwright');
   }));
   assert.deepEqual(onDay, { jan: [[4, '（12/31が年末年始）']], dec: [] });
 
+  // 「決まりの日」に切り替えると、次の期限・カレンダー表示・.ics がまとめて決まりの日になる
+  const byMode = await page.evaluate(() => ['rule', 'real'].map(m => { setDateMode(m); const o = dueDates(defaults.find(i => i.id === 'd3'));
+    return [fmtDate(o.date), pubEventsIn(2026, 12).filter(e => e.i.id === 'd3').map(e => e.day), shiftedEvents(defaults.find(i => i.id === 'd3')).length > 0]; }));
+  assert.deepEqual(byMode, [['2026/12/31', [31], false], ['2027/1/4', [], true]]);
+  await page.click('[data-d="rule"]');
+  await page.reload();
+  assert.equal(await page.getAttribute('[data-d="rule"]', 'aria-pressed'), 'true'); // 選んだ方を覚えている
+  await page.click('[data-d="real"]');
+
   // 書き出しがエラーにならない
   await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
 

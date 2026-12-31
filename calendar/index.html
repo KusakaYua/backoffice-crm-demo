@@ -54,7 +54,8 @@
 <label>源泉所得税の納期の特例<select id="pfSpecial"><option value="no">なし（毎月納付）</option><option value="yes">あり（年2回納付）</option></select></label>
 </div>
 </details>
-<small style="display:block;margin-top:8px">※土日祝などに当たる期限は、後ろにずらした日を出しています（祝日は2027年まで反映）。Excel・PDFは「毎月末」などの決まりの言葉のままです。「要確認」は条件で変わる項目です。</small>
+<div class="datemode"><span>日付の出し方</span><div class="seg" id="dateMode" role="group" aria-label="日付の出し方"><button type="button" data-d="real" onclick="setDateMode('real')">実際の期限</button><button type="button" data-d="rule" onclick="setDateMode('rule')">決まりの日</button></div></div>
+<small style="display:block;margin-top:8px"><span id="dateNote"></span>Excel・PDFは「毎月末」などの決まりの言葉のままです。「要確認」は条件で変わる項目です。</small>
 </div>
 <div id="filters">
 <button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button><button data-f="monthly">毎月</button>
@@ -289,6 +290,15 @@ function nextDue(i,from){
 }
 // 土日祝などで後ろにずれる期限。ずらし方は項目ごとに違う（根拠は docs/official-check.md）
 // 祝日は内閣府の「国民の祝日」一覧（syukujitsu.csv、2026-12-31 取得）。年が変わるごとに足す
+// 日付の出し方。'real'=休みなら後ろにずらした実際の期限、'rule'=毎月末などの決まりの日。入力ではないので別の場所に覚える
+const DATE_MODE_KEY='backoffice-calendar-datemode';
+let dateMode='real';try{if(localStorage.getItem(DATE_MODE_KEY)==='rule')dateMode='rule'}catch(e){}
+function shiftRule(i){return dateMode==='rule'?undefined:Object.keys(SHIFT).find(k=>SHIFT[k].includes(i.id))}
+function showDateMode(){
+ document.querySelectorAll('#dateMode button').forEach(b=>{const on=b.dataset.d===dateMode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ document.getElementById('dateNote').textContent=dateMode==='rule'?'※今は決まりの日を出しています。土日祝などに当たっても、ずらしていません。':`※土日祝などに当たる期限は、後ろにずらした日を出しています（祝日は${HOLIDAY_YEARS[HOLIDAY_YEARS.length-1]}年まで反映）。`;
+}
+function setDateMode(v){dateMode=v;try{localStorage.setItem(DATE_MODE_KEY,v)}catch(e){}showDateMode();render();renderYearBar();if(viewMode==='cal')renderCal()}
 const HOLIDAY_YEARS=[2026,2027];
 const HOLIDAYS=new Set('2026-01-01 2026-01-12 2026-02-11 2026-02-23 2026-03-20 2026-04-29 2026-05-03 2026-05-04 2026-05-05 2026-05-06 2026-07-20 2026-08-11 2026-09-21 2026-09-22 2026-09-23 2026-10-12 2026-11-03 2026-11-23 2027-01-01 2027-01-11 2027-02-11 2027-02-23 2027-03-21 2027-03-22 2027-04-29 2027-05-03 2027-05-04 2027-05-05 2027-07-19 2027-08-11 2027-09-20 2027-09-23 2027-10-11 2027-11-03 2027-11-23'.split(' '));
 const SHIFT={tax:['d1','d2','d8','d9','d10','d10b','d12','d14b','d15','d15b','d19','d23','d24','d34'],social:['d3','d14a'],labor:['d13','d26','d27'],gov:['d45','d51']};
@@ -301,7 +311,7 @@ function isClosed(x,rule){
 }
 // {raw:原則の日付, date:ずらした日付, noHoliday:祝日一覧の範囲外でずらしていない}
 function dueDates(i){
- const rule=Object.keys(SHIFT).find(k=>SHIFT[k].includes(i.id));
+ const rule=shiftRule(i);
  const t=today0();
  if(!rule){const x=nextDue(i);return x&&{raw:x,date:x}}
  const shift=x=>{let y=x;while(isClosed(y,rule))y=new Date(y.getFullYear(),y.getMonth(),y.getDate()+1);
@@ -606,6 +616,7 @@ function deleteEditing(){
 function renderYearBar(){const months=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];const mode=window.barMode||'both';const isPub=(i,m)=>!isMine(i)&&i.group!=='時期は会社による'&&groupOf(i)===m;const isOwn=(i,m)=>{if(groupOf(i)==='毎月')return false;if(isMine(i))return groupOf(i)===m;if(i.ownDate)return Number(i.ownDate.slice(5,7))+'月'===m;return !!i.ownDay&&groupOf(i)===m};const counts=months.map(m=>shownItems().filter(i=>(mode!=='own'&&isPub(i,m))||(mode!=='pub'&&isOwn(i,m))).length);const max=window.chartLimit||10;document.getElementById('yearbar').innerHTML=months.map((m,idx)=>`<button type="button" data-n="${counts[idx]}件" title="${m} ${counts[idx]}件" aria-label="${m} ${counts[idx]}件" style="height:${Math.max(3,Math.min(100,counts[idx]/max*100))}%" class="${counts[idx]>max?'over':''}" onclick="jumpMonth('${m}')"></button>`).join('');document.getElementById('yearlabels').innerHTML=months.map(m=>`<span>${m}</span>`).join('')}
 function jumpMonth(m){calMonth=parseInt(m);if(viewMode==='cal'){renderCal();document.getElementById('calview').scrollIntoView({behavior:'smooth'});return}closedGroups.delete(m);render();const heads=[...document.querySelectorAll('.group-head')];const t=heads.find(h=>h.textContent.trim().startsWith(m));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
 renderYearBar();
+showDateMode();
 let viewMode='list';let calMonth=new Date().getMonth()+1;let calYear=new Date().getFullYear();
 function calStep(n){const d=new Date(calYear,calMonth-1+n,1);calYear=d.getFullYear();calMonth=d.getMonth()+1;renderCal()}
 
@@ -629,7 +640,7 @@ function ownDayOf(i,month,days){
 function pubEventsIn(year,month){
  const out=[];
  shownItems().forEach(i=>{
-  const rule=Object.keys(SHIFT).find(k=>SHIFT[k].includes(i.id));
+  const rule=shiftRule(i);
   for(const back of rule?[1,0]:[0]){
    const first=new Date(year,month-1-back,1),pm=first.getMonth()+1,pdays=new Date(first.getFullYear(),pm,0).getDate();
    const day=pubDayOf(i,pm,pdays);if(!day)continue;
@@ -640,7 +651,7 @@ function pubEventsIn(year,month){
  });
  return out;
 }
-function renderCal(){const y=calYear;const pub=pubEventsIn(y,calMonth);const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));let h=`<strong>${y}年${calMonth}月のカレンダー</strong> <button type="button" onclick="calStep(-1)">前月</button><button type="button" onclick="calStep(1)">次月</button><div class="calgrid">`;h+=[...'日月火水木金土'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i,why)=>`<span class="ev ${k}"><i>${l}</i><span>${esc(i.title)}${why||''}</span></span>`;const inYear=(date,i)=>!/^\d{4}-/.test(date||'')||groupOf(i)==='毎月'||i.repeat==='yearly'||Number(date.slice(0,4))===y;const todays=[...items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).map(i=>ev('own','社',i)),...pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).map(o=>isMine(o.i)?ev('task','個',o.i):ev('pub','公',o.i,o.why))];h+=`<div class="${todays.length?'has':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。休みの日に当たる公的期限は、後ろにずらした日に置いています。一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
+function renderCal(){const y=calYear;const pub=pubEventsIn(y,calMonth);const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));let h=`<strong>${y}年${calMonth}月のカレンダー</strong> <button type="button" onclick="calStep(-1)">前月</button><button type="button" onclick="calStep(1)">次月</button><div class="calgrid">`;h+=[...'日月火水木金土'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i,why)=>`<span class="ev ${k}"><i>${l}</i><span>${esc(i.title)}${why||''}</span></span>`;const inYear=(date,i)=>!/^\d{4}-/.test(date||'')||groupOf(i)==='毎月'||i.repeat==='yearly'||Number(date.slice(0,4))===y;const todays=[...items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).map(i=>ev('own','社',i)),...pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).map(o=>isMine(o.i)?ev('task','個',o.i):ev('pub','公',o.i,o.why))];h+=`<div class="${todays.length?'has':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。'+(dateMode==='rule'?'公的期限は決まりの日に置いています。':'休みの日に当たる公的期限は、後ろにずらした日に置いています。')+'一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
 const listItems=shownItems().filter(i=>(groupOf(i)===calMonth+'月'||groupOf(i)==='毎月')&&(filter==='all'||i.category===filter||(filter==='monthly'&&groupOf(i)==='毎月')));
 h+=`<div class="group-head"><span>${calMonth}月と毎月のリスト</span><small>${listItems.length}件</small></div>`+listItems.map(i=>`<div class="row" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${i.id}')"><div class="head"><div class="grow">${boxHtml(i)} ${titleHtml(i.title)}${badgeHtml(i)}${condHtml(i)}</div></div></div>`).join('');
 document.getElementById('calview').innerHTML=h}
@@ -704,7 +715,7 @@ function closedReason(x){
 }
 // 土日祝でずらした日は、月や年で違うので、くり返しにせず1件ずつ出す。祝日一覧がある年の分まで
 function shiftedEvents(i){
- const rule=Object.keys(SHIFT).find(k=>SHIFT[k].includes(i.id));
+ const rule=shiftRule(i);
  if(!rule||!i.bucket||/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return [];
  const t=today0(),last=HOLIDAY_YEARS[HOLIDAY_YEARS.length-1],out=[];
  const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
@@ -734,7 +745,7 @@ function exportIcs(){
  });
  lines.push('END:VCALENDAR');
  download('backoffice-calendar.ics',lines.map(icsFold).join('\r\n')+'\r\n','text/calendar');
- alert(`カレンダー出力：公的期限など${included}件、社内期限${own}件を入れました。土日祝などに当たる期限は後ろにずらした日で、${HOLIDAY_YEARS[HOLIDAY_YEARS.length-1]}年分まで1件ずつ入れました。日付がない${skipped}件は、日付を入れると出力できます。`);
+ alert(`カレンダー出力：公的期限など${included}件、社内期限${own}件を入れました。${dateMode==='rule'?'日付は決まりの日です（土日祝などでずらしていません）。':`土日祝などに当たる期限は後ろにずらした日で、${HOLIDAY_YEARS[HOLIDAY_YEARS.length-1]}年分まで1件ずつ入れました。`}日付がない${skipped}件は、日付を入れると出力できます。`);
 }
 
 function crc32(bytes){let table=crc32.t;if(!table){table=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}}let crc=0xFFFFFFFF;for(const b of bytes)crc=table[(crc^b)&0xFF]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0}
