@@ -45,16 +45,16 @@
 <div class="card"><div class="chead"><strong>月ごとの締め切り数</strong><div class="seg" id="seg" role="group" aria-label="数える期限"><button type="button" data-m="pub">公的</button><button type="button" data-m="own">社内</button><button type="button" data-m="both" class="on">両方</button></div></div><label class="scale">グラフの上限 <select id="barMax"><option value="10">10件</option><option value="30">30件</option><option value="50">50件</option><option value="100">100件</option></select></label><div class="yearbar" id="yearbar"></div><div class="yearlabels" id="yearlabels"></div><small class="chartnote">棒を押すと、その月の期限が見られます。<br><span style="display:inline-block">毎月の締め切りは数えていません。</span></small></div>
 <h2 id="yearTitle">年間カレンダー</h2>
 <div class="card" id="profile">
-<details id="pfBox"><summary><span id="pfLine"></span><span class="pfopen">条件を変える</span></summary>
+<div id="nextDue"></div>
+<div id="summary"></div>
+<details id="pfBox"><summary><span>対象：<span id="pfLine"></span></span><span class="pfopen">変更</span></summary>
 <div class="grid" style="margin-top:8px">
 <label>決算月<select id="pfFiscal"></select></label>
 <label>従業員数<select id="pfEmployees"></select></label>
 <label>源泉所得税の納期の特例<select id="pfSpecial"><option value="no">なし（毎月納付）</option><option value="yes">あり（年2回納付）</option></select></label>
 </div>
 </details>
-<div id="summary"></div>
-<div id="nextDue"></div>
-<small style="display:block;margin-top:8px">※目安は原則の日付で、土日祝の調整はしていません。「要確認」は条件で変わる項目です。</small>
+<small style="display:block;margin-top:8px">※土日祝などで後ろにずれる期限は、ずらした日を出しています（祝日は2027年まで反映）。カレンダー表示と書き出しは原則の日付です。「要確認」は条件で変わる項目です。</small>
 </div>
 <div id="filters">
 <button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button><button data-f="monthly">毎月</button>
@@ -277,8 +277,8 @@ function dateOf(y,m,day){const last=new Date(y,m+1,0);return day==='end'?last:ne
 // 決算月から数えた月（1〜12）。決算日の1か月前のように、マイナスの月数も扱う
 function fiscalDueMonth(d){return ((((profile.fiscalMonth-1+d.monthsAfterFiscalEnd)%12)+12)%12)+1}
 // 次に来る期限（原則の日付）。日付を決められない項目は null。CRM の next_due と同じ決め方
-function nextDue(i){
- const d=i.due;if(!d||(i.bucket&&!isDated(i)))return null;const t=today0();
+function nextDue(i,from){
+ const d=i.due;if(!d||(i.bucket&&!isDated(i)))return null;const t=from||today0();
  const yearly=(m,day)=>{let x=dateOf(t.getFullYear(),m-1,day);if(x<t)x=dateOf(t.getFullYear()+1,m-1,day);return x};
  if(d.type==='monthly'){if(d.day==null)return null;let x=dateOf(t.getFullYear(),t.getMonth(),d.day);if(x<t)x=dateOf(t.getFullYear(),t.getMonth()+1,d.day);return x}
  if(d.type==='fixed')return yearly(d.month,d.day);
@@ -286,16 +286,44 @@ function nextDue(i){
  if(d.type==='fiscal')return yearly(fiscalDueMonth(d),d.day);
  return null;
 }
+// 土日祝などで後ろにずれる期限。ずらし方は項目ごとに違う（根拠は docs/official-check.md）
+// 祝日は内閣府の「国民の祝日」一覧（syukujitsu.csv、2026-12-31 取得）。年が変わるごとに足す
+const HOLIDAY_YEARS=[2026,2027];
+const HOLIDAYS=new Set('2026-01-01 2026-01-12 2026-02-11 2026-02-23 2026-03-20 2026-04-29 2026-05-03 2026-05-04 2026-05-05 2026-05-06 2026-07-20 2026-08-11 2026-09-21 2026-09-22 2026-09-23 2026-10-12 2026-11-03 2026-11-23 2027-01-01 2027-01-11 2027-02-11 2027-02-23 2027-03-21 2027-03-22 2027-04-29 2027-05-03 2027-05-04 2027-05-05 2027-07-19 2027-08-11 2027-09-20 2027-09-23 2027-10-11 2027-11-03 2027-11-23'.split(' '));
+const SHIFT={tax:['d1','d2','d8','d9','d10','d10b','d12','d14b','d15','d15b','d19','d23','d24','d34'],social:['d3','d14a'],labor:['d13','d26','d27'],gov:['d45','d51']};
+function isClosed(x,rule){
+ const w=x.getDay();if(w===0||w===6)return true;
+ if(rule==='labor')return false;
+ const md=(x.getMonth()+1)*100+x.getDate();
+ if(HOLIDAYS.has(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`))return true;
+ if(rule==='tax')return md>=1229;
+ if(rule==='social')return md===1231||md<=103;
+ return md>=1229||md<=103;
+}
+// {raw:原則の日付, date:ずらした日付, noHoliday:祝日一覧の範囲外でずらしていない}
+function dueDates(i){
+ const rule=Object.keys(SHIFT).find(k=>SHIFT[k].includes(i.id));
+ const t=today0();
+ if(!rule){const x=nextDue(i);return x&&{raw:x,date:x}}
+ const shift=x=>{let y=x;while(isClosed(y,rule))y=new Date(y.getFullYear(),y.getMonth(),y.getDate()+1);
+  return HOLIDAY_YEARS.includes(x.getFullYear())&&HOLIDAY_YEARS.includes(y.getFullYear())?{raw:x,date:y}:{raw:x,date:x,noHoliday:true}};
+ // 原則の日が過ぎていても、ずらした日がまだ来ていないことがあるので、少し前から探す
+ let x=nextDue(i,new Date(t.getFullYear(),t.getMonth(),t.getDate()-10));if(!x)return null;
+ let r=shift(x);
+ if(r.date<t)r=shift(nextDue(i,t));
+ return r;
+}
+function dueText2(o){return fmtDate(o.date)+(+o.date!==+o.raw?`・原則${o.raw.getMonth()+1}/${o.raw.getDate()}`:'')+(o.noHoliday?'・祝日未反映':'')}
 function daysUntil(x){return Math.round((x-today0())/86400000)}
 function fmtDate(x){return `${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()}`}
 function leftText(n){return n===0?'今日':`あと${n}日`}
 function dueHtml(i){
  if(!i.bucket||!isDated(i))return '';
- const d=i.due,x=nextDue(i);
+ const d=i.due,o=dueDates(i),x=o&&o.date;
  let label='';
- if(d&&d.type==='monthly')label=x?`毎月${d.day==='end'?'末':d.day+'日'}（次回 ${fmtDate(x)}・${leftText(daysUntil(x))}）`:'';
- else if(d&&d.type==='period')label=`${d.from.month}/${d.from.day||''}〜${d.to.month}/${d.to.day||''}`.replace(/\/(?=〜|$)/g,'月')+(x?`（締め ${fmtDate(x)}・${leftText(daysUntil(x))}）`:'');
- else if(x)label=`${fmtDate(x)}（${leftText(daysUntil(x))}）`;
+ if(d&&d.type==='monthly')label=x?`毎月${d.day==='end'?'末':d.day+'日'}（次回 ${dueText2(o)}・${leftText(daysUntil(x))}）`:'';
+ else if(d&&d.type==='period')label=`${d.from.month}/${d.from.day||''}〜${d.to.month}/${d.to.day||''}`.replace(/\/(?=〜|$)/g,'月')+(x?`（締め ${dueText2(o)}・${leftText(daysUntil(x))}）`:'');
+ else if(x)label=`${dueText2(o)}（${leftText(daysUntil(x))}）`;
  // 日付の目安を出さない項目でも、注記があれば出す
  if(!label)return i.dueNote?`<div class="due-note">${esc(i.dueNote)}</div>`:'';
  const head=i.dateLabel==='確認日'?'確認日':'あなたの会社の目安';
@@ -318,16 +346,15 @@ function renderSummary(){
  // 折りたたんでいる時も、どの条件で出しているかは見せる
  document.getElementById('pfLine').textContent=`${profile.fiscalMonth}月決算・${bandOf(profile.employees).label}・特例${profile.special?'あり':'なし'}`;
  const data=shownItems().filter(i=>i.bucket);
- const n=b=>data.filter(i=>i.bucket===b).length;
- // 分母は、法人で対象になり得る件数（個人向けの項目は数えない）
+  // 分母は、法人で対象になり得る件数（個人向けの項目は数えない）
  const total=DATA.items.filter(i=>i.bucket!=='excluded').length;
  document.getElementById('subCount').textContent=`（全${total}項目）`;
- document.getElementById('summary').innerHTML=`全${total}件中 <b>${data.length}件</b> があなたの会社の対象です<small>（年間の期限 ${n('annual')}件・起きたら対応 ${n('event')}件・会社による ${n('check')}件）</small>`;
- const dated=data.map(i=>({i,x:nextDue(i)})).filter(o=>o.x).sort((a,b)=>a.x-b.x);
+ document.getElementById('summary').innerHTML=`全${total}件中 <b>${data.length}件</b> があなたの会社の対象です`;
+ const dated=data.map(i=>({i,o:dueDates(i)})).filter(o=>o.o).map(o=>({i:o.i,x:o.o.date,o:o.o})).sort((a,b)=>a.x-b.x);
  const el=document.getElementById('nextDue');
  if(!dated.length){el.textContent='';return}
  const first=dated[0].x,same=dated.filter(o=>+o.x===+first);
- el.innerHTML=`次の期限：<b>${leftText(daysUntil(first))}</b>（${fmtDate(first)}）${same.map(o=>esc(o.i.title)).join('、')}`;
+ el.innerHTML=`<span class="nl">次の期限：<b>${leftText(daysUntil(first))}</b> <span style="white-space:nowrap">（${dueText2(same[0].o)}）</span></span><span class="nt">${same.map(o=>esc(o.i.title)).join('、')}</span>`;
 }
 function setupProfile(){
  const f=document.getElementById('pfFiscal'),e=document.getElementById('pfEmployees'),p=document.getElementById('pfSpecial');
@@ -670,7 +697,7 @@ function exportIcs(){
  });
  lines.push('END:VCALENDAR');
  download('backoffice-calendar.ics',lines.map(icsFold).join('\r\n')+'\r\n','text/calendar');
- alert(`カレンダー出力：公的期限など${included}件、社内期限${own}件を入れました。日付がない${skipped}件は、日付を入れると出力できます。`);
+ alert(`カレンダー出力：公的期限など${included}件、社内期限${own}件を入れました。日付は原則の日付です（土日祝の調整はしていません）。日付がない${skipped}件は、日付を入れると出力できます。`);
 }
 
 function crc32(bytes){let table=crc32.t;if(!table){table=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}}let crc=0xFFFFFFFF;for(const b of bytes)crc=table[(crc^b)&0xFF]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0}

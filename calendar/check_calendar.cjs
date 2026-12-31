@@ -218,6 +218,22 @@ const { chromium } = require('playwright');
     'RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1', 'RRULE:FREQ=MONTHLY;BYMONTHDAY=-1']);
   assert.ok((await page.content()).includes('0570-783-744'));
 
+  // 土日祝でずれる期限。原則の日が過ぎていても、ずらした日がまだなら次の期限に出す
+  const dueOn = async (day, id) => {
+    await page.clock.setFixedTime(new Date(day + 'T10:00:00+09:00'));
+    return page.evaluate(id => { const o = dueDates(defaults.find(i => i.id === id)); return [fmtDate(o.raw), fmtDate(o.date), !!o.noHoliday]; }, id);
+  };
+  assert.deepEqual(await dueOn('2026-12-31', 'd3'), ['2026/12/31', '2027/1/4', false]);
+  assert.deepEqual(await dueOn('2027-01-02', 'd3'), ['2026/12/31', '2027/1/4', false]);
+  assert.deepEqual(await dueOn('2027-01-05', 'd3'), ['2027/1/31', '2027/2/1', false]);
+  assert.deepEqual(await dueOn('2027-07-01', 'd14a'), ['2027/7/10', '2027/7/12', false]);
+  assert.deepEqual(await dueOn('2027-07-01', 'd13'), ['2027/7/10', '2027/7/12', false]);
+  assert.deepEqual(await dueOn('2027-01-01', 'd1'), ['2027/1/10', '2027/1/12', false]); // 1/10は日曜、1/11は祝日
+  assert.deepEqual(await dueOn('2027-05-01', 'd51'), ['2027/5/15', '2027/5/17', false]);
+  assert.deepEqual(await dueOn('2028-01-05', 'd1'), ['2028/1/10', '2028/1/10', true]);
+  await page.evaluate(() => { profile.fiscalMonth = 1; });
+  assert.deepEqual(await dueOn('2026-12-31', 'd52'), ['2026/12/31', '2026/12/31', false]); // 選択届出は休日でも延びない
+
   // 書き出しがエラーにならない
   await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
 

@@ -97,11 +97,26 @@
 - 消費税の中間申告（d33）：カレンダーは月を出さない。回数は直前の課税期間の消費税額で年1回・3回・11回に分かれる（No.6609）。**CRM と法人タスクは年3回の場合の最初の日付のままで未対応。CRM を再開するときに直す**
 - 指摘の送信先メール：未決定（あとで決める）
 
+## 土日祝でずれる期限（2026-12-31）
+
+カレンダーの「次の期限」と各行の目安だけ、ずらした日を出す。原則の日付の計算（`nextDue`）は変えていないので、CRM の `next_due`、カレンダー表示、Excel・.ics・PDF は原則の日付のまま。
+
+| ずらし方 | 項目 | 根拠 |
+|---|---|---|
+| 土日・祝日・12/29〜31 は翌日以降 | d1 d2 d8 d9 d10 d10b d12 d14b d15 d15b d19 d23 d24 d34 | [国税通則法](https://laws.e-gov.go.jp/law/337AC0000000066)10条・施行令2条、[地方税法](https://laws.e-gov.go.jp/law/325AC0000000226)20条の5・施行令6条の18 |
+| 休日は翌営業日 | d3 d14a | 日本年金機構の[納付期限](https://www.nenkin.go.jp/service/kounen/hokenryo/nofu/20121121.html)、[算定基礎届](https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20121017.html) |
+| 土曜は2日後、日曜は翌日 | d13 d26 d27 | [長野労働局](https://jsite.mhlw.go.jp/nagano-roudoukyoku/hourei_seido_tetsuzuki/roudou_hoken/hourei_seido/hoken01_03.html) |
+| 土日祝・12/29〜1/3 は翌日以降 | d45 | [行政機関の休日に関する法律](https://laws.e-gov.go.jp/law/363AC0000000091)1・2条 |
+| 同上（令和9年度は 5/17） | d51 | [JEED の Q&A](https://www.jeed.go.jp/disability/about_levy_grant_Q_A.html) |
+| ずらさない | d52 | [国税庁 No.6629](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6629.htm) |
+
+祝日は内閣府の[一覧](https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv)（2026-12-31 取得、2027年11月まで）。2028年以降の期限は原則の日付のまま「祝日未反映」と出る。翌年分の一覧が出たら `HOLIDAYS` と `HOLIDAY_YEARS` を足す。
+
 ## 公式照合で残った「未確認」
 
 - d12 の「月末」（2026-12-24 に画面へ反映）：条文は「五月中」で、日は都道府県の条例。画面は「要確認」のまま
 - 画面の「公式の情報源と問い合わせ先」の電話番号・受付時間（p.html の 2026年12月22日時点の記載）：この照合では確かめていない
-- 土日祝で期限がずれる扱い。デモは調整していない。国税は「土・日曜日・祝日等に当たる場合は、これらの日の翌日が期限」（[国税庁 C1-1](https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/hojin/shinkoku/01.htm)）、算定基礎届は「翌営業日」、年度更新は土日のときのずれ方が書いてある。そのほかの項目のずれ方は確かめていない
+- 土日祝でずれる扱いのうち、労働保険の祝日、年金・労働保険・国税の 1月2日・3日（下の節）
 - 翌年以降の値：被扶養者状況リストの送付時期（d46）、最低賃金の発効日（d32）
 
 ## 2026-12-31 の再照合で足した2点
