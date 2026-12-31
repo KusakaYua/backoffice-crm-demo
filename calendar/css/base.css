@@ -533,3 +533,7 @@ html:root body main #cal .child.official a{display:block;padding:8px 0;font-weig
 html:root body main #calview .calgrid>div:nth-child(7n+1),html:root body main #calview .calgrid>div.wd:nth-child(7n+1),html:root body main #calview .calgrid>div:nth-child(7n+1)>b{color:#9e2f28!important}
 html:root body main #calview .calgrid>div:nth-child(7n),html:root body main #calview .calgrid>div.wd:nth-child(7n),html:root body main #calview .calgrid>div:nth-child(7n)>b{color:#1f4e8c!important}
 @media(max-width:640px){html:root body main #calview .calgrid>div.has:nth-child(n)>b{color:#fff!important}}
+/* 祝日は、数字と名前を赤にする。スマホはマスが小さいので、名前は下の一覧に出す */
+html:root body main #calview .calgrid>div.hol.hol>b,html:root body main #calview .calgrid>div .holname,html:root body main #calview .daylist li.holline,html:root body main #calview .daylist li.holline span{color:#9e2f28!important}
+html:root body main #calview .calgrid>div .holname{display:block;font-weight:700}
+@media(max-width:640px){html:root body main #calview .calgrid>div .holname{display:none} html:root body main #calview .calgrid>div.has.hol.hol>b{color:#fff!important}}
