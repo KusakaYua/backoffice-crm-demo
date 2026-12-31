@@ -583,6 +583,35 @@ h1 .ver{display:inline-block;font-size:24px;font-weight:700;white-space:nowrap}
 :root:is([data-skin="ai"],:not([data-skin])) details:not(.topnote){padding-left:14px;padding-right:14px}
 /* 使い方の本文は1文字分右へ */
 main .howtoBox .step p{padding-left:1em}
+/* 個人タスク・書き出し・開いた項目・詳細編集 */
+html:root body main .addgrid,html:root body main .editgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+@media(max-width:640px){html:root body main .addgrid,html:root body main .editgrid{grid-template-columns:1fr}}
+html:root body main .addgrid label,html:root body main .editgrid label,html:root body main .editwide label{display:block;margin:0}
+html:root body main .editwide label+label{margin-top:8px}
+html:root body main .addgrid input,html:root body main .editgrid input,html:root body main .editgrid select,html:root body main .editwide input,html:root body main .children .dayinput,html:root body main .children .dateinput,html:root body main .children .line.add input{box-sizing:border-box;width:100%;height:36px!important;min-height:36px!important;margin:0!important;padding:4px 10px!important;font-size:14px!important;font-weight:400!important}
+html:root body main .editwide textarea{box-sizing:border-box;width:100%;font-size:14px!important;font-weight:400!important}
+html:root body main .addrow,html:root body main .editfoot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:12px 0 0}
+html:root body main .addrow .cta,html:root body main .editfoot .cta{margin:0;min-height:38px;padding:8px 28px}
+html:root body main .editdel{margin:8px 0 0}
+html:root body main .linkbtn{background:none!important;border:0!important;box-shadow:none;color:var(--accent)!important;text-decoration:underline;margin:0!important;padding:6px 4px!important;min-height:36px!important;font-size:13px!important}
+html:root body main .linkbtn.danger{color:var(--alert)!important;padding-left:0!important}
+html:root body main .outbox{border-top:2px solid var(--ink,#14181f)}
+html:root body main .outsec{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #c5cbd2}
+@media(max-width:640px){html:root body main .outsec{grid-template-columns:1fr}}
+html:root body main .outsec b{font-size:13px}
+html:root body main .outlist{display:flex;flex-wrap:wrap;gap:6px}
+html:root body main .outlist button,html:root body main .outlist .filebtn{position:relative;display:inline-flex;align-items:center;margin:0;min-height:36px;padding:6px 12px;font-size:13px!important;font-weight:700;border:1px solid var(--accent);border-radius:2px;background:#fff;color:var(--accent)!important;cursor:pointer}
+html:root body main .filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+html:root body main .filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+html:root body main .outbox>small{display:block;margin-top:10px}
+html:root body main .children .child.sect,html:root body main #detailPanel h3.sect{font-size:14px;font-weight:700;margin:12px 0 4px;padding:0 0 4px;border:0;border-bottom:2px solid var(--ink,#14181f)}
+html:root body main .children .child.line{display:grid;grid-template-columns:minmax(0,1fr) 52px auto auto;gap:6px;align-items:center;padding:4px 0}
+html:root body main .children .child.line>b,html:root body main .children .child.line>label{font-size:14px!important;font-weight:400!important;margin:0}
+html:root body main .children .child.line>.nexthint{grid-column:1/-1}
+html:root body main .children .child.line>.dateinput{grid-column:2/-1;min-width:150px}
+html:root body main .children .child.line.add>input:not(.dayinput){grid-column:1;width:100%!important;flex:none}
+html:root body main .children .child.line.add>button{margin:0;min-height:36px;padding:4px 10px;font-size:13px!important}
+html:root body main #detailPanel{border:0;border-left:4px solid var(--accent-dark,#163a6b);border-radius:0;box-shadow:none;margin:8px 0;scroll-margin-top:70px}
 /* 一覧の項目の左の帯は分類の色（上の線の色のまとめ指定より後に置く） */
 :root:is([data-skin="ai"],:not([data-skin])) .row{border-left-color:#4a5260}
 :root:is([data-skin="ai"],:not([data-skin])) .row:has(.tag.keiri){border-left-color:var(--c-keiri)}
@@ -638,41 +667,39 @@ main .howtoBox .step p{padding-left:1em}
 <div class="ad" aria-label="広告枠" hidden>広告枠（仮置き）<small>公開後に広告を入れる場合の位置です。現在は広告を表示していません。</small></div>
 
 <h2 id="addTask">個人タスクを追加</h2>
-<div class="card">
-<div class="grid">
-<label>タスク名<input id="title" placeholder="例：備品の発注"></label><label>補足（任意）<input id="note" placeholder="例：見積りを2社から取る"></label>
-<label>日付<input id="date" type="date"></label>
-<label>リンク（必要であれば）<input id="docUrl" placeholder="関連書類・保存場所のURL"></label>
+<div class="card addbox">
+<div class="addgrid">
+<label>タスク名<input id="title" placeholder="例：備品の発注"></label><label>日付<input id="date" type="date"></label>
+<label>メモ（任意）<input id="note" placeholder="例：見積りを2社から取る"></label><label>リンク（任意）<input id="docUrl" placeholder="関連書類・保存場所のURL"></label>
 </div>
-<p id="outBtns"><button class="cta" onclick="addItem()">追加する</button>
-<button data-track="ics_export" onclick="exportIcs()">カレンダー出力（.ics）</button>
-<button data-track="excel_export" onclick="exportExcel()">Excel出力（社内作業表）</button>
-<button type="button" data-print="one" onclick="printList('one')">印刷・PDF（1枚版）</button>
-<button type="button" data-print="detail" onclick="printList('detail')">印刷・PDF（詳しい版）</button>
-<button onclick="exportJson()">バックアップ出力（JSON）</button>
-<label style="font-weight:400">復元 <input id="importFile" type="file" accept="application/json" style="width:auto;border:0;padding:0"></label></p>
+<p class="addrow"><button class="cta" onclick="addItem()">追加する</button></p>
+</div>
+
+<h2 id="outTitle">書き出し・保存</h2>
+<div class="outbox" id="outBtns">
+<div class="outsec"><b>社内で共有</b><div class="outlist"><button data-track="excel_export" onclick="exportExcel()">Excel</button><button data-track="ics_export" onclick="exportIcs()">カレンダー（.ics）</button><button type="button" data-print="one" onclick="printList('one')">PDF（1枚）</button><button type="button" data-print="detail" onclick="printList('detail')">PDF（詳しい）</button></div></div>
+<div class="outsec"><b>入力の控え</b><div class="outlist"><button onclick="exportJson()">バックアップ出力（JSON）</button><label class="filebtn">バックアップから戻す<input id="importFile" type="file" accept="application/json"></label></div></div>
 <small>正本の置き場所：基本項目はこのページの項目データ、入力・変更した内容はこのブラウザ内（localStorage）。パソコンやブラウザを変えると入力内容は移らないので、保管・移行は「バックアップ出力（JSON）」を正本として残してください。Excelは社内で見るための出力表で、この画面へは戻せません。</small>
 </div>
 
-<div class="card" id="detailPanel">
-<h2 style="margin-top:0">詳細編集</h2>
+<div id="detailHome"><div class="card" id="detailPanel">
+<h2 style="margin-top:0" id="editHead">詳細編集</h2>
 <input type="hidden" id="editId">
-<div class="grid">
-<label>タイトル<input id="editTitle"></label><label>補足<input id="editNote"></label>
-<label>いつから<input id="editStartDate" type="date"></label>
-<label>いつまで（作業・提出期限）<input id="editDate" type="date"></label>
-<label>制度の対象期間（いつから）<input id="editPeriodStart" type="date"></label>
-<label>制度の対象期間（いつまで）<input id="editPeriodEnd" type="date"></label>
-<label>社内作業開始日<input id="editPrepDate" type="date"></label>
-<label>分類<select id="editCategory"><option value="keiri">経理</option><option value="roumu">労務</option><option value="soumu">総務</option><option value="other">個人</option></select></label>
-<label>繰り返し<select id="editRepeat"><option value="none">なし</option><option value="monthly">毎月</option><option value="yearly">毎年</option></select></label>
-<label>関連リンク<input id="editDocUrl"></label>
-<label>手順書の場所<input id="editDocName"></label>
+<h3 class="sect">基本</h3>
+<div class="editgrid">
+<label>項目名<input id="editTitle"></label><label>補足<input id="editNote"></label><label>分類<select id="editCategory"><option value="keiri">経理</option><option value="roumu">労務</option><option value="soumu">総務</option><option value="other">個人</option></select></label><label>繰り返し<select id="editRepeat"><option value="none">なし</option><option value="monthly">毎月</option><option value="yearly">毎年</option></select></label>
 </div>
-<label style="display:block;margin-top:12px">備考<textarea id="editMemo" rows="3"></textarea></label>
-<label style="display:block;margin-top:12px">子行（細かい手順、1行に1つ）<textarea id="editSubtasks" rows="5" placeholder="例：資料を揃える&#10;税理士に相談する&#10;申告書を確認する&#10;納付する"></textarea></label>
-<p><button class="cta" onclick="saveDetail()">保存する</button><button onclick="closeDetail()">閉じる</button><button onclick="deleteEditing()">削除する</button></p>
+<h3 class="sect">日付</h3>
+<div class="editgrid">
+<label>作業・提出の期限<input id="editDate" type="date"></label><label>作業を始める日<input id="editStartDate" type="date"></label><label>社内の作業開始日<input id="editPrepDate" type="date"></label><label>対象期間（から）<input id="editPeriodStart" type="date"></label><label>対象期間（まで）<input id="editPeriodEnd" type="date"></label>
 </div>
+<h3 class="sect">手順とメモ</h3>
+<div class="editwide">
+<label>手順（1行に1つ）<textarea id="editSubtasks" rows="5" placeholder="例：資料を揃える&#10;税理士に相談する&#10;申告書を確認する&#10;納付する"></textarea></label><label>メモ<textarea id="editMemo" rows="3"></textarea></label><label>手順書の場所<input id="editDocName"></label><label>関連リンク<input id="editDocUrl"></label>
+</div>
+<p class="editfoot"><button class="linkbtn" onclick="closeDetail()">閉じる</button><button class="cta" onclick="saveDetail()">保存する</button></p>
+<p class="editdel"><button class="linkbtn danger" id="editDelete" onclick="deleteEditing()">この項目の変更を消す</button></p>
+</div></div>
 <!-- 社内の道具として使う間は、指摘フォームを出さない -->
 <h2 hidden>間違い・不足の指摘</h2>
 <div class="card" hidden>
@@ -985,7 +1012,7 @@ function storedDay(fullDate,dayValue){
  return m?String(Number(m[1])):'';
 }
 function dayInputHtml(i,value,onchange,aria,setEnd){
- return `<input class="dayinput" type="text" inputmode="numeric" maxlength="2" placeholder="日" aria-label="${aria}（半角数字、月末は末ボタン）" value="${esc(value)}" onclick="event.stopPropagation()" onchange="${onchange}"> 日 <button type="button" onclick="event.stopPropagation();${setEnd}">末</button> ${nextWeekdayLabel(i,value)?`<span class="nexthint">${nextWeekdayLabel(i,value)}</span>`:''}`;
+ return `<input class="dayinput" type="text" inputmode="numeric" maxlength="2" aria-label="${aria}（半角数字、月末は月末ボタン）" value="${esc(value)}" onclick="event.stopPropagation()" onchange="${onchange}"> <span>日</span> <button type="button" class="linkbtn" onclick="event.stopPropagation();${setEnd}">月末</button> ${nextWeekdayLabel(i,value)?`<span class="nexthint">${nextWeekdayLabel(i,value)}</span>`:''}`;
 }
 function dueText(i,fullDate,dayValue){
  const v=storedDay(fullDate,dayValue);
@@ -1025,21 +1052,28 @@ function setOwnDate(id,value){const item=ensureCustom(id);item.ownDate=value;ite
 function isScriptUrl(u){return /^(javascript|data|vbscript):/i.test(String(u).replace(/[\u0000-\u0020]/g,''))}
 function childHtml(i){
  const subs=(i.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
- let h=`<div class="child due">${isMine(i)?'予定日':'公的期限'}：${esc(i.when||i.date||'未設定')}</div><div class="child line"><b>社内期限</b> ${i.group==='時期は会社による'?`<input type="date" class="dateinput" aria-label="社内期限の日付" value="${esc(i.ownDate||'')}" onclick="event.stopPropagation()" onchange="setOwnDate('${i.id}',this.value)">`:dayInputHtml(i,storedDay(i.ownDate,i.ownDay),`setOwnDay('${i.id}',this.value)`,'社内作業日',`setOwnDay('${i.id}','末')`)}</div>`;
+ let h=`<div class="child due">${isMine(i)?'予定日':'公的期限'}：${esc(i.when||i.date||'未設定')}</div><div class="child sect">日付</div><div class="child line"><b>社内の作業日</b> ${i.group==='時期は会社による'?`<input type="date" class="dateinput" aria-label="社内期限の日付" value="${esc(i.ownDate||'')}" onclick="event.stopPropagation()" onchange="setOwnDate('${i.id}',this.value)">`:dayInputHtml(i,storedDay(i.ownDate,i.ownDay),`setOwnDay('${i.id}',this.value)`,'社内作業日',`setOwnDay('${i.id}','末')`)}</div>`;
+ if(subs.length)h+='<div class="child sect">手順（終わったらチェック）</div>';
  h+=subs.map((t,index)=>`<div class="child line"><label style="font-weight:400"><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="toggleSubtask('${i.id}',${index})"> ${esc(t.text)}</label> ${dayInputHtml(i,storedDay(t.due,t.dueDay),`setSubtaskDay('${i.id}',${index},this.value)`,'サブタスクの作業日',`setSubtaskDay('${i.id}',${index},'末')`)}</div>`).join('');
  if(i.checkNote)h+=`<div class="child chk"><b>要確認</b> ${esc(i.checkNote)}</div>`;
- if(i.startDate)h+=`<div class="child">いつから：${esc(i.startDate)}</div>`;
+ if(i.startDate)h+=`<div class="child">作業を始める日：${esc(i.startDate)}</div>`;
  if(i.periodStart||i.periodEnd)h+=`<div class="child">${periodHtml(i)}</div>`;
  if(i.prepDate)h+=`<div class="child">社内作業開始日：${esc(i.prepDate)}</div>`;
  if(i.memo)h+=`<div class="child">${esc(i.memo)}</div>`;
  if(i.docName)h+=`<div class="child">書類：${esc(i.docName)}</div>`;
  if(i.docUrl)h+=isScriptUrl(i.docUrl)?`<div class="child">関連書類の場所：${esc(i.docUrl)}</div>`:`<div class="child"><a href="${esc(i.docUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">関連書類を開く</a></div>`;
- h+=`<div class="child line add"><input id="subtask-${i.id}" placeholder="サブタスクを追加" style="width:min(300px,52%);display:inline-block" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtask('${i.id}')}"> <input id="subtask-due-${i.id}" class="dayinput" type="text" inputmode="numeric" maxlength="2" placeholder="日" aria-label="追加するサブタスクの作業日（半角数字、月末は末）" onclick="event.stopPropagation()"> 日 <button onclick="event.stopPropagation();addSubtask('${i.id}')">サブタスク追加</button></div>`;
+ h+=`<div class="child line add"><input id="subtask-${i.id}" placeholder="手順を追加" aria-label="追加する手順" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtask('${i.id}')}"> <input id="subtask-due-${i.id}" class="dayinput" type="text" inputmode="numeric" maxlength="2" aria-label="追加する手順の作業日（半角数字、月末は末）" onclick="event.stopPropagation()"> <span>日</span> <button onclick="event.stopPropagation();addSubtask('${i.id}')">追加</button></div>`;
  if(consultHtml(i))h+=`<div class="child">${consultHtml(i)}</div>`;
- h+=`<div class="child more"><button onclick="event.stopPropagation();openDetail('${i.id}')">詳細編集</button></div>`;
+ h+=`<div class="child more"><button class="linkbtn" onclick="event.stopPropagation();openDetail('${i.id}')">くわしく編集する</button></div>`;
  return h;
 }
+function placeDetail(){
+ const p=document.getElementById('detailPanel');
+ const row=p.style.display==='block'&&document.getElementById('row-'+document.getElementById('editId').value);
+ if(row)row.after(p);
+}
 function render(){
+ document.getElementById('detailHome').append(document.getElementById('detailPanel'));
  renderSummary();
  const shown=shownItems().filter(i=>filter==='all'||i.category===filter||(filter==='monthly'&&groupOf(i)==='毎月'));
  if(!shown.length){document.getElementById('cal').innerHTML='<div class="empty">該当する期限がありません。</div>';return}
@@ -1053,6 +1087,7 @@ function render(){
   h+='</section>';
  }
  document.getElementById('cal').innerHTML=h;
+ placeDetail();
 }
 function toggleRow(id){document.getElementById('row-'+id).classList.toggle('open')}
 let allOpen=false;
@@ -1106,9 +1141,15 @@ function openDetail(id){
  document.getElementById('editDocName').value=i.docName||'';
  document.getElementById('editMemo').value=i.memo||'';
  document.getElementById('editSubtasks').value=(i.subtasks||[]).map(t=>typeof t==='string'?t:t.text).join('\n');
- const p=document.getElementById('detailPanel');p.style.display='block';p.scrollIntoView({behavior:'smooth'});
+ const own=!defaults.some(d=>d.id===id);
+ document.getElementById('editHead').textContent='詳細編集：'+(i.title||'');
+ document.getElementById('editDelete').textContent=own?'このタスクを削除する':'この項目の変更を消す';
+ const p=document.getElementById('detailPanel');p.style.display='block';placeDetail();p.scrollIntoView({behavior:'smooth'});
 }
-function closeDetail(){document.getElementById('detailPanel').style.display='none'}
+function closeDetail(){
+ const p=document.getElementById('detailPanel');if(p.style.display!=='block')return;
+ p.style.display='none';document.getElementById('row-'+document.getElementById('editId').value)?.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function saveDetail(){
  const id=document.getElementById('editId').value;
  const i=ensureCustom(id);
@@ -1130,9 +1171,9 @@ function saveDetail(){
 }
 function deleteEditing(){
  const id=document.getElementById('editId').value;
- if(!confirm('この期限を消しますか？'))return;
+ const base=defaults.some(i=>i.id===id);
+ if(!confirm(base?'この項目に入力した内容（社内の日付・チェックなど）を消して、元の内容に戻しますか？':'このタスクを削除しますか？'))return;
  custom=custom.filter(i=>i.id!==id);
- if(defaults.some(i=>i.id===id))alert('基本項目は完全には消えません。詳細編集で内容を変えてください。');
  save();closeDetail();
 }
 
