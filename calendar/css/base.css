@@ -505,7 +505,6 @@ html:root body main #calview{background:#fff;border:1px solid var(--accent-dark,
 html:root body main #calview .calhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 html:root body main #calview .calhead strong{order:-1}
 html:root body main #calview .calhead button{margin:0}
-html:root body main #calview .daylist{display:none}
 html:root body main .openall{display:flex;justify-content:flex-end;margin-top:8px}
 html:root body main .openall #toggleAll{margin:0;min-width:0;min-height:36px;border:0!important;background:none!important;color:var(--accent-dark,#163a6b)!important;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:640px){
@@ -520,12 +519,6 @@ html:root body main #calview .calgrid>div{min-height:40px;padding:3px 0;text-ali
 html:root body main #calview .calgrid>div.wd{min-height:0}
 html:root body main #calview .calgrid>div.has{background:var(--accent-dark,#163a6b)!important;border-color:var(--accent-dark,#163a6b)!important}
 html:root body main #calview .calgrid>div.has b{color:#fff!important}
-html:root body main #calview .daylist{display:block;margin:10px 0 0;padding:0;list-style:none;border-top:1px solid #9aa1ab}
-html:root body main #calview .daylist li{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid #9aa1ab}
-html:root body main #calview .daylist .d{flex:0 0 100px;white-space:nowrap;font-weight:700;font-size:14px}
-html:root body main #calview .daylist .t{font-weight:700}
-html:root body main #calview .daylist i{font-style:normal;font-size:13px;border:1px solid #4a5058;border-radius:4px;padding:0 4px;margin-right:4px}
-html:root body main #calview .daylist small{display:block;font-weight:400}
 }
 html:root body main #calBox{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
 html:root body main #cal .child.official a{display:block;padding:8px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -534,6 +527,20 @@ html:root body main #calview .calgrid>div:nth-child(7n+1),html:root body main #c
 html:root body main #calview .calgrid>div:nth-child(7n),html:root body main #calview .calgrid>div.wd:nth-child(7n),html:root body main #calview .calgrid>div:nth-child(7n)>b{color:#1f4e8c!important}
 @media(max-width:640px){html:root body main #calview .calgrid>div.has:nth-child(n)>b{color:#fff!important}}
 /* 祝日は、数字と名前を赤にする。スマホはマスが小さいので、名前は下の一覧に出す */
-html:root body main #calview .calgrid>div.hol.hol>b,html:root body main #calview .calgrid>div .holname,html:root body main #calview .daylist li.holline,html:root body main #calview .daylist li.holline span{color:#9e2f28!important}
+html:root body main #calview .calgrid>div.hol.hol>b,html:root body main #calview .calgrid>div .holname,html:root body main #calview .holrow{color:#9e2f28!important}
 html:root body main #calview .calgrid>div .holname{display:block;font-weight:700}
 @media(max-width:640px){html:root body main #calview .calgrid>div .holname{display:none} html:root body main #calview .calgrid>div.has.hol.hol>b{color:#fff!important}}
+/* カレンダーの下の並び（PCもスマホも） */
+html:root body main #calview .daylist{margin:10px 0 0;padding:0;list-style:none;border-top:1px solid #9aa1ab}
+html:root body main #calview .daylist li{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid #9aa1ab}
+html:root body main #calview .daylist .d{flex:0 0 100px;white-space:nowrap;font-weight:700;font-size:14px}
+html:root body main #calview .t{display:block;font-weight:700}
+html:root body main #calview .t i{font-style:normal;font-size:13px;border:1px solid #4a5058;border-radius:4px;padding:0 4px;margin-right:4px}
+html:root body main #calview .dayfold{margin:0;padding:0;border:0;border-bottom:1px solid #9aa1ab;border-radius:0;background:none;box-shadow:none}
+html:root body main #calview .dayfold>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:0 2px;font-weight:700;cursor:pointer;list-style:none}
+html:root body main #calview .dayfold>summary::-webkit-details-marker{display:none}
+html:root body main #calview .dayfold>summary::before{content:none}
+html:root body main #calview .dayfold>summary::after{content:"開く ▼";font-size:13px;white-space:nowrap;color:var(--accent-dark,#163a6b)}
+html:root body main #calview .dayfold[open]>summary::after{content:"閉じる ▲"}
+html:root body main #calview .dayfold ul{margin:0;padding:0 2px 10px;list-style:none;line-height:1.8}
+html:root body main #calview .holrow{margin-top:8px;font-weight:700;font-size:13px}
