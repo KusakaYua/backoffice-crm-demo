@@ -544,3 +544,5 @@ html:root body main #calview .dayfold>summary::after{content:"開く ▼";font-s
 html:root body main #calview .dayfold[open]>summary::after{content:"閉じる ▲"}
 html:root body main #calview .dayfold ul{margin:0;padding:0 2px 10px;list-style:none;line-height:1.8}
 html:root body main #calview .holrow{margin-top:8px;font-weight:700;font-size:13px}
+html:root body main #calview .noholiday{margin:10px 0 0;font-weight:700;font-size:13px}
+html:root body main #calview .calhead button:disabled{border-style:dashed;cursor:default}

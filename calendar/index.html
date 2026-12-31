@@ -510,11 +510,27 @@ function officialHtml(i){
 }
 // カレンダーの中は名前だけにする（かっこ書きとずれた理由は一覧で見る）
 function shortTitle(t){return String(t).replace(/（[^（）]*）/g,'').trim()||String(t)}
+// 毎月の項目のチェックは、月ごとに記録する（doneMonths）。前の月の記録は残り、次の月は未チェックで始まる
+function ymNow(){const t=today0();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`}
+function subDone(i,t){return groupOf(i)==='毎月'?(t.doneMonths||[]).includes(ymNow()):!!t.done}
+// 月ごとにする前に付けたチェックは、今月分として引き継ぐ。直したら true
+function migrateDone(list){
+ let changed=false;
+ list.forEach(i=>{if(groupOf(i)!=='毎月')return;(i.subtasks||[]).forEach(t=>{if(typeof t!=='string'&&t.done){t.doneMonths=[...new Set([...(t.doneMonths||[]),ymNow()])];t.done=false;changed=true}})});
+ return changed;
+}
+// 前の月の記録（新しい順に12か月分まで）
+function pastDoneHtml(i,subs){
+ if(groupOf(i)!=='毎月')return '';
+ const now=ymNow(),months=[...new Set(subs.flatMap(t=>t.doneMonths||[]))].filter(m=>m<now).sort().reverse().slice(0,12);
+ return months.map(ym=>{const [y,m]=ym.split('-').map(Number);return `<div class="child">${y===today0().getFullYear()?'':y+'年'}${m}月分：${subs.length}件中${subs.filter(t=>(t.doneMonths||[]).includes(ym)).length}件済</div>`}).join('');
+}
 function childHtml(i){
  const subs=(i.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
  let h=`<div class="child due">${isMine(i)?'予定日':'公的期限'}：${esc(i.when||i.date||'未設定')}</div>${officialHtml(i)}<div class="child sect">日付</div><div class="child line"><b>社内の作業日</b> ${i.group==='時期は会社による'?`<input type="date" class="dateinput" aria-label="社内期限の日付" value="${esc(i.ownDate||'')}" onclick="event.stopPropagation()" onchange="setOwnDate('${i.id}',this.value)">`:dayInputHtml(i,storedDay(i.ownDate,i.ownDay),`setOwnDay('${i.id}',this.value)`,'社内作業日',`setOwnDay('${i.id}','末')`)}</div>`;
- if(subs.length)h+='<div class="child sect">手順（終わったらチェック）</div>';
- h+=subs.map((t,index)=>`<div class="child line"><label style="font-weight:400"><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="toggleSubtask('${i.id}',${index})"> ${esc(t.text)}</label> ${dayInputHtml(i,storedDay(t.due,t.dueDay),`setSubtaskDay('${i.id}',${index},this.value)`,'サブタスクの作業日',`setSubtaskDay('${i.id}',${index},'末')`)}</div>`).join('');
+ if(subs.length)h+=`<div class="child sect">手順（${groupOf(i)==='毎月'?today0().getMonth()+1+'月分。':''}終わったらチェック）</div>`;
+ h+=subs.map((t,index)=>`<div class="child line"><label style="font-weight:400"><input type="checkbox" style="width:auto" ${subDone(i,t)?'checked':''} onchange="toggleSubtask('${i.id}',${index})"> ${esc(t.text)}</label> ${dayInputHtml(i,storedDay(t.due,t.dueDay),`setSubtaskDay('${i.id}',${index},this.value)`,'サブタスクの作業日',`setSubtaskDay('${i.id}',${index},'末')`)}</div>`).join('');
+ h+=pastDoneHtml(i,subs);
  if(i.checkNote)h+=`<div class="child chk"><b>要確認</b> ${esc(i.checkNote)}</div>`;
  if(i.startDate)h+=`<div class="child">作業を始める日：${esc(i.startDate)}</div>`;
  if(i.periodStart||i.periodEnd)h+=`<div class="child">${periodHtml(i)}</div>`;
@@ -563,7 +579,11 @@ function ensureCustom(id){
 function toggleSubtask(id,index){
  const item=ensureCustom(id);
  item.subtasks=(item.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
- if(item.subtasks[index])item.subtasks[index].done=!item.subtasks[index].done;
+ const t=item.subtasks[index];
+ if(t){
+  if(groupOf(item)==='毎月'){const ym=ymNow();t.doneMonths=subDone(item,t)?t.doneMonths.filter(m=>m!==ym):[...(t.doneMonths||[]),ym];t.done=false}
+  else t.done=!t.done;
+ }
  const wasOpen=document.getElementById('row-'+id)?.classList.contains('open');
  save();if(wasOpen)document.getElementById('row-'+id)?.classList.add('open');
 }
@@ -627,8 +647,8 @@ function saveDetail(){
  i.docUrl=document.getElementById('editDocUrl').value.trim();
  i.docName=document.getElementById('editDocName').value.trim();
  i.memo=document.getElementById('editMemo').value.trim();
- const oldSubs={};(i.subtasks||[]).forEach(t=>{if(typeof t!=='string')oldSubs[t.text]={done:!!t.done,due:t.due||'',dueDay:t.dueDay||''}});
- i.subtasks=document.getElementById('editSubtasks').value.split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({text,done:!!oldSubs[text]?.done,due:oldSubs[text]?.due||'',dueDay:oldSubs[text]?.dueDay||''}));
+ const oldSubs={};(i.subtasks||[]).forEach(t=>{if(typeof t!=='string')oldSubs[t.text]={done:!!t.done,doneMonths:t.doneMonths,due:t.due||'',dueDay:t.dueDay||''}});
+ i.subtasks=document.getElementById('editSubtasks').value.split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({text,done:!!oldSubs[text]?.done,...(oldSubs[text]?.doneMonths?{doneMonths:oldSubs[text].doneMonths}:{}),due:oldSubs[text]?.due||'',dueDay:oldSubs[text]?.dueDay||''}));
  save();closeDetail();
 }
 function deleteEditing(){
@@ -640,11 +660,13 @@ function deleteEditing(){
 }
 
 function renderYearBar(){const months=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];const mode=window.barMode||'both';const isPub=(i,m)=>!isMine(i)&&i.group!=='時期は会社による'&&groupOf(i)===m;const isOwn=(i,m)=>{if(groupOf(i)==='毎月')return false;if(isMine(i))return groupOf(i)===m;if(i.ownDate)return Number(i.ownDate.slice(5,7))+'月'===m;return !!i.ownDay&&groupOf(i)===m};const counts=months.map(m=>shownItems().filter(i=>(mode!=='own'&&isPub(i,m))||(mode!=='pub'&&isOwn(i,m))).length);const max=window.chartLimit||10;document.getElementById('yearbar').innerHTML=months.map((m,idx)=>`<button type="button" data-n="${counts[idx]}件" title="${m} ${counts[idx]}件" aria-label="${m} ${counts[idx]}件" style="height:${Math.max(3,Math.min(100,counts[idx]/max*100))}%" class="${counts[idx]>max?'over':''}" onclick="jumpMonth('${m}')"></button>`).join('');document.getElementById('yearlabels').innerHTML=months.map(m=>`<span>${m}</span>`).join('')}
-function jumpMonth(m){calMonth=parseInt(m);closedGroups.delete(m);render();const heads=[...document.querySelectorAll('.group-head')];const t=heads.find(h=>h.textContent.trim().startsWith(m));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
+function jumpMonth(m){calMonth=parseInt(m);if(calYear===CAL_LAST.y&&calMonth>CAL_LAST.m)calYear--;closedGroups.delete(m);render();const heads=[...document.querySelectorAll('.group-head')];const t=heads.find(h=>h.textContent.trim().startsWith(m));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
 renderYearBar();
 showDateMode();
 let calMonth=new Date().getMonth()+1;let calYear=new Date().getFullYear();
-function calStep(n){const d=new Date(calYear,calMonth-1+n,1);calYear=d.getFullYear();calMonth=d.getMonth()+1;renderCal()}
+// カレンダーは、令和9年分の翌年3月（2028年3月）まで
+const CAL_LAST={y:2028,m:3};
+function calStep(n){const d=new Date(calYear,calMonth-1+n,1);if(d>new Date(CAL_LAST.y,CAL_LAST.m-1,1))return;calYear=d.getFullYear();calMonth=d.getMonth()+1;renderCal()}
 
 function dropOnDay(e,d){e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(!id)return;const item=ensureCustom(id);item.ownDate=calYear+'-'+String(calMonth).padStart(2,'0')+'-'+String(d).padStart(2,'0');item.ownDay='';save();render();renderCal()}
 function pubDayOf(i,month,days){
@@ -688,11 +710,12 @@ function monthList(y,m,days,items,pub,dayList,hols){
  const next=new Date(y,m,1),ny=next.getFullYear(),nm=next.getMonth()+1,ndays=new Date(ny,nm,0).getDate();
  const coming=[...shownItems().filter(i=>(groupOf(i)===nm+'月'||groupOf(i)==='毎月'||(i.ownDate&&Number(i.ownDate.slice(5,7))===nm))&&(i.ownDay||groupOf(i)==='毎月'||i.repeat==='yearly'||!i.ownDate||Number(i.ownDate.slice(0,4))===ny)).map(i=>({d:ownDayOf(i,nm,ndays),mark:'社',title:shortTitle(i.title)})).filter(e=>e.d!==null),
   ...pubEventsIn(ny,nm).filter(o=>!isMine(o.i)||!o.i.date||o.i.repeat==='yearly'||Number(o.i.date.slice(0,4))===ny).map(o=>({d:o.day,mark:isMine(o.i)?'個':'',title:shortTitle(o.i.title)}))];
- if(coming.length){const d=Math.min(...coming.map(e=>e.d)),list=coming.filter(e=>e.d===d);h+=fold(`翌月の最初：${label(nm,d,ny)}${list.length}件`,list)}
+ if(coming.length&&!(y===CAL_LAST.y&&m===CAL_LAST.m)){const d=Math.min(...coming.map(e=>e.d)),list=coming.filter(e=>e.d===d);h+=fold(`翌月の最初：${label(nm,d,ny)}${list.length}件`,list)}
  if(hols.length)h+=`<div class="holrow">祝日：${hols.join('、')}</div>`;
  return h;
 }
-function renderCal(){const y=calYear;const pub=pubEventsIn(y,calMonth);const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));const dayList=[],hols=[];let h=`<div class="calhead"><strong>${y}年${calMonth}月<span class="calword">のカレンダー</span></strong><button type="button" onclick="calStep(-1)">前月</button><button type="button" onclick="calStep(1)">次月</button></div><div class="calgrid">`;h+=[...'日月火水木金土'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i)=>`<span class="ev ${k}"><i>${l}</i><span><u>${esc(shortTitle(i.title))}</u></span></span>`;const inYear=(date,i)=>!/^\d{4}-/.test(date||'')||groupOf(i)==='毎月'||i.repeat==='yearly'||Number(date.slice(0,4))===y;const todays=[...items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).map(i=>ev('own','社',i)),...pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).map(o=>isMine(o.i)?ev('task','個',o.i):ev('pub','公',o.i))];const line=(mark,i)=>dayList.push({d,mark,title:shortTitle(i.title)});items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).forEach(i=>line('社',i));pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).forEach(o=>isMine(o.i)?line('個',o.i):line('',o.i));const hol=HOLIDAY_NAMES[`${y}-${String(calMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`];if(hol)hols.push(`${calMonth}月${d}日 ${hol}`);h+=`<div class="${todays.length?'has':''}${hol?' hol':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${hol?`<span class="holname">${hol}</span>`:''}${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。'+(dateMode==='rule'?'休日に当たる公的期限も、ずらさずに置いています。':'休みの日に当たる公的期限は、後ろにずらした日に置いています。')+'一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
+function renderCal(){const y=calYear;const pub=pubEventsIn(y,calMonth);const first=new Date(y,calMonth-1,1);const days=new Date(y,calMonth,0).getDate();const items=shownItems().filter(i=>groupOf(i)===calMonth+'月'||groupOf(i)==='毎月'||(i.ownDate&&parseInt(i.ownDate.slice(5,7))===calMonth));const dayList=[],hols=[];let h=`<div class="calhead"><strong>${y}年${calMonth}月<span class="calword">のカレンダー</span></strong><button type="button" onclick="calStep(-1)">前月</button><button type="button" onclick="calStep(1)"${y===CAL_LAST.y&&calMonth===CAL_LAST.m?' disabled':''}>次月</button></div><div class="calgrid">`;h+=[...'日月火水木金土'].map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=days;d++){const ev=(k,l,i)=>`<span class="ev ${k}"><i>${l}</i><span><u>${esc(shortTitle(i.title))}</u></span></span>`;const inYear=(date,i)=>!/^\d{4}-/.test(date||'')||groupOf(i)==='毎月'||i.repeat==='yearly'||Number(date.slice(0,4))===y;const todays=[...items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).map(i=>ev('own','社',i)),...pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).map(o=>isMine(o.i)?ev('task','個',o.i):ev('pub','公',o.i))];const line=(mark,i)=>dayList.push({d,mark,title:shortTitle(i.title)});items.filter(i=>ownDayOf(i,calMonth,days)===d&&(i.ownDay||inYear(i.ownDate,i))).forEach(i=>line('社',i));pub.filter(o=>o.day===d&&(!isMine(o.i)||inYear(o.i.date,o.i))).forEach(o=>isMine(o.i)?line('個',o.i):line('',o.i));const hol=HOLIDAY_NAMES[`${y}-${String(calMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`];if(hol)hols.push(`${calMonth}月${d}日 ${hol}`);h+=`<div class="${todays.length?'has':''}${hol?' hol':''}" ondragover="event.preventDefault()" ondrop="dropOnDay(event,${d})"><b>${d}</b>${hol?`<span class="holname">${hol}</span>`:''}${todays.join('')}</div>`}h+='</div><small>公＝公的期限、社＝社内期限、個＝個人タスク。毎月の期限も入れてあります。'+(dateMode==='rule'?'休日に当たる公的期限も、ずらさずに置いています。':'休みの日に当たる公的期限は、後ろにずらした日に置いています。')+'一覧の項目をカレンダーの日にドラッグすると、社内期限として入ります。</small>';
+if(!HOLIDAY_YEARS.includes(y))h+=`<p class="noholiday">${y}年の分は、祝日と土日のずらしを反映していません。</p>`;
 h+=monthList(y,calMonth,days,items,pub,dayList,hols);
 document.getElementById('calview').innerHTML=h}
 
@@ -777,7 +800,7 @@ function exportIcs(){
   const moved=shiftedEvents(i);
   const when=moved.length?null:icsDateFor(i),mine=icsOwnFor(i);
   if(!when&&!mine&&!moved.length){skipped++;return}
-  const desc=[i.note||'',i.when?`公的期限: ${i.when}`:'',dueText(i,i.ownDate,i.ownDay)?`社内作業日: ${dueText(i,i.ownDate,i.ownDay)}`:'',i.startDate?`いつから: ${i.startDate}`:'',(i.periodStart||i.periodEnd)?`対象期間: ${i.periodStart||'—'}〜${i.periodEnd||'—'}`:'',i.prepDate?`社内作業開始日: ${i.prepDate}`:'',i.memo,...(i.subtasks||[]).map(t=>`${typeof t==='string'?'[未] '+t:(t.done?'[済] ':'[未] ')+t.text+(dueText(i,t.due,t.dueDay)?'（作業日 '+dueText(i,t.due,t.dueDay)+'）':'')}`),i.docName,i.docUrl].filter(Boolean).join('\n');
+  const desc=[i.note||'',i.when?`公的期限: ${i.when}`:'',dueText(i,i.ownDate,i.ownDay)?`社内作業日: ${dueText(i,i.ownDate,i.ownDay)}`:'',i.startDate?`いつから: ${i.startDate}`:'',(i.periodStart||i.periodEnd)?`対象期間: ${i.periodStart||'—'}〜${i.periodEnd||'—'}`:'',i.prepDate?`社内作業開始日: ${i.prepDate}`:'',i.memo,...(i.subtasks||[]).map(t=>`${typeof t==='string'?'[未] '+t:(subDone(i,t)?'[済] ':'[未] ')+t.text+(dueText(i,t.due,t.dueDay)?'（作業日 '+dueText(i,t.due,t.dueDay)+'）':'')}`),i.docName,i.docUrl].filter(Boolean).join('\n');
   const add=(uid,title,w)=>{lines.push('BEGIN:VEVENT',`UID:${uid}@justanap.local`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${w.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(title)}`);if(w.rrule)lines.push(w.rrule);if(desc)lines.push(`DESCRIPTION:${icsEscape(desc)}`);lines.push('END:VEVENT')};
   if(when){included++;add(i.id,i.title,when)}
   if(moved.length){included++;moved.forEach(w=>add(`${i.id}-${w.date.replaceAll('-','')}`,i.title+(w.why||''),w))}
@@ -857,7 +880,7 @@ function exportExcel(){
  shownItems().forEach(i=>{
   const subs=(i.subtasks||[]).map(t=>typeof t==='string'?{text:t,done:false}:t);
   if(!subs.length)subs.push({text:'',done:false,due:''});
-  subs.forEach(t=>rows.push([i.title||'',names[i.category]||'その他',i.when||i.date||'',i.prepDate||i.startDate||'',dueText(i,i.ownDate,i.ownDay),i.docName||'',i.docUrl||'',i.memo||'',t.text||'',dueText(i,t.due,t.dueDay),t.done?'済':'未',i.periodStart||'',i.periodEnd||'',i.note||'']));
+  subs.forEach(t=>rows.push([i.title||'',names[i.category]||'その他',i.when||i.date||'',i.prepDate||i.startDate||'',dueText(i,i.ownDate,i.ownDay),i.docName||'',i.docUrl||'',i.memo||'',t.text||'',dueText(i,t.due,t.dueDay),subDone(i,t)?'済':'未',i.periodStart||'',i.periodEnd||'',i.note||'']));
  });
  rows.push(['※期限は目安です。休みの日に当たる期限は後ろにずれることがあります（公的期限の欄は決まりの言葉のままです）。']);
  const a=document.createElement('a');a.href=URL.createObjectURL(buildXlsx(rows));a.download='backoffice-work-schedule.xlsx';a.click();URL.revokeObjectURL(a.href);
@@ -873,17 +896,18 @@ function checkBackup(data){
   need(typeof c.id==='string'&&/^[\w-]{1,40}$/.test(c.id));
   need(c.category==null||/^[a-z]{0,10}$/.test(c.category));
   ['title','note','when','date','repeat','ownDate','ownDay','startDate','prepDate','periodStart','periodEnd','docName','docUrl','memo'].forEach(k=>need(text(c[k])));
-  need(c.subtasks==null||Array.isArray(c.subtasks)&&c.subtasks.every(t=>typeof t==='string'||t&&typeof t.text==='string'));
+  need(c.subtasks==null||Array.isArray(c.subtasks)&&c.subtasks.every(t=>typeof t==='string'||t&&typeof t.text==='string'&&(t.doneMonths==null||Array.isArray(t.doneMonths)&&t.doneMonths.every(m=>/^\d{4}-\d{2}$/.test(m)))));
   if(!defaults.some(d=>d.id===c.id)){need(typeof c.title==='string'&&c.title);delete c.due;delete c.bucket;delete c.conditions}
  });
  return data;
 }
 document.getElementById('importFile').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
- try{const data=checkBackup(JSON.parse(await file.text()));if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';return}custom=dropDevNotes(data);const saved=save();e.target.value='';if(saved){window.backupDone();alert('復元しました')}}
+ try{const data=checkBackup(JSON.parse(await file.text()));if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';return}custom=dropDevNotes(data);migrateDone(custom);const saved=save();e.target.value='';if(saved){window.backupDone();alert('復元しました')}}
  catch{e.target.value='';alert('このページのバックアップ出力（JSON）ではないため、読み込めませんでした。今の入力内容は変わっていません。')}
 });
 setupProfile();
+if(migrateDone(custom)){try{localStorage.setItem(KEY,JSON.stringify(custom))}catch(e){}}
 render();
 renderYearBar();
 </script><script>
