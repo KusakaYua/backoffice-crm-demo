@@ -321,7 +321,8 @@ function dueDates(i){
  if(r.date<t)r=shift(nextDue(i,t));
  return r;
 }
-function dueText2(o){return fmtDate(o.date)+(+o.date!==+o.raw?`・${o.raw.getMonth()+1}/${o.raw.getDate()}が${closedReason(o.raw)}のため`:'')+(o.noHoliday?'・祝日未反映':'')}
+function mdText(x){return `${x.getMonth()+1}月${x.getDate()}日`}
+function dueText2(o,next=''){return (+o.date!==+o.raw?`${mdText(o.raw)}が${closedReason(o.raw)}のため、`:'')+next+mdText(o.date)+(o.noHoliday?'（祝日未反映）':'')}
 function daysUntil(x){return Math.round((x-today0())/86400000)}
 function fmtDate(x){return `${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()}`}
 function leftText(n){return n===0?'今日':`あと${n}日`}
@@ -329,9 +330,9 @@ function dueHtml(i){
  if(!i.bucket||!isDated(i))return '';
  const d=i.due,o=dueDates(i),x=o&&o.date;
  let label='';
- if(d&&d.type==='monthly')label=x?`毎月${d.day==='end'?'末':d.day+'日'}（次回 ${dueText2(o)}・${leftText(daysUntil(x))}）`:'';
- else if(d&&d.type==='period')label=`${d.from.month}/${d.from.day||''}〜${d.to.month}/${d.to.day||''}`.replace(/\/(?=〜|$)/g,'月')+(x?`（締め ${dueText2(o)}・${leftText(daysUntil(x))}）`:'');
- else if(x)label=`${dueText2(o)}（${leftText(daysUntil(x))}）`;
+ if(d&&d.type==='monthly')label=x?`毎月${d.day==='end'?'末':d.day+'日'}（${dueText2(o,'次回')}）`:'';
+ else if(d&&d.type==='period')label=`${d.from.month}/${d.from.day||''}〜${d.to.month}/${d.to.day||''}`.replace(/\/(?=〜|$)/g,'月')+(x?`（${dueText2(o,'締め切り')}）`:'');
+ else if(x)label=dueText2(o);
  // 日付の目安を出さない項目でも、注記があれば出す
  if(!label)return i.dueNote?`<div class="due-note">${esc(i.dueNote)}</div>`:'';
  const head=i.dateLabel==='確認日'?'確認日':'あなたの会社の目安';

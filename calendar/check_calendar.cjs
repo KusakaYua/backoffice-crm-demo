@@ -114,7 +114,7 @@ const { chromium } = require('playwright');
   assert.match(notes.d29, /健康保険組合に加入している場合は、組合に確認/);
   assert.match(notes.d34, /10万円以下なら不要/);
   const d52 = await page.evaluate(() => { const i = defaults.find(x => x.id === 'd52'); return dueHtml(i); });
-  assert.match(d52, /確認日：2027\/2\/28/);
+  assert.match(d52, /確認日：2月28日/);
   assert.match(d52, /法定の期限は決算日/);
   // 1月決算：決算日の1か月前は12月末（マイナスの月数）
   await set(1, '1-9', false);
@@ -131,7 +131,7 @@ const { chromium } = require('playwright');
   // 相談ボタンは行を開くまで見えない
   assert.ok(await page.evaluate(() => !document.querySelector('.head .consult-btn') && !!document.querySelector('.children .consult-btn')));
   // 赤くするのは残り7日以内だけ
-  const soon = await page.$$eval('.est.soon', es => es.map(e => Number(/あと(\d+)日|今日/.exec(e.textContent)[1] || 0)));
+  const soon = await page.evaluate(() => shownItems().filter(i => dueHtml(i).includes('est soon')).map(i => daysUntil(dueDates(i).date)));
   assert.ok(soon.every(n => n <= 7));
 
   // 要確認の項目には印が付き、日付の目安は出さない
@@ -259,6 +259,9 @@ const { chromium } = require('playwright');
   // 上の「次の期日」は、日付・曜日・何日後の順。ずれたときだけ理由の行が出る
   await page.evaluate(() => { profile.fiscalMonth = 3; renderSummary(); });
   assert.match(await page.textContent('#nextDue'), /次の期日：1月4日（月）【4日後】12\/31が年末年始のため/);
+  // 各行は「○月○日が○曜日のため、次回○月○日」。「・」と「/」は使わない
+  const row = await page.evaluate(() => dueHtml(defaults.find(i => i.id === 'd1')));
+  assert.ok(row.includes('毎月10日（1月10日が日曜日のため、次回1月12日）'), row);
   await page.uncheck('#dateMode');
   assert.match(await page.textContent('#nextDue'), /次の期日：12月31日（木）【今日】社会保険料/);
   await page.reload();
