@@ -212,6 +212,12 @@ const { chromium } = require('playwright');
     await c.close();
   }
 
+  // 毎月29〜31日は、その日がない月は末日（飛ばさない）。問い合わせ先の番号
+  assert.deepEqual(await page.evaluate(() => [5, 29, 31, 'end'].map(monthlyRule)), [
+    'RRULE:FREQ=MONTHLY;BYMONTHDAY=5', 'RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29;BYSETPOS=-1',
+    'RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1', 'RRULE:FREQ=MONTHLY;BYMONTHDAY=-1']);
+  assert.ok((await page.content()).includes('0570-783-744'));
+
   // 書き出しがエラーにならない
   await page.evaluate(() => { window.alert = () => {}; exportIcs(); exportExcel(); exportJson(); });
 

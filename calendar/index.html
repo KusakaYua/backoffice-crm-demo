@@ -773,9 +773,9 @@ async function copyFeedback(){
 <p>期限や制度の最新情報は、公式ページで確認してください。分からないときの問い合わせ先も合わせて置きます。</p>
 <ul class="srclist">
 <li><strong>経理・税金</strong><span><a href="https://www.nta.go.jp/" target="_blank" rel="noopener">国税庁</a>（源泉所得税、法定調書、申告）</span><span>問い合わせ：国税相談専用ダイヤル <span class="nw">0570-00-5901</span><span class="nw">（平日8:30〜17:00）</span></span></li>
-<li><strong>労働保険・雇用</strong><span><a href="https://www.mhlw.go.jp/" target="_blank" rel="noopener">厚生労働省</a>（労働保険の年度更新、雇用保険の手続き）</span><span>問い合わせ：代表 <span class="nw">03-5253-1111</span>、雇用保険コールセンター <span class="nw">0570-873-744</span><span class="nw">（平日8:30〜17:15）</span></span></li>
+<li><strong>労働保険・雇用</strong><span><a href="https://www.mhlw.go.jp/" target="_blank" rel="noopener">厚生労働省</a>（労働保険の年度更新、雇用保険の手続き）</span><span>問い合わせ：代表 <span class="nw">03-5253-1111</span>、雇用保険コールセンター <span class="nw">0570-783-744</span><span class="nw">（平日8:30〜17:15）</span></span></li>
 <li><strong>健康保険</strong><span><a href="https://www.kyoukaikenpo.or.jp/" target="_blank" rel="noopener">協会けんぽ</a>（保険料率、任意継続、傷病手当金など）</span><span>問い合わせ：加入している都道府県支部へ<span class="nw">（平日8:30〜17:15）</span></span></li>
-<li><strong>年金</strong><span><a href="https://www.nenkin.go.jp/" target="_blank" rel="noopener">日本年金機構</a>（厚生年金・国民年金の手続き、算定基礎届）</span><span>問い合わせ：事業所・厚生年金加入者向け <span class="nw">0570-007-123</span><span class="nw">（平日8:30〜19:00）</span></span></li>
+<li><strong>年金</strong><span><a href="https://www.nenkin.go.jp/" target="_blank" rel="noopener">日本年金機構</a>（厚生年金・国民年金の手続き、算定基礎届）</span><span>問い合わせ：事業所・厚生年金加入者向け <span class="nw">0570-007-123</span><span class="nw">（平日8:30〜19:00、第2土曜9:30〜16:00）</span></span></li>
 <li><strong>住民税</strong><span>市区町村（給与支払報告書、特別徴収）</span><span>問い合わせ：従業員の住む市区町村の税務担当へ</span></li>
 <li><strong>登記</strong><span>法務局（役員変更など）</span><span>問い合わせ：会社の所在地を管轄する法務局へ</span></li>
 </ul>
@@ -1222,12 +1222,18 @@ function icsFold(line){
  for(const ch of line){const n=enc.encode(ch).length;if(size+n>75){out+='\r\n ';size=1}out+=ch;size+=n}
  return out;
 }
+// BYMONTHDAY=31 だけだと31日のない月が飛ぶので、28日からその日までのうち、その月にある最後の日にする
+function monthlyRule(day){
+ if(day==='end'||day===-1)return 'RRULE:FREQ=MONTHLY;BYMONTHDAY=-1';
+ if(day<=28)return `RRULE:FREQ=MONTHLY;BYMONTHDAY=${day}`;
+ return `RRULE:FREQ=MONTHLY;BYMONTHDAY=${Array.from({length:day-27},(_,n)=>28+n).join(',')};BYSETPOS=-1`;
+}
 function icsDateFor(i){
- if(/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return{date:i.date,rrule:i.repeat==='monthly'?'RRULE:FREQ=MONTHLY':i.repeat==='yearly'?'RRULE:FREQ=YEARLY':''};
+ if(/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return{date:i.date,rrule:i.repeat==='monthly'?monthlyRule(Number(i.date.slice(8))):i.repeat==='yearly'?'RRULE:FREQ=YEARLY':''};
  if(i.bucket){
   const x=isDated(i)?nextDue(i):null;if(!x)return null;
   const ymd=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
-  if(i.due.type==='monthly')return{date:ymd,rrule:`RRULE:FREQ=MONTHLY;BYMONTHDAY=${i.due.day==='end'?-1:i.due.day}`};
+  if(i.due.type==='monthly')return{date:ymd,rrule:monthlyRule(i.due.day)};
   return{date:ymd,rrule:'RRULE:FREQ=YEARLY'};
  }
  const dayText=String(i.day||'').trim();
@@ -1241,7 +1247,7 @@ function icsDateFor(i){
  if(groupOf(i)==='毎月'||i.monthly){
   let d=make(today.getFullYear(),today.getMonth());
   if(d<today)d=make(today.getFullYear(),today.getMonth()+1);
-  return{date:fmt(d),rrule:`RRULE:FREQ=MONTHLY;BYMONTHDAY=${isEnd?-1:day}`};
+  return{date:fmt(d),rrule:monthlyRule(isEnd?'end':day)};
  }
  const gm=/^(\d{1,2})月$/.exec(groupOf(i));
  if(gm){
@@ -1253,7 +1259,7 @@ function icsDateFor(i){
  return null;
 }
 function icsOwnFor(i){
- if(/^\d{4}-\d{2}-\d{2}$/.test(i.ownDate||''))return{date:i.ownDate,rrule:groupOf(i)==='毎月'?'RRULE:FREQ=MONTHLY':''};
+ if(/^\d{4}-\d{2}-\d{2}$/.test(i.ownDate||''))return{date:i.ownDate,rrule:groupOf(i)==='毎月'?monthlyRule(Number(i.ownDate.slice(8))):''};
  const v=String(i.ownDay||'').trim();if(!v)return null;
  return icsDateFor({...i,bucket:'',date:'',day:(v==='末'||v==='月末')?'月末':Number(v)+'日'});
 }
