@@ -490,3 +490,4 @@ html:root body main .topnav:has(a:hover,a:focus-visible) a{border-bottom-width:5
 html:root body main .topnav a:hover,html:root body main .topnav a:focus-visible{border-bottom-width:0!important}
 @media(max-width:640px){html:root body main .asofbar p{order:-1;width:100%;justify-content:flex-end;min-height:32px} html:root body main .topnav{width:100%;gap:3px} html:root body main .topnav a{flex:1;padding:0 2px;font-size:13px}}
 @media print{html:root body main .topnav{display:none}}
+@media(min-width:641px){#addTask,#outTitle{scroll-margin-top:80px}}
