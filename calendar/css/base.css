@@ -469,7 +469,9 @@ html:root body main #profile #nextDue .nt{font-weight:700}
 html:root body main #profile #summary{margin:0}
 html:root body main #profile #pfBox{margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important}
 html:root body main #profile #pfBox>summary{padding:0;margin:0;min-height:36px;font-weight:400}
-html:root body main #profile .datemode{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}
 html:root body main .calgrid .ev u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-html:root body main #profile #dateMode button[aria-pressed="true"]{background:var(--accent-dark,#163a6b)!important;color:#fff!important;border-color:var(--accent-dark,#163a6b)!important}
-html:root body main #profile #dateMode button[aria-pressed="false"]{background:#fff!important}
+/* 年間カレンダーの見出しの右に、日付の出し方のチェック */
+html:root body main .yearhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:24px 0 8px}
+html:root body main .yearhead h2{margin:0}
+html:root body main .yearhead .datecheck{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 auto;min-height:36px;font-size:14px!important;font-weight:400;cursor:pointer}
+html:root body main .yearhead .datecheck input{width:20px;height:20px;margin:0;accent-color:var(--accent-dark,#163a6b)}
