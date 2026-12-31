@@ -804,10 +804,11 @@ function exportIcs(){
   const desc=[i.note||'',i.when?`公的期限: ${i.when}`:'',dueText(i,i.ownDate,i.ownDay)?`社内作業日: ${dueText(i,i.ownDate,i.ownDay)}`:'',i.startDate?`いつから: ${i.startDate}`:'',(i.periodStart||i.periodEnd)?`対象期間: ${i.periodStart||'—'}〜${i.periodEnd||'—'}`:'',i.prepDate?`社内作業開始日: ${i.prepDate}`:'',i.memo,...(i.subtasks||[]).map(t=>`${typeof t==='string'?'[未] '+t:(subDone(i,t)?'[済] ':'[未] ')+t.text+(dueText(i,t.due,t.dueDay)?'（作業日 '+dueText(i,t.due,t.dueDay)+'）':'')}`),i.docName,i.docUrl].filter(Boolean).join('\n');
   // 書き出しは、画面のカレンダーと同じ翌年3月まで。くり返しもそこで止める
   const end=new Date(CAL_LAST.y,CAL_LAST.m,0),until=`${CAL_LAST.y}${String(CAL_LAST.m).padStart(2,'0')}${end.getDate()}`;
-  const add=(uid,title,w)=>{if(w.date.replaceAll('-','')>until)return;lines.push('BEGIN:VEVENT',`UID:${uid}@justanap.local`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${w.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(title)}`);if(w.rrule)lines.push(`${w.rrule};UNTIL=${until}`);if(desc)lines.push(`DESCRIPTION:${icsEscape(desc)}`);lines.push('END:VEVENT')};
-  if(when){included++;add(i.id,i.title,when)}
-  if(moved.length){included++;moved.forEach(w=>add(`${i.id}-${w.date.replaceAll('-','')}`,i.title+(w.why||''),w))}
-  if(mine){own++;add(i.id+'-own','【社内】'+i.title,mine)}
+  const add=(uid,title,w)=>{if(w.date.replaceAll('-','')>until)return 0;lines.push('BEGIN:VEVENT',`UID:${uid}@justanap.local`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${w.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(title)}`);if(w.rrule)lines.push(`${w.rrule};UNTIL=${until}`);if(desc)lines.push(`DESCRIPTION:${icsEscape(desc)}`);lines.push('END:VEVENT');return 1};
+  let n=when?add(i.id,i.title,when):0;
+  moved.forEach(w=>n+=add(`${i.id}-${w.date.replaceAll('-','')}`,i.title+(w.why||''),w));
+  if(n)included++;
+  if(mine)own+=add(i.id+'-own','【社内】'+i.title,mine);
  });
  lines.push('END:VCALENDAR');
  download('backoffice-calendar.ics',lines.map(icsFold).join('\r\n')+'\r\n','text/calendar');
