@@ -77,8 +77,8 @@
 
 <h2 id="outTitle">書き出し・保存</h2>
 <div class="outbox" id="outBtns">
-<div class="outsec"><b>社内で共有</b><div class="outlist"><button data-track="excel_export" onclick="exportExcel()">Excel</button><button data-track="ics_export" onclick="exportIcs()">カレンダー（.ics）</button><button type="button" data-print="one" onclick="printList('one')">PDF（1枚）</button><button type="button" data-print="detail" onclick="printList('detail')">PDF（詳細）</button></div></div>
-<div class="outsec"><b>入力の控え</b><div class="outlist"><button onclick="exportJson()">バックアップ出力（JSON）</button><label class="filebtn">インポート<input id="importFile" type="file" accept="application/json"></label></div></div>
+<div class="outsec"><b>書き出し</b><div class="outlist"><button data-track="excel_export" onclick="exportExcel()">Excel</button><button data-track="ics_export" onclick="exportIcs()">カレンダー（.ics）</button><button type="button" data-print="one" onclick="printList('one')">PDF（1枚）</button><button type="button" data-print="detail" onclick="printList('detail')">PDF（詳細）</button></div></div>
+<div class="outsec"><b>バックアップ</b><div class="outlist"><button onclick="exportJson()">バックアップ出力（JSON）</button><label class="filebtn">インポート<input id="importFile" type="file" accept="application/json"></label></div></div>
 <small>正本の置き場所：基本項目はこのページの項目データ、入力・変更した内容はこのブラウザ内（localStorage）。パソコンやブラウザを変えると入力内容は移らないので、保管・移行は「バックアップ出力（JSON）」を正本として残してください。Excelは社内で見るための出力表で、この画面へは戻せません。</small>
 </div>
 
