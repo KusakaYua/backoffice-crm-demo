@@ -783,10 +783,11 @@ function shiftedEvents(i){
  const t=today0(),last=HOLIDAY_YEARS[HOLIDAY_YEARS.length-1],out=[];
  const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
  let x=nextDue(i,new Date(t.getFullYear(),t.getMonth(),t.getDate()-10));
- while(x&&x.getFullYear()<=last){
-  let y=x;while(isClosed(y,rule))y=new Date(y.getFullYear(),y.getMonth(),y.getDate()+1);
+ const end=new Date(CAL_LAST.y,CAL_LAST.m,0);
+ while(x&&x<=end){
+  let y=x;while(x.getFullYear()<=last&&isClosed(y,rule))y=new Date(y.getFullYear(),y.getMonth(),y.getDate()+1);
   if(y.getFullYear()>last)y=x; // 一覧の範囲を越える分は原則の日のまま
-  if(y>=t)out.push({date:iso(y),rrule:'',why:+y===+x?'':`（${mdText(x)}が${closedReason(x)}のため後ろ倒し）`});
+  if(y>=t)out.push({date:iso(y),rrule:'',why:x.getFullYear()>last?'（土日祝のずらし未反映）':+y===+x?'':`（${mdText(x)}が${closedReason(x)}のため後ろ倒し）`});
   x=nextDue(i,new Date(x.getFullYear(),x.getMonth(),x.getDate()+1));
  }
  return out;
@@ -801,14 +802,16 @@ function exportIcs(){
   const when=moved.length?null:icsDateFor(i),mine=icsOwnFor(i);
   if(!when&&!mine&&!moved.length){skipped++;return}
   const desc=[i.note||'',i.when?`公的期限: ${i.when}`:'',dueText(i,i.ownDate,i.ownDay)?`社内作業日: ${dueText(i,i.ownDate,i.ownDay)}`:'',i.startDate?`いつから: ${i.startDate}`:'',(i.periodStart||i.periodEnd)?`対象期間: ${i.periodStart||'—'}〜${i.periodEnd||'—'}`:'',i.prepDate?`社内作業開始日: ${i.prepDate}`:'',i.memo,...(i.subtasks||[]).map(t=>`${typeof t==='string'?'[未] '+t:(subDone(i,t)?'[済] ':'[未] ')+t.text+(dueText(i,t.due,t.dueDay)?'（作業日 '+dueText(i,t.due,t.dueDay)+'）':'')}`),i.docName,i.docUrl].filter(Boolean).join('\n');
-  const add=(uid,title,w)=>{lines.push('BEGIN:VEVENT',`UID:${uid}@justanap.local`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${w.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(title)}`);if(w.rrule)lines.push(w.rrule);if(desc)lines.push(`DESCRIPTION:${icsEscape(desc)}`);lines.push('END:VEVENT')};
+  // 書き出しは、画面のカレンダーと同じ翌年3月まで。くり返しもそこで止める
+  const end=new Date(CAL_LAST.y,CAL_LAST.m,0),until=`${CAL_LAST.y}${String(CAL_LAST.m).padStart(2,'0')}${end.getDate()}`;
+  const add=(uid,title,w)=>{if(w.date.replaceAll('-','')>until)return;lines.push('BEGIN:VEVENT',`UID:${uid}@justanap.local`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${w.date.replaceAll('-','')}`,`SUMMARY:${icsEscape(title)}`);if(w.rrule)lines.push(`${w.rrule};UNTIL=${until}`);if(desc)lines.push(`DESCRIPTION:${icsEscape(desc)}`);lines.push('END:VEVENT')};
   if(when){included++;add(i.id,i.title,when)}
   if(moved.length){included++;moved.forEach(w=>add(`${i.id}-${w.date.replaceAll('-','')}`,i.title+(w.why||''),w))}
   if(mine){own++;add(i.id+'-own','【社内】'+i.title,mine)}
  });
  lines.push('END:VCALENDAR');
  download('backoffice-calendar.ics',lines.map(icsFold).join('\r\n')+'\r\n','text/calendar');
- alert(`カレンダー出力：公的期限など${included}件、社内期限${own}件を入れました。${dateMode==='rule'?'日付は、休日に当たる分もずらしていません。':`土日祝などに当たる期限は後ろにずらした日で、${HOLIDAY_YEARS[HOLIDAY_YEARS.length-1]}年分まで1件ずつ入れました。`}日付がない${skipped}件は、日付を入れると出力できます。`);
+ alert(`カレンダー出力：公的期限など${included}件、社内期限${own}件を入れました。${dateMode==='rule'?'日付は、休日に当たる分もずらしていません。':`土日祝などに当たる期限は後ろにずらした日で、${HOLIDAY_YEARS[HOLIDAY_YEARS.length-1]}年分まで1件ずつ入れました。`}予定は${CAL_LAST.y}年${CAL_LAST.m}月までです。日付がない${skipped}件は、日付を入れると出力できます。`);
 }
 
 function crc32(bytes){let table=crc32.t;if(!table){table=crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}}let crc=0xFFFFFFFF;for(const b of bytes)crc=table[(crc^b)&0xFF]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0}
