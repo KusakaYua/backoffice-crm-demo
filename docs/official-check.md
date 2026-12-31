@@ -107,7 +107,7 @@
 | 休日は翌営業日 | d3 d14a | 日本年金機構の[納付期限](https://www.nenkin.go.jp/service/kounen/hokenryo/nofu/20121121.html)、[算定基礎届](https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20121017.html) |
 | 土曜は2日後、日曜は翌日 | d13 d26 d27 | [長野労働局](https://jsite.mhlw.go.jp/nagano-roudoukyoku/hourei_seido_tetsuzuki/roudou_hoken/hourei_seido/hoken01_03.html) |
 | 土日祝・12/29〜1/3 は翌日以降 | d45 | [行政機関の休日に関する法律](https://laws.e-gov.go.jp/law/363AC0000000091)1・2条 |
-| 同上（令和9年度は 5/17） | d51 | [JEED の Q&A](https://www.jeed.go.jp/disability/about_levy_grant_Q_A.html) |
+| 土日祝・12/29〜1/3 は翌日以降（令和9年度は 5/17） | d51 | [JEED の Q&A](https://www.jeed.go.jp/disability/about_levy_grant_Q_A.html) |
 | ずらさない | d52 | [国税庁 No.6629](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6629.htm) |
 
 祝日は内閣府の[一覧](https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv)（2026-12-31 取得、2027年11月まで）。2028年以降の期限は原則の日付のまま「祝日未反映」と出る。翌年分の一覧が出たら `HOLIDAYS` と `HOLIDAY_YEARS` を足す。
