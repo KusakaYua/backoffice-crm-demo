@@ -103,9 +103,9 @@
 
 | ずらし方 | 項目 | 根拠 |
 |---|---|---|
-| 土日・祝日・12/29〜31 は翌日以降 | d1 d2 d8 d9 d10 d10b d12 d14b d15 d15b d19 d23 d24 d34 | [国税通則法](https://laws.e-gov.go.jp/law/337AC0000000066)10条・施行令2条、[地方税法](https://laws.e-gov.go.jp/law/325AC0000000226)20条の5・施行令6条の18 |
+| 土日・祝日・12/29〜1/3 は翌日以降（税金） | d1 d2 d8 d9 d10 d10b d12 d14b d15 d15b d19 d23 d24 d34 | [国税通則法](https://laws.e-gov.go.jp/law/337AC0000000066)10条・施行令2条、[地方税法](https://laws.e-gov.go.jp/law/325AC0000000226)20条の5・施行令6条の18。1月2日・3日は[国税通則法基本通達 第10条関係](https://www.nta.go.jp/law/tsutatsu/kihon/tsusoku/01/03/10.htm)の「一般の休日」 |
 | 休日は翌営業日 | d3 d14a | 日本年金機構の[納付期限](https://www.nenkin.go.jp/service/kounen/hokenryo/nofu/20121121.html)、[算定基礎届](https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20121017.html) |
-| 土曜は2日後、日曜は翌日 | d13 d26 d27 | [長野労働局](https://jsite.mhlw.go.jp/nagano-roudoukyoku/hourei_seido_tetsuzuki/roudou_hoken/hourei_seido/hoken01_03.html) |
+| 土日・祝日・12/29〜1/3 は翌日以降（労働保険） | d13 d26 d27 | 土日祝は[東京労働局の事務組合向け資料](https://jsite.mhlw.go.jp/tokyo-roudoukyoku/content/contents/001946856.pdf)、12/29〜1/3 は[行政機関の休日に関する法律](https://laws.e-gov.go.jp/law/363AC0000000091)の扱いに合わせた |
 | 土日祝・12/29〜1/3 は翌日以降 | d45 | [行政機関の休日に関する法律](https://laws.e-gov.go.jp/law/363AC0000000091)1・2条 |
 | 土日祝・12/29〜1/3 は翌日以降（令和9年度は 5/17） | d51 | [JEED の Q&A](https://www.jeed.go.jp/disability/about_levy_grant_Q_A.html) |
 | ずらさない | d52 | [国税庁 No.6629](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6629.htm) |
@@ -116,7 +116,7 @@
 
 - d12 の「月末」（2026-12-24 に画面へ反映）：条文は「五月中」で、日は都道府県の条例。画面は「要確認」のまま
 - 画面の「公式の情報源と問い合わせ先」の電話番号・受付時間（p.html の 2026年12月22日時点の記載）：この照合では確かめていない
-- 土日祝でずれる扱いのうち、労働保険の祝日、年金・労働保険・国税の 1月2日・3日（下の節）
+- 地方税の 1月2日・3日（国税の通達と同じ扱いにしている）、労働保険の 12/29〜1/3（行政機関の休日に合わせている）：直接書いた公式の記述は確かめていない
 - 翌年以降の値：被扶養者状況リストの送付時期（d46）、最低賃金の発効日（d32）
 
 ## 2026-12-31 の再照合で足した2点

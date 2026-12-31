@@ -231,6 +231,9 @@ const { chromium } = require('playwright');
   assert.deepEqual(await dueOn('2027-01-01', 'd1'), ['2027/1/10', '2027/1/12', false]); // 1/10は日曜、1/11は祝日
   assert.deepEqual(await dueOn('2027-05-01', 'd51'), ['2027/5/15', '2027/5/17', false]);
   assert.deepEqual(await dueOn('2028-01-05', 'd1'), ['2028/1/10', '2028/1/10', true]);
+  // 休みの判定：税金と労働保険は 1/2・1/3 と祝日も休み。社会保険は 12/29・30 は営業日
+  assert.deepEqual(await page.evaluate(() => ['tax', 'labor', 'social'].map(r => [new Date(2026, 0, 2), new Date(2027, 0, 11), new Date(2026, 11, 29)].map(x => isClosed(x, r)))),
+    [[true, true, true], [true, true, true], [true, true, false]]);
   await page.evaluate(() => { profile.fiscalMonth = 1; });
   assert.deepEqual(await dueOn('2026-12-31', 'd52'), ['2026/12/31', '2026/12/31', false]); // 選択届出は休日でも延びない
 

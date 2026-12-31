@@ -27,3 +27,5 @@
 - 「要確認」の行には相談ボタンを付けない（2026-12-17 確定）
 - 保存先のキーは p.html と同じ `backoffice-calendar-selfuse-v06`。p.html の d14 に入れた内容は d14a へ移す
 - 時間が余ったらの「忙しい月を色の濃さで見せる」はまだ入れていない
+
+- 祝日は毎年、内閣府の [syukujitsu.csv](https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv) を取り直し、`index.html` の `HOLIDAYS` と `HOLIDAY_YEARS` に足す（足さないと、その年の期限は「祝日未反映」と出る）

@@ -294,12 +294,10 @@ const HOLIDAYS=new Set('2026-01-01 2026-01-12 2026-02-11 2026-02-23 2026-03-20 2
 const SHIFT={tax:['d1','d2','d8','d9','d10','d10b','d12','d14b','d15','d15b','d19','d23','d24','d34'],social:['d3','d14a'],labor:['d13','d26','d27'],gov:['d45','d51']};
 function isClosed(x,rule){
  const w=x.getDay();if(w===0||w===6)return true;
- if(rule==='labor')return false;
  const md=(x.getMonth()+1)*100+x.getDate();
  if(HOLIDAYS.has(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`))return true;
- if(rule==='tax')return md>=1229;
  if(rule==='social')return md===1231||md<=103;
- return md>=1229||md<=103;
+ return md>=1229||md<=103; // 税金・労働保険・行政への届出
 }
 // {raw:原則の日付, date:ずらした日付, noHoliday:祝日一覧の範囲外でずらしていない}
 function dueDates(i){
