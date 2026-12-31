@@ -476,3 +476,7 @@ html:root body main .yearhead{display:flex;flex-wrap:wrap;align-items:center;jus
 html:root body main .yearhead h2{margin:0}
 html:root body main .yearhead .datecheck{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 auto;min-height:36px;font-size:14px!important;font-weight:400;cursor:pointer}
 html:root body main .yearhead .datecheck input{width:20px;height:20px;margin:0;accent-color:var(--accent-dark,#163a6b)}
+/* 日付の四角：下地は灰色のまま、枠だけ分類の色 */
+html:root body main .box:has(>.tag.keiri)>.daychip:not(.mine):not(.empty){box-shadow:inset 0 0 0 2px var(--c-keiri)!important}
+html:root body main .box:has(>.tag.roumu)>.daychip:not(.mine):not(.empty){box-shadow:inset 0 0 0 2px var(--c-roumu)!important}
+html:root body main .box:has(>.tag.soumu)>.daychip:not(.mine):not(.empty){box-shadow:inset 0 0 0 2px var(--c-soumu)!important}
