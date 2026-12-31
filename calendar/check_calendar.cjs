@@ -242,15 +242,15 @@ const { chromium } = require('playwright');
   const [dl2] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => { window.alert = () => {}; exportIcs(); })]);
   const moved = require('node:fs').readFileSync(await dl2.path(), 'utf8').replaceAll('\r\n ', '');
   assert.ok(moved.includes('UID:d3-20270104@') && !moved.includes('UID:d3@'));
-  assert.ok(moved.includes('SUMMARY:社会保険料の納付（翌月末が納付期限）（12/31が年末年始のため後ろ倒し）'));
-  assert.ok(moved.includes('（1/31が日曜日のため後ろ倒し）'));
+  assert.ok(moved.includes('SUMMARY:社会保険料の納付（翌月末が納付期限）（12月31日が年末年始のため後ろ倒し）'));
+  assert.ok(moved.includes('（1月31日が日曜日のため後ろ倒し）'));
   const uids = moved.match(/^UID:.*$/gm);
   assert.equal(new Set(uids).size, uids.length);
   const onDay = await page.evaluate(() => ({
     jan: pubEventsIn(2027, 1).filter(o => o.i.id === 'd3').map(o => [o.day, o.why]),
     dec: pubEventsIn(2026, 12).filter(o => o.i.id === 'd3').map(o => o.day),
   }));
-  assert.deepEqual(onDay, { jan: [[4, '（12/31が年末年始）']], dec: [] });
+  assert.deepEqual(onDay, { jan: [[4, '（12月31日が年末年始）']], dec: [] });
 
   // チェックを外すと、次の期限・カレンダー表示・.ics がまとめて決まりの日になる
   const byMode = await page.evaluate(() => ['rule', 'real'].map(m => { setDateMode(m); const o = dueDates(defaults.find(i => i.id === 'd3'));
@@ -258,7 +258,7 @@ const { chromium } = require('playwright');
   assert.deepEqual(byMode, [['2026/12/31', [31], false], ['2027/1/4', [], true]]);
   // 上の「次の期日」は、日付・曜日・何日後の順。ずれたときだけ理由の行が出る
   await page.evaluate(() => { profile.fiscalMonth = 3; renderSummary(); });
-  assert.match(await page.textContent('#nextDue'), /次の期日：1月4日（月）【4日後】12\/31が年末年始のため/);
+  assert.match(await page.textContent('#nextDue'), /次の期日：1月4日（月）【4日後】12月31日が年末年始のため/);
   // 各行は「○月○日が○曜日のため、次回○月○日」。「・」と「/」は使わない
   const row = await page.evaluate(() => dueHtml(defaults.find(i => i.id === 'd1')));
   assert.ok(row.includes('毎月10日（1月10日が日曜日のため、次回1月12日）'), row);

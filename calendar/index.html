@@ -331,7 +331,7 @@ function dueHtml(i){
  const d=i.due,o=dueDates(i),x=o&&o.date;
  let label='';
  if(d&&d.type==='monthly')label=x?`毎月${d.day==='end'?'末':d.day+'日'}（${dueText2(o,'次回')}）`:'';
- else if(d&&d.type==='period')label=`${d.from.month}/${d.from.day||''}〜${d.to.month}/${d.to.day||''}`.replace(/\/(?=〜|$)/g,'月')+(x?`（${dueText2(o,'締め切り')}）`:'');
+ else if(d&&d.type==='period')label=`${d.from.month}月${d.from.day?d.from.day+'日':''}〜${d.to.month}月${d.to.day?d.to.day+'日':''}`+(x?`（${dueText2(o,'締め切り')}）`:'');
  else if(x)label=dueText2(o);
  // 日付の目安を出さない項目でも、注記があれば出す
  if(!label)return i.dueNote?`<div class="due-note">${esc(i.dueNote)}</div>`:'';
@@ -364,7 +364,7 @@ function renderSummary(){
  if(!dated.length){el.textContent='';return}
  const first=dated[0].x,same=dated.filter(o=>+o.x===+first);
  // ずれた日があるときだけ、理由を次の行に出す
- const why=[...new Set(same.filter(o=>+o.o.date!==+o.o.raw).map(o=>`${o.o.raw.getMonth()+1}/${o.o.raw.getDate()}が${closedReason(o.o.raw)}のため`))];
+ const why=[...new Set(same.filter(o=>+o.o.date!==+o.o.raw).map(o=>`${mdText(o.o.raw)}が${closedReason(o.o.raw)}のため`))];
  if(same.some(o=>o.o.noHoliday))why.push('祝日未反映');
  const n=daysUntil(first);
  el.innerHTML=`<span class="nl">次の期日：<b>${first.getMonth()+1}月${first.getDate()}日（${'日月火水木金土'[first.getDay()]}）</b><span style="white-space:nowrap">【${n===0?'今日':n+'日後'}】</span></span>${why.length?`<span class="nw">${why.join('、')}</span>`:''}<span class="nt">${same.map(o=>esc(o.i.title)).join('、')}</span>`;
@@ -444,7 +444,7 @@ function nextWeekdayLabel(i,dayValue){
  if(d<today){if(gm){d=make(year+1,month)}else{d=make(year,month+1)}}
  const wd='日月火水木金土'[d.getDay()];
  const weekend=(d.getDay()===0||d.getDay()===6);
- return `<span class="weekday${weekend?' weekend':''}">次回 ${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${wd}）${weekend?' ※土日':''}</span>`;
+ return `<span class="weekday${weekend?' weekend':''}">次回 ${mdText(d)}（${wd}）${weekend?' ※土日':''}</span>`;
 }
 function storedDay(fullDate,dayValue){
  if(dayValue)return dayValue;
@@ -650,7 +650,7 @@ function pubEventsIn(year,month){
    const day=pubDayOf(i,pm,pdays);if(!day)continue;
    const raw=new Date(first.getFullYear(),pm-1,day);let x=raw;
    if(rule&&HOLIDAY_YEARS.includes(raw.getFullYear())){while(isClosed(x,rule))x=new Date(x.getFullYear(),x.getMonth(),x.getDate()+1);if(!HOLIDAY_YEARS.includes(x.getFullYear()))x=raw}
-   if(x.getFullYear()===year&&x.getMonth()===month-1)out.push({i,day:x.getDate(),why:+x===+raw?'':`（${raw.getMonth()+1}/${raw.getDate()}が${closedReason(raw)}）`});
+   if(x.getFullYear()===year&&x.getMonth()===month-1)out.push({i,day:x.getDate(),why:+x===+raw?'':`（${mdText(raw)}が${closedReason(raw)}）`});
   }
  });
  return out;
@@ -727,7 +727,7 @@ function shiftedEvents(i){
  while(x&&x.getFullYear()<=last){
   let y=x;while(isClosed(y,rule))y=new Date(y.getFullYear(),y.getMonth(),y.getDate()+1);
   if(y.getFullYear()>last)y=x; // 一覧の範囲を越える分は原則の日のまま
-  if(y>=t)out.push({date:iso(y),rrule:'',why:+y===+x?'':`（${x.getMonth()+1}/${x.getDate()}が${closedReason(x)}のため後ろ倒し）`});
+  if(y>=t)out.push({date:iso(y),rrule:'',why:+y===+x?'':`（${mdText(x)}が${closedReason(x)}のため後ろ倒し）`});
   x=nextDue(i,new Date(x.getFullYear(),x.getMonth(),x.getDate()+1));
  }
  return out;
@@ -799,7 +799,7 @@ function printHtml(kind){
  const groups=GROUP_ORDER.map(g=>({g,list:items.filter(i=>groupOf(i)===g)})).filter(o=>o.list.length);
  const day=i=>{if(i.group==='時期は会社による'&&i.ownDate)return Number(i.ownDate.slice(8,10))+'日';const l=dayLabelOf(i);return isDay(l)?l:'—'};
  const t=today0();
- const head=`<p class="pt">バックオフィス期限 早見表</p><p class="pc">決算月 ${profile.fiscalMonth}月／従業員 ${esc(bandOf(profile.employees).label)}／源泉所得税の納期の特例 ${profile.special?'あり':'なし'}　（${fmtDate(t)} 作成）</p>`;
+ const head=`<p class="pt">バックオフィス期限 早見表</p><p class="pc">決算月 ${profile.fiscalMonth}月／従業員 ${esc(bandOf(profile.employees).label)}／源泉所得税の納期の特例 ${profile.special?'あり':'なし'}　（${t.getFullYear()}年${mdText(t)} 作成）</p>`;
  const foot='<p class="pc">期限は目安です。休みの日に当たる期限は後ろにずれることがあります（この表は決まりの言葉のままです）。※は条件で変わる項目です。公式ページで確認してください。</p>';
  const mark=i=>i.needsCheck?' ※':'';
  const inner=i=>{const v=dueText(i,i.ownDate,i.ownDay);return v?`（社内 ${esc(v)}）`:''};
