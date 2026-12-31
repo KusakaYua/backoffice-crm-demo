@@ -529,3 +529,7 @@ html:root body main #calview .daylist small{display:block;font-weight:400}
 }
 html:root body main #calBox{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
 html:root body main #cal .child.official a{display:block;padding:8px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* カレンダーの日曜は赤、土曜は青（曜日の見出しと日の数字）。7列の並びで決まる */
+html:root body main #calview .calgrid>div:nth-child(7n+1),html:root body main #calview .calgrid>div.wd:nth-child(7n+1),html:root body main #calview .calgrid>div:nth-child(7n+1)>b{color:#9e2f28!important}
+html:root body main #calview .calgrid>div:nth-child(7n),html:root body main #calview .calgrid>div.wd:nth-child(7n),html:root body main #calview .calgrid>div:nth-child(7n)>b{color:#1f4e8c!important}
+@media(max-width:640px){html:root body main #calview .calgrid>div.has:nth-child(n)>b{color:#fff!important}}
