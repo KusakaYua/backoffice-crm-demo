@@ -38,7 +38,8 @@ const plan = {
   d23: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
   d24: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
   // A. 従業員がいる場合・毎月
-  d2: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 10 }, cond: EMP },
+  d2: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 10 }, cond: EMP,
+        dueNote: '給与を受ける人が常時10人未満の事業所は、市町村の承認を受けていれば、年2回（12月10日と6月10日）の納付にできます' },
   d3: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 'end' }, cond: EMP },
   d4: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: EMP },
   // A. 従業員がいる場合・固定/時期固定
@@ -95,7 +96,7 @@ const plan = {
     d26: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第2期の納期限は原則10月31日（事務組合に委託している場合は原則11月14日）',
     d27: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第3期の納期限は原則1月31日（事務組合に委託している場合は原則2月14日）',
     d49: '点検は機器点検が6か月に1回、総合点検が1年に1回。報告は特定防火対象物（飲食店・宿泊施設など）が1年に1回、それ以外（事務所など）が3年に1回です',
-    d45: '毎年6月1日現在の状況を、7月15日までに報告します。障害者は従業員37.5人以上の会社が対象です。高年齢者は、用紙が届いた会社は提出してください',
+    d45: '毎年6月1日現在の状況を、7月15日までに報告します。障害者は従業員37.5人以上の会社が対象です。高年齢者の報告は、法令上、会社の人数で限られていません。用紙が届かない場合は、ハローワークに確認してください',
   }).map(([id, checkNote]) => [id, { bucket: 'check', memoClass: 'E', due: CHECK_DUE[id] || null, cond: ANY, needsCheck: true, checkNote }])),
   // F. 法人デモでは外す（個人の手続き）。CRMと法人タスクは読み飛ばす。カレンダーは「個人事業」を選んだときだけ出す
   // 日付は国税庁のタックスアンサー No.2024・No.6601・No.2040 で確認（2026-12-24。docs/official-check.md）
