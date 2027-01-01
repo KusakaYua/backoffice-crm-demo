@@ -585,10 +585,10 @@ html:root body main #calview .daylist .t{font-weight:500!important}
 html:root body main #calview .daylist .t,html:root body main #calview .dayfold .t{font-weight:500!important;line-height:1.6}
 html:root body main #calview .dayfold ul{padding:0 2px 10px 112px;line-height:1.6}
 
-/* ── 文字をそろえる：書体は1つ、大きさは 18（見出し）・14（本文）・12（小さい字）、太さは 700 まで。ページの題の大きさは変えない ── */
-:root{--fs-head:18px;--fs-row:18px;--fs-body:14px}
-@media(max-width:640px){:root{--fs-head:18px;--fs-row:14px}}
-html:root body:not(.printing),html:root body:not(.printing) *{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif!important}
+/* ── 文字をそろえる：書体は1つ、大きさは スマホは 18（見出し）・16（項目名と本文）・14（小さい字）、PCは 20・18・16・14、太さは 700 まで。ページの題の大きさは変えない ── */
+:root{--fs-head:18px;--fs-row:18px;--fs-body:16px;--fs-ui:16px;--fs-small:14px}
+@media(max-width:640px){:root{--fs-head:18px;--fs-row:16px}}
+html:root body:not(.printing),html:root body:not(.printing) *{font-family:"Noto Sans JP Variable",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif!important}
 html:root body main h1,html:root body main .titlerow h1,html:root body main .group-head>span:not(.gchev):not(.gsmall){font-weight:700!important}
 html:root body main h2,html:root body main .howtoBox>strong,html:root body main .chead>strong,html:root body main .must>strong,html:root body main .group-head,html:root body main .group-head>span:not(.gchev):not(.gsmall),
 html:root body main #nextDue .nl b,html:root body main #summary b,html:root body main #detailPanel h2{font-size:18px!important}
@@ -601,25 +601,41 @@ html:root body main #profile #dateGuide .cap,html:root body main #profile #dateG
 html:root body main #calview .calhead strong,html:root body main #calview .calhead strong span,html:root body main #calview .holrow,
 html:root body main .head .grow,html:root body main .box>.daychip:not(.empty),
 html:root body main .outsec>b,html:root body main .outlist>button,html:root body main .outlist>label,html:root body main .card>p,html:root body main .card>p>a,html:root body main li>strong,html:root body main details>p,
-html:root body main p>b,html:root body footer p,html:root body footer p a,html:root body main .editfoot button,html:root body main .editdel button{font-size:14px!important}
+html:root body main p>b,html:root body footer p,html:root body footer p a,html:root body main .editfoot button,html:root body main .editdel button{font-size:16px!important}
 html:root body main .howtoBox a.step p,html:root body main .howtoBox a.step p span,html:root body main .card>small.chartnote,html:root body main .card>small.chartnote span,
-html:root body main #nextDue .nl span.after,html:root body main #nextDue>span.nw,html:root body main .outbox .outlist label.filebtn,html:root body footer.site-foot p,html:root body footer.site-foot p a,html:root body footer p,html:root body footer p a{font-size:14px!important}
+html:root body main #nextDue .nl span.after,html:root body main #nextDue>span.nw,html:root body main .outbox .outlist label.filebtn,html:root body footer.site-foot p,html:root body footer.site-foot p a,html:root body footer p,html:root body footer p a{font-size:16px!important}
 html:root body main #nextDue .nl b,html:root body main #profile #summary b{font-size:18px!important}
 /* 入力欄は、スマホでは16pxにする（14pxだと iPhone で押したときに画面が拡大するため） */
 @media(max-width:640px){html:root body main input,html:root body main select,html:root body main textarea{font-size:16px!important}}
 html:root body main #profile #nextDue .nl b,html:root body main #profile #summary b{font-size:18px!important}
-html:root body main #profile #nextDue .nw,html:root body main #profile #nextDue .nl span.after,html:root body main footer p,html:root body main footer p a{font-size:14px!important}
-html:root body main .howtoBox .steprow a.step p,html:root body main .howtoBox .steprow a.step p span,html:root body main .card>small.chartnote.chartnote,html:root body main .card>small.chartnote.chartnote span{font-size:14px!important}
-html:root body main a.step.step p,html:root body main a.step.step p span,html:root body main a.step.step p span span{font-size:14px!important}
-:root:is([data-skin],:not([data-skin])) body main .howtoBox a.step p{font-size:14px!important}
+html:root body main #profile #nextDue .nw,html:root body main #profile #nextDue .nl span.after,html:root body main footer p,html:root body main footer p a{font-size:16px!important}
+html:root body main .howtoBox .steprow a.step p,html:root body main .howtoBox .steprow a.step p span,html:root body main .card>small.chartnote.chartnote,html:root body main .card>small.chartnote.chartnote span{font-size:16px!important}
+html:root body main a.step.step p,html:root body main a.step.step p span,html:root body main a.step.step p span span{font-size:16px!important}
+:root:is([data-skin],:not([data-skin])) body main .howtoBox a.step p{font-size:16px!important}
 
 /* ページの切り替え（カレンダー・使い方・お知らせ） */
 html:root body main .pagenav{display:flex;gap:6px;margin:10px 0 0}
-html:root body main .pagenav a{display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--accent-dark,#163a6b);border-radius:3px;background:#fff;color:var(--accent-dark,#163a6b)!important;font-size:14px!important;font-weight:700;text-decoration:none}
+html:root body main .pagenav a{display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--accent-dark,#163a6b);border-radius:3px;background:#fff;color:var(--accent-dark,#163a6b)!important;font-size:16px!important;font-weight:700;text-decoration:none}
 html:root body main .pagenav a[aria-current]{background:var(--accent-dark,#163a6b);color:#fff!important}
-html:root body main .cautionline{font-size:14px!important;margin:10px 0;font-weight:700}
+html:root body main .cautionline{font-size:16px!important;margin:10px 0;font-weight:700}
 html:root body main ul.picklist{list-style:none;margin:0;padding:0}
-html:root body main ul.picklist li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 0;border-bottom:1px solid #9aa1ab;font-size:14px!important}
+html:root body main ul.picklist li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 0;border-bottom:1px solid #9aa1ab;font-size:16px!important}
 html:root body main ul.picklist span{font-weight:700;color:var(--accent-dark,#163a6b)}
-html:root body main .card ol{padding-left:1.4em;margin:6px 0;font-size:14px!important}
+html:root body main .card ol{padding-left:1.4em;margin:6px 0;font-size:16px!important}
 html:root body main .pagenav{margin:10px 0 12px}
+
+/* PCは、見出しと項目名を一段大きくして本文と差をつける */
+@media(min-width:641px){
+html:root body main h2,html:root body main .howtoBox>strong,html:root body main .chead>strong,html:root body main .must>strong,html:root body main .group-head,html:root body main .group-head>span:not(.gchev):not(.gsmall){font-size:20px!important}
+:root:is([data-skin],:not([data-skin])) body main .head>.grow{font-size:18px!important}
+:root:is([data-skin],:not([data-skin])) body main .head .box,:root:is([data-skin],:not([data-skin])) body main .head .box>.daychip:not(.empty),:root:is([data-skin],:not([data-skin])) body main .head>.chev{font-size:16px!important}
+}
+/* 上の指定より前で大きさを決めている場所も、そろえる */
+:root:is([data-skin],:not([data-skin])) body .asofbar.asofbar p{font-size:14px!important}
+:root:is([data-skin],:not([data-skin])) body main .intro dl.facts dt,:root:is([data-skin],:not([data-skin])) body main .intro dl.facts dd,:root:is([data-skin],:not([data-skin])) body main .intro dl.facts dd span,
+:root:is([data-skin],:not([data-skin])) body main .devnote.devnote,:root:is([data-skin],:not([data-skin])) body main .devnote.devnote span,:root:is([data-skin],:not([data-skin])) body main .devnote.devnote a,
+:root:is([data-skin],:not([data-skin])) body main .yearhead label.datecheck,:root:is([data-skin],:not([data-skin])) body main #calview li .d,:root:is([data-skin],:not([data-skin])) body main #calview li .t,:root:is([data-skin],:not([data-skin])) body main #calview li span .t,
+:root:is([data-skin],:not([data-skin])) body main #cal .head>.chev{font-size:16px!important}
+@media(min-width:641px){:root:is([data-skin],:not([data-skin])) body main #cal .head .box>.daychip.empty,:root:is([data-skin],:not([data-skin])) body main #cal .head .box>.daychip.empty::before{font-size:16px!important}}
+/* 印刷とPDFの字の大きさは変えない */
+html:root body.printing{--fs-body:14px;--fs-ui:14px;--fs-small:12px;--fs-row:18px}
