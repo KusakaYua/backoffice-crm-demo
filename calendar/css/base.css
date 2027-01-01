@@ -699,3 +699,5 @@ html:root:root body main .intro p.devnote.devnote{margin-top:12px!important;marg
 .shot{margin:10px 0 16px;max-width:343px}
 .shot img{display:block;width:100%;height:auto;border:1px solid var(--accent-dark,#163a6b);border-radius:8px}
 .shot figcaption{font-size:14px;font-weight:700;margin-top:4px;color:#15171a}
+/* 短いページでもスクロールバーの場所を空けて、ページを切り替えても中身の左端をそろえる */
+html{scrollbar-gutter:stable}
