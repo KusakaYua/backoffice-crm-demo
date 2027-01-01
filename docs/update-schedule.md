@@ -20,7 +20,7 @@
 2. `data/build_items.mjs`（項目）か `calendar/index.html`（祝日）を直し、`node data/build_items.mjs` と `python3 tools/evidence/build.py` を実行する
 3. 検査する（`node calendar/check_calendar.cjs`、`node data/check_items.mjs`、`node tools/design/check_design.mjs`）
 4. `calendar/news.html` のいちばん上に、日付・変わった内容・根拠のリンクを足す
-5. 最終更新の日付を直す（`calendar/index.html` の上の帯と下の欄、`calendar/usage.html` の上の帯と注意の中）
+5. 最終更新の日付を直す（`calendar/index.html` の上の帯と下の欄、`calendar/usage.html` の上の帯と注意の中、`calendar/news.html` の上の帯）
 6. 指示があれば main に入れて公開し直し、X に同じ内容を投稿する
 
 公開する日には、お知らせに「公開しました」を足す。
