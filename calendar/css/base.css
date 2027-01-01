@@ -682,13 +682,3 @@ html:root body main #cal .head .due-note{margin-top:10px!important;padding-top:1
 #cal .child.memo{white-space:pre-line}
 #importMsg{margin:6px 0 0;font-weight:700}
 #importMsg:empty{display:none}
-/* 冒頭の「このページで出来ること」。押すとその場所へ移る */
-.cando{margin:14px 0}
-:root:is([data-skin],:not([data-skin])) body main .cando h2{margin:0 0 8px!important;padding:0!important;border:0!important;background:none!important;font-size:18px!important;color:var(--ink,#15171a)!important}
-.cando ol{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--accent-dark,#163a6b);border-radius:8px;overflow:hidden}
-@media(min-width:641px){.cando ol{width:75%;margin:0 auto}}
-.cando li{margin:0}.cando li+li{border-top:1px solid #9aa1ab}
-:root:is([data-skin],:not([data-skin])) body main .cando a{display:flex;align-items:center;gap:12px;padding:12px;font-size:16px;font-weight:700;line-height:1.45;text-decoration:none;color:var(--accent-dark,#163a6b)!important;word-break:auto-phrase}
-.cando i{flex:none;width:30px;height:30px;display:grid;place-items:center;background:var(--accent-dark,#163a6b);color:#fff;border-radius:6px;font-style:normal}
-.cando a::after{content:"→";margin-left:auto;font-size:20px}
-@media print{.cando{display:none!important}}
