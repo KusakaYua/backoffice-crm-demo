@@ -71,7 +71,7 @@
 <h2 id="outTitle">書き出し・保存</h2>
 <div class="outbox" id="outBtns">
 <div class="outsec"><b>書き出し</b><div class="outlist"><button data-track="excel_export" onclick="exportExcel()">Excel</button><button data-track="ics_export" onclick="exportIcs()">カレンダー（.ics）</button><button type="button" data-print="one" onclick="printList('one')">PDF（1枚）</button><button type="button" data-print="detail" onclick="printList('detail')">PDF（詳細）</button></div></div>
-<div class="outsec"><b>バックアップ</b><div class="outlist"><button onclick="exportJson()">バックアップ出力（JSON）</button><label class="filebtn">インポート<input id="importFile" type="file" accept="application/json"></label></div></div>
+<div class="outsec"><b>バックアップ</b><div class="outlist"><button onclick="exportJson()">バックアップ出力（JSON）</button><label class="filebtn">インポート<input id="importFile" type="file" accept="application/json"></label></div><p id="importMsg" role="status"></p></div>
 <small>正本の置き場所：基本項目はこのページの項目データ、入力・変更した内容はこのブラウザ内（localStorage）。パソコンやブラウザを変えると入力内容は移らないので、保管・移行は「バックアップ出力（JSON）」を正本として残してください。Excelは社内で見るための出力表で、この画面へは戻せません。</small>
 </div>
 
@@ -566,7 +566,7 @@ function childHtml(i){
  if(i.startDate)h+=`<div class="child">作業を始める日：${esc(i.startDate)}</div>`;
  if(i.periodStart||i.periodEnd)h+=`<div class="child">${periodHtml(i)}</div>`;
  if(i.prepDate)h+=`<div class="child">社内作業開始日：${esc(i.prepDate)}</div>`;
- if(i.memo)h+=`<div class="child">${esc(i.memo)}</div>`;
+ if(i.memo)h+=`<div class="child memo">${esc(i.memo)}</div>`;
  if(i.docName)h+=`<div class="child">書類：${esc(i.docName)}</div>`;
  if(i.docUrl)h+=isScriptUrl(i.docUrl)?`<div class="child">関連書類の場所：${esc(i.docUrl)}</div>`:`<div class="child"><a href="${esc(i.docUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">関連書類を開く</a></div>`;
  h+=`<div class="child line add"><input id="subtask-${i.id}" placeholder="手順を追加" aria-label="追加する手順" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtask('${i.id}')}"> <input id="subtask-due-${i.id}" class="dayinput" type="text" inputmode="numeric" maxlength="2" aria-label="追加する手順の作業日（半角数字、月末は末）" onclick="event.stopPropagation()"> <span>日</span> <button onclick="event.stopPropagation();addSubtask('${i.id}')">追加</button></div>`;
@@ -981,10 +981,12 @@ function checkBackup(data){
 }
 document.getElementById('importFile').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
- try{const raw=JSON.parse(await file.text()),data=checkBackup(Array.isArray(raw)?raw:raw&&raw.items),prof=backupProfile(raw&&raw.profile);if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';return}custom=dropDevNotes(data);migrateDone(custom);refreshCustom(custom);
+ // 窓を閉じた後も結果が分かるように、ボタンの下にも残す
+ const say=t=>document.getElementById('importMsg').textContent=t;say('');
+ try{const raw=JSON.parse(await file.text()),data=checkBackup(Array.isArray(raw)?raw:raw&&raw.items),prof=backupProfile(raw&&raw.profile);if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';say('読み込みを中止しました。今の入力内容は変わっていません。');return}custom=dropDevNotes(data);migrateDone(custom);refreshCustom(custom);
   if(prof){profile=prof;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}setupProfile()}
-  const saved=save();e.target.value='';if(saved){window.backupDone();alert('インポートしました')}}
- catch{e.target.value='';alert('このページのバックアップ出力（JSON）ではないため、読み込めませんでした。今の入力内容は変わっていません。')}
+  const saved=save();e.target.value='';if(saved){window.backupDone();say('インポートしました');alert('インポートしました')}}
+ catch{e.target.value='';say('読み込めませんでした。今の入力内容は変わっていません。');alert('このページのバックアップ出力（JSON）ではないため、読み込めませんでした。今の入力内容は変わっていません。')}
 });
 setupProfile();
 if(migrateDone(custom)){try{localStorage.setItem(KEY,JSON.stringify(custom))}catch(e){}}

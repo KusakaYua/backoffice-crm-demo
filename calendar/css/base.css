@@ -674,3 +674,11 @@ html:root body main #cal .head .est{margin-top:4px}
 html:root body main #cal .head .due-note{margin-top:10px!important;padding-top:10px!important;border-top:1px solid #9aa1ab!important}
 /* PC幅の項目名は20px */
 @media(min-width:641px){:root:is([data-skin],:not([data-skin])) body main #cal .head>.grow{font-size:20px!important}}
+/* 青い帯は、画面幅(50vw)ではなく影で端まで塗る。50vwはスクロールバーの分だけはみ出す */
+.asofbar{margin-left:0;margin-right:0;padding-left:0;padding-right:0;box-shadow:0 0 0 100vmax #163a6b!important;clip-path:inset(0 -100vmax)}
+/* 空白のない長い英数字もカードの中で折り返す。メモは改行を残す */
+#cal [id^="row-"],#calview{overflow-wrap:anywhere}
+#calview .daylist li>span{min-width:0}
+#cal .child.memo{white-space:pre-line}
+#importMsg{margin:6px 0 0;font-weight:700}
+#importMsg:empty{display:none}
