@@ -260,9 +260,9 @@ const { chromium } = require('playwright');
   // 上の「次の期日」は、日付・曜日・何日後の順。ずれたときだけ理由の行が出る
   await page.evaluate(() => { profile.fiscalMonth = 3; renderSummary(); });
   assert.match(await page.textContent('#nextDue'), /次の期日1月4日（月）4日後社会保険料.*12月31日が年末年始のため、この日になります/);
-  // 各行は「○月○日が○曜日のため、次回○月○日」。「・」と「/」は使わない
-  const row = await page.evaluate(() => dueHtml(defaults.find(i => i.id === 'd1')));
-  assert.ok(row.includes('毎月10日（1月10日が日曜日のため、次回1月12日）'), row);
+  // 一覧の箱は次の期日、右の1行は決まりの日と理由。「・」は使わない
+  const row = await page.evaluate(() => { const i = defaults.find(i => i.id === 'd1'); return dueHtml(i) + boxHtml(i); });
+  assert.ok(row.includes('>毎月10日（期日が休日のため）<') && row.includes('>1/12<'), row);
   await page.uncheck('#dateMode');
   assert.match(await page.textContent('#nextDue'), /次の期日12月31日（木）今日社会保険料/);
   await page.reload();

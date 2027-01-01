@@ -322,18 +322,22 @@ function dueText2(o,next=''){return (+o.date!==+o.raw?`${mdText(o.raw)}が${clos
 function daysUntil(x){return Math.round((x-today0())/86400000)}
 function fmtDate(x){return `${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()}`}
 function leftText(n){return n===0?'今日':`あと${n}日`}
+// 一覧の左の箱には次の期日を出し、右の1行には決まりの日と、ずらした時の理由だけを書く
+function shortMd(x){return `${x.getMonth()+1}/${x.getDate()}`}
 function dueHtml(i){
  if(!i.bucket||!isDated(i))return '';
  const d=i.due,o=dueDates(i),x=o&&o.date;
- let label='';
- if(d&&d.type==='monthly')label=x?`毎月${d.day==='end'?'末':d.day+'日'}（${dueText2(o,'次回')}）`:'';
- else if(d&&d.type==='period')label=`${d.from.month}月${d.from.day?d.from.day+'日':''}〜${d.to.month}月${d.to.day?d.to.day+'日':''}`+(x?`（${dueText2(o,'締め切り')}）`:'');
- else if(x)label=dueText2(o);
- // 日付の目安を出さない項目でも、注記があれば出す
- if(!label)return i.dueNote?`<div class="due-note">${esc(i.dueNote)}</div>`:'';
- const head=i.dateLabel==='確認日'?'確認日':'あなたの会社の目安';
  const note=i.dueNote?`<div class="due-note">${esc(i.dueNote)}</div>`:'';
- return `<div class="est${x&&daysUntil(x)<=7?' soon':''}">${head}：${esc(label)}</div>${note}`;
+ const moved=!!o&&+o.date!==+o.raw,why='期日が休日のため',paren=t=>t?`（${t}）`:'';
+ let label='';
+ if(d&&d.type==='monthly')label=x?`毎月${d.day==='end'?'末':d.day+'日'}`+paren(moved?why:''):'';
+ else if(d&&d.type==='period')label=`${d.from.month}月${d.from.day?d.from.day+'日':''}〜${d.to.month}月${d.to.day?d.to.day+'日':''}`+paren(x&&moved?`${why}、本来${shortMd(o.raw)}`:'');
+ else if(x)label=moved?`${why}（本来${shortMd(o.raw)}）`:'';
+ if(x&&i.dateLabel==='確認日')label=`確認日：${mdText(x)}`+paren(moved?label:'');
+ if(o&&o.noHoliday)label+='（祝日未反映）';
+ // 書くことがない項目は、注記だけを出す
+ if(!label)return note;
+ return `<div class="est${x&&daysUntil(x)<=7?' soon':''}">${esc(label)}</div>${note}`;
 }
 function badgeHtml(i){return i.needsCheck?`<span class="badges"><span class="tag check" title="${esc(i.checkNote||'')}">要確認</span></span>`:''}
 function crmUrl(i,kind){
@@ -511,11 +515,16 @@ function monthlyOwnDay(i){
 }
 // 「毎月」の並び順。月末は31、日付が無いものは最後
 function monthlyOrder(i){const l=isDay(dayLabelOf(i))?dayLabelOf(i):monthlyOwnDay(i);return l==='月末'?31:parseInt(l)||99}
+// 要確認の項目は次の期日を出さないので、決まりの日（31日など）のまま
+function dayChip(i,l){
+ const o=i.bucket&&isDated(i)?dueDates(i):null;
+ return o?`<span class="daychip next${daysUntil(o.date)<=7?' soon':''}">${shortMd(o.date)}</span>`:`<span class="daychip">${esc(l)}</span>`;
+}
 function boxHtml(i){
  const l=dayLabelOf(i);
  const own=monthlyOwnDay(i);
  const mine=i.group==='時期は会社による'&&(i.ownDate||workDate(i));
- const chip=own?`<span class="daychip mine">${own}</span>`:mine?`<span class="daychip mine">${Number(mine.slice(8,10))}日</span>`:isDay(l)?`<span class="daychip">${esc(l)}</span>`:'<span class="daychip empty">日付未定</span>';
+ const chip=own?`<span class="daychip mine">${own}</span>`:mine?`<span class="daychip mine">${Number(mine.slice(8,10))}日</span>`:isDay(l)?dayChip(i,l):'<span class="daychip empty">日付未定</span>';
  return `<span class="box"><span class="tag ${i.category}">${names[i.category]||'その他'}</span>${chip}</span>`;
 }
 function isMine(i){return !defaults.some(d=>d.id===i.id)}
