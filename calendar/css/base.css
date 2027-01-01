@@ -660,3 +660,6 @@ html:root body.printing{--fs-body:14px;--fs-ui:14px;--fs-small:12px;--fs-row:18p
 :root:is([data-skin],:not([data-skin])) body main .cautionline.cautionline{margin:0 0 4px!important}
 }
 @media(max-width:640px){:root:is([data-skin],:not([data-skin])) body main .cautionline.cautionline + .card{margin-top:4px!important}}
+/* 要確認の印は、いつも題名の下の行にそろえる */
+html:root body main #cal .head .badges{display:block!important;margin:4px 0 0!important}
+html:root body main #cal .head .badges .tag{margin-left:0!important}
