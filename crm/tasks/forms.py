@@ -62,7 +62,7 @@ class StatusForm(forms.Form):
 
 
 class CompanyForm(forms.ModelForm):
-    employees = forms.ChoiceField(label="従業員数", choices=())
+    employees = forms.ChoiceField(label="従業員数（役員を除く）", choices=())
     fiscal_month = forms.TypedChoiceField(label="決算月", coerce=int, choices=[(m, f"{m}月") for m in range(1, 13)])
 
     class Meta:

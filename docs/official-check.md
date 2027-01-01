@@ -79,7 +79,7 @@
 | d42 | 資本金の額の変更登記 | 一致（起きたら） | 日付なし | 会社法第915条 | 株式会社 | — |
 | d43 | みなし解散の確認 | 一致（起きたら） | 日付なし | 会社法第472条「最後にあった日から十二年」。[法務省](https://www.moj.go.jp/MINJI/minji06_00082.html)「毎年１０月頃…官報公告」「公告から２か月以内」 | 最後の登記から12年たった株式会社 | — |
 | d44 | 固定資産税・都市計画税の納付 | 要確認 | 出さない | 地方税法第362条「四月、七月、十二月及び二月中において、当該市町村の条例で定める」 | 土地・家屋・償却資産を持つ会社 | 日は市町村の条例で決まる |
-| d45 | 高年齢者・障害者雇用状況等報告 | 要確認 | 出さない | [奈良労働局](https://jsite.mhlw.go.jp/nara-roudoukyoku/riyousha_mokuteki_menu/jigyounushi/61houkoku.html)「毎年6月1日現在の…雇用状況等を…報告」「報告期限：令和8年7月15日（水）」。障害者雇用状況報告は「従業員37.5人以上の事業主」「7月15日までに報告」（[厚生労働省 事業主の方へ](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/jigyounushi/page10.html)、2026-12-24 確認） | 障害者：従業員37.5人以上。高年齢者：人数は断定せず、用紙が届いた会社は提出 | 高年齢者の報告の対象人数は画面に出さない |
+| d45 | 高年齢者・障害者雇用状況等報告 | 要確認 | 出さない | [奈良労働局](https://jsite.mhlw.go.jp/nara-roudoukyoku/riyousha_mokuteki_menu/jigyounushi/61houkoku.html)「毎年6月1日現在の…雇用状況等を…報告」「報告期限：令和8年7月15日（水）」。障害者雇用状況報告は「従業員37.5人以上の事業主」「7月15日までに報告」（[厚生労働省 事業主の方へ](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/koyou/jigyounushi/page10.html)、2026-12-24 確認） | 障害者：従業員37.5人以上。高年齢者：法令の条文に人数の限定は無い | 高年齢者の報告の対象人数は画面に出さない |
 | d46 | 被扶養者資格の再確認 | 一致（起きたら） | 日付なし | [協会けんぽ大分支部](https://www.kyoukaikenpo.or.jp/shibu/oita/news/r08_aug/5843.html)「健康保険法施行規則第50条に基づき」「令和8年10月下旬から11月中旬（予定）にかけて…被扶養者状況リストを順次送付」 | 協会けんぽに入っている会社で、リストが届いた会社 | 送付時期と期限は支部・年ごと |
 | d47 | 労働者死傷病報告 | 一致（起きたら） | 日付なし | [秋田労働局](https://jsite.mhlw.go.jp/akita-roudoukyoku/newpage_02300.html)「遅滞なく報告」、休業4日未満は四半期ごと。令和7年1月1日から電子申請が義務 | 労働災害が起きた会社 | — |
 | d48 | 就業規則の作成・変更届出 | 要確認 | 出さない | [北海道労働局](https://jsite.mhlw.go.jp/hokkaido-roudoukyoku/hourei_seido_tetsuzuki/roudoukijun_keiyaku02/kantokuka_hourei_02/_119904.html)「常時10人以上の労働者を使用している事業場では…届け出る必要」 | 常時10人以上の事業場 | 人数は事業場ごと |
@@ -130,3 +130,8 @@
 
 - 社会保険：法人の事業所は、事業主のみの場合も強制適用（[日本年金機構](https://www.nenkin.go.jp/service/kounen/tekiyo/jigyosho/20150518.html)）
 - 年末調整：会社などは役員または使用人の給与について行う（[国税庁 No.2662](https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2662.htm)）
+
+## 注記の根拠（2027-01-01）
+
+- 納期の特例の対象は、給与・退職金と、税理士・弁護士・司法書士などの一定の報酬に限られる（[国税庁 No.2505](https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2505.htm)）
+- 消費税の選択届出は、提出時期の特例などの例外がある（[国税庁 No.6629](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6629.htm)）

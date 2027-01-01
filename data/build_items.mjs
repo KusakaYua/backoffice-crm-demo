@@ -24,6 +24,9 @@ const CHECK_DUE = {
 const ANY = {};
 const EMP = { employeesMin: 1 };
 
+// 納期の特例の対象外の報酬は、毎月の納付が残る（国税庁 No.2505）
+const SPECIAL_NOTE = '特例の対象は、給与・退職金と、税理士などの一定の報酬の源泉所得税です。それ以外の報酬の分は、翌月10日が期限です';
+
 // bucket: annual=年間一覧 / event=起きたら枠 / check=要確認 / excluded=法人デモでは外す
 // memoClass: 分類メモの A〜F
 // due: 日付の決め方。null は日付を計算しない
@@ -70,11 +73,11 @@ const plan = {
          dueNote: '年3回の場合の最初の期限（事業年度開始から5か月目の末日）を確認日として出しています。回数は前期の確定消費税額で決まります。年1回の場合の期限は事業年度開始から8か月目の末日です' },
   d52: { bucket: 'annual', memoClass: 'B', due: { type: 'fiscal', monthsAfterFiscalEnd: -1, day: 'end' }, cond: ANY, needsCheck: true,
          dateLabel: '確認日', checkNote: '届出が要るかどうかは会社ごとに違います',
-         dueNote: '決算日の1か月前を確認日として出しています。法定の期限は決算日です' },
+         dueNote: '決算日の1か月前を確認日として出しています。法定の期限は決算日です（例外があります）' },
   // C. 入力で出し入れ
   d1: { bucket: 'annual', memoClass: 'C', due: { type: 'monthly', day: 10 }, cond: { withholdingSpecial: false },
         title: '源泉所得税の納付', note: '元の題名「源泉所得税の納付（納期の特例なら 7/10・1/20）」から特例の注記を外した（特例ありは d9・d14b で出す）' },
-  d9: { bucket: 'annual', memoClass: 'C', due: { type: 'fixed', month: 1, day: 20 }, cond: { withholdingSpecial: true } },
+  d9: { bucket: 'annual', memoClass: 'C', due: { type: 'fixed', month: 1, day: 20 }, cond: { withholdingSpecial: true }, dueNote: SPECIAL_NOTE },
   d48: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 10 }, needsCheck: true,
          checkNote: '常時10人以上かは事業場ごとに数えるため、会社全体の人数だけでは決まらない' },
   d18: { bucket: 'annual', memoClass: 'C', due: null, cond: { employeesMin: 50 }, needsCheck: true,
@@ -92,13 +95,13 @@ const plan = {
   // due は一覧に並べる月と日だけに使う。要確認の項目は「あなたの会社の目安」も次の期限も出さない
   // checkNote は公式情報で確かめた範囲（2026-12-18 Issue #8）。日付は会社・自治体・条件で変わるため出さない
   ...Object.fromEntries(Object.entries({
-    d12: '納期は5月中で、日は都道府県の条例で決まります。「月末」は公式情報で確かめていない目安です',
-    d44: '納期は4月・7月・12月・2月中で、日は市町村の条例で決まります',
+    d12: '納期は原則5月中で、日は都道府県の条例で決まります。「月末」は公式情報で確かめていない目安です',
+    d44: '納期は原則4月・7月・12月・2月中で、日は市町村の条例で決まります',
     d26: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第2期の納期限は原則10月31日（事務組合に委託している場合は原則11月14日）',
     d27: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第3期の納期限は原則1月31日（事務組合に委託している場合は原則2月14日）',
     d49: '点検は機器点検が6か月に1回、総合点検が1年に1回。報告は特定防火対象物（飲食店・宿泊施設など）が1年に1回、それ以外（事務所など）が3年に1回です',
     d45: '毎年6月1日現在の状況を、7月15日までに報告します。障害者は従業員37.5人以上の会社が対象です。高年齢者の報告は、法令上、会社の人数で限られていません。用紙が届かない場合は、ハローワークに確認してください',
-  }).map(([id, checkNote]) => [id, { bucket: 'check', memoClass: 'E', due: CHECK_DUE[id] || null, cond: ANY, needsCheck: true, checkNote }])),
+  }).map(([id, checkNote]) => [id, { bucket: 'check', memoClass: 'E', due: CHECK_DUE[id] || null, cond: id === 'd26' || id === 'd27' ? EMP : ANY, needsCheck: true, checkNote }])),
   // F. 法人デモでは外す（個人の手続き）。CRMと法人タスクは読み飛ばす。カレンダーは「個人事業」を選んだときだけ出す
   // 日付は国税庁のタックスアンサー No.2024・No.6601・No.2040 で確認（2026-12-24。docs/official-check.md）
   d10: { bucket: 'excluded', memoClass: 'F', due: { type: 'fixed', month: 3, day: 15 }, cond: ANY,
@@ -130,7 +133,7 @@ for (const s of src) {
     }));
     items.push(pick(s, {
       id: 'd14b', title: '源泉所得税 納期特例分（1〜6月分）', category: 'keiri', subtasks: ['源泉を納付'],
-      bucket: 'annual', memoClass: 'C', due: { type: 'fixed', month: 7, day: 10 }, conditions: { withholdingSpecial: true }, needsCheck: false,
+      bucket: 'annual', memoClass: 'C', due: { type: 'fixed', month: 7, day: 10 }, conditions: { withholdingSpecial: true }, needsCheck: false, dueNote: SPECIAL_NOTE,
       note: '元の d14 から分割。分類は d9 に合わせ経理にした（元は労務）',
     }));
     continue;
