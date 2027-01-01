@@ -561,3 +561,8 @@ html:root body main .graphrow #yearSeg{margin:0!important}
 html:root body main .graphrow .scale{margin:0!important;white-space:nowrap}
 @media(max-width:640px){html:root body main .graphrow .wide{display:none}html:root body main .graphrow #yearSeg button{padding:4px 9px}}
 html:root body main #yearSeg button span{color:inherit!important;font:inherit!important}
+/* 公と社が同じ日の1行：社の印だけ社内の色にする */
+.ev.both i.p{background:#fff;color:#2b2466;border-color:#8b87a8}
+.ev.both i.o{background:var(--own-bg);color:var(--own-ink);border-color:var(--own-line2)}
+.ev.both i+i{margin-left:2px}
+@media(max-width:640px){.ev.both i+i{margin:1px 0 0}}
