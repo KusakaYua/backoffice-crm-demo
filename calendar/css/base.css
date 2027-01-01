@@ -612,3 +612,14 @@ html:root body main #profile #nextDue .nw,html:root body main #profile #nextDue 
 html:root body main .howtoBox .steprow a.step p,html:root body main .howtoBox .steprow a.step p span,html:root body main .card>small.chartnote.chartnote,html:root body main .card>small.chartnote.chartnote span{font-size:14px!important}
 html:root body main a.step.step p,html:root body main a.step.step p span,html:root body main a.step.step p span span{font-size:14px!important}
 :root:is([data-skin],:not([data-skin])) body main .howtoBox a.step p{font-size:14px!important}
+
+/* ページの切り替え（カレンダー・使い方・お知らせ） */
+html:root body main .pagenav{display:flex;gap:6px;margin:10px 0 0}
+html:root body main .pagenav a{display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--accent-dark,#163a6b);border-radius:3px;background:#fff;color:var(--accent-dark,#163a6b)!important;font-size:14px!important;font-weight:700;text-decoration:none}
+html:root body main .pagenav a[aria-current]{background:var(--accent-dark,#163a6b);color:#fff!important}
+html:root body main .cautionline{font-size:14px!important;margin:10px 0;font-weight:700}
+html:root body main ul.picklist{list-style:none;margin:0;padding:0}
+html:root body main ul.picklist li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 0;border-bottom:1px solid #9aa1ab;font-size:14px!important}
+html:root body main ul.picklist span{font-weight:700;color:var(--accent-dark,#163a6b)}
+html:root body main .card ol{padding-left:1.4em;margin:6px 0;font-size:14px!important}
+html:root body main .pagenav{margin:10px 0 12px}
