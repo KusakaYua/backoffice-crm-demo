@@ -29,8 +29,8 @@
 
 <div class="asofbar"><p>2027年1月1日時点</p></div><nav class="pagenav" aria-label="ページ"><a href="index.html" aria-current="page">カレンダー</a><a href="usage.html">使い方</a><a href="news.html">お知らせ</a></nav><div class="intro"><div class="titlerow"><h1>バックオフィス期限カレンダー<span class="ver">（令和9年版）</span></h1><div class="skin"><button type="button" id="skinBtn" aria-label="きせかえ" aria-expanded="false" aria-controls="skinMenu">きせかえ ▾</button><div id="skinMenu" hidden><p>デフォルト</p><button type="button" data-skin="ai"><i style="background:#1f4e8c"></i>藍</button><button type="button" data-skin="fuji"><i style="background:#3a23b5"></i>藤紫</button><button type="button" data-skin="midori"><i style="background:#14543f"></i>深緑</button><button type="button" data-skin="sumi"><i style="background:#26282c"></i>墨</button><button type="button" data-skin="original"><i style="background:#f6f4ef;border:2px solid #234;box-sizing:border-box"></i>オリジナル</button><p>見分けやすい配色</p><button type="button" data-skin="cvd-gray"><i style="background:#44596b"></i>灰青</button><button type="button" data-skin="cvd-budou"><i style="background:#6a3d55"></i>葡萄</button><button type="button" data-skin="cvd-line"><i style="background:#3a4048"></i>白と線</button></div></div></div>
 <p class="sub">経理・労務・総務の期限一覧<span id="subCount"></span></p>
-<p class="lead"><span class="ph">経理・労務・総務の</span><span class="ph">「うっかり忘れ」を防ぐ、</span><span class="ph">期限の一覧</span><br><span class="ph">決算月や締め日に</span><span class="ph">合わせて日付を直し、</span><span class="ph">自分のタスクも足せます。</span></p>
-<dl class="facts"><dt>使い始め</dt><dd><span style="white-space:nowrap">登録不要／</span><span style="white-space:nowrap">入力はブラウザ内保存</span></dd><dt>書き出し</dt><dd><span style="white-space:nowrap">Excel出力／</span><span style="white-space:nowrap">カレンダー出力（.ics）／</span><span style="white-space:nowrap">PDF印刷</span></dd></dl><p class="devnote"><span class="ph">現在開発中のため、</span><span class="ph">サーバーに保存する機能はありません。</span><br><span class="ph">入力した内容は</span><span class="ph">このブラウザの中にだけ残ります。</span><br><span class="ph">消えると困る内容は、</span><a href="#outBtns">バックアップ出力</a><span class="ph">で保存してください。</span><br><a href="news.html">更新のお知らせを見る</a></p></div>
+<nav class="topsteps" aria-label="使い方の流れ"><ol><li><a href="usage.html"><small>STEP 1</small><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する<br>項目を確認</b></a></li><li><a href="usage.html"><small>STEP 2</small><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の<br>日付に直す</b></a></li><li><a href="usage.html"><small>STEP 3</small><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で<br>共有する</b></a></li></ol><p><a href="usage.html">詳しい使い方を見る →</a></p></nav>
+<dl class="facts"><dt>使い始め</dt><dd><span style="white-space:nowrap">登録不要／</span><span style="white-space:nowrap">入力はブラウザ内保存</span></dd></dl><p class="devnote"><span class="ph">現在開発中のため、</span><span class="ph">サーバーに保存する機能はありません。</span><br><span class="ph">入力した内容は</span><span class="ph">このブラウザの中にだけ残ります。</span><br><span class="ph">消えると困る内容は、</span><a href="#outBtns">バックアップ出力</a><span class="ph">で保存してください。</span><br><a href="news.html">更新のお知らせを見る</a></p></div>
 <div class="demo-note" id="demo-notice" hidden>期限は目安です。入力はこのブラウザにだけ保存します。<span id="demoConsultNote" hidden>「相談」は<strong>だれにも届きません</strong>。</span><span data-analytics-note hidden>閲覧数と、相談・書き出しのボタンが押された回数を数えるため、Google アナリティクスを使っています。入力した内容は送りません。<a href="external.html">外部送信について</a></span></div>
 
 <p class="cautionline">期限は目安です｜<a href="usage.html#must">ご利用前の注意！</a></p>
@@ -71,7 +71,7 @@
 <h2 id="outTitle">書き出し・保存</h2>
 <div class="outbox" id="outBtns">
 <div class="outsec"><b>書き出し</b><div class="outlist"><button data-track="excel_export" onclick="exportExcel()">Excel</button><button data-track="ics_export" onclick="exportIcs()">カレンダー（.ics）</button><button type="button" data-print="one" onclick="printList('one')">PDF（1枚）</button><button type="button" data-print="detail" onclick="printList('detail')">PDF（詳細）</button></div></div>
-<div class="outsec"><b>バックアップ</b><div class="outlist"><button onclick="exportJson()">バックアップ出力（JSON）</button><label class="filebtn">インポート<input id="importFile" type="file" accept="application/json"></label></div></div>
+<div class="outsec"><b>バックアップ</b><div class="outlist"><button onclick="exportJson()">バックアップ出力（JSON）</button><label class="filebtn">インポート<input id="importFile" type="file" accept="application/json"></label></div><p id="importMsg" role="status"></p></div>
 <small>正本の置き場所：基本項目はこのページの項目データ、入力・変更した内容はこのブラウザ内（localStorage）。パソコンやブラウザを変えると入力内容は移らないので、保管・移行は「バックアップ出力（JSON）」を正本として残してください。Excelは社内で見るための出力表で、この画面へは戻せません。</small>
 </div>
 
@@ -566,7 +566,7 @@ function childHtml(i){
  if(i.startDate)h+=`<div class="child">作業を始める日：${esc(i.startDate)}</div>`;
  if(i.periodStart||i.periodEnd)h+=`<div class="child">${periodHtml(i)}</div>`;
  if(i.prepDate)h+=`<div class="child">社内作業開始日：${esc(i.prepDate)}</div>`;
- if(i.memo)h+=`<div class="child">${esc(i.memo)}</div>`;
+ if(i.memo)h+=`<div class="child memo">${esc(i.memo)}</div>`;
  if(i.docName)h+=`<div class="child">書類：${esc(i.docName)}</div>`;
  if(i.docUrl)h+=isScriptUrl(i.docUrl)?`<div class="child">関連書類の場所：${esc(i.docUrl)}</div>`:`<div class="child"><a href="${esc(i.docUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">関連書類を開く</a></div>`;
  h+=`<div class="child line add"><input id="subtask-${i.id}" placeholder="手順を追加" aria-label="追加する手順" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtask('${i.id}')}"> <input id="subtask-due-${i.id}" class="dayinput" type="text" inputmode="numeric" maxlength="2" aria-label="追加する手順の作業日（半角数字、月末は末）" onclick="event.stopPropagation()"> <span>日</span> <button onclick="event.stopPropagation();addSubtask('${i.id}')">追加</button></div>`;
@@ -981,10 +981,12 @@ function checkBackup(data){
 }
 document.getElementById('importFile').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
- try{const raw=JSON.parse(await file.text()),data=checkBackup(Array.isArray(raw)?raw:raw&&raw.items),prof=backupProfile(raw&&raw.profile);if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';return}custom=dropDevNotes(data);migrateDone(custom);refreshCustom(custom);
+ // 窓を閉じた後も結果が分かるように、ボタンの下にも残す
+ const say=t=>document.getElementById('importMsg').textContent=t;say('');
+ try{const raw=JSON.parse(await file.text()),data=checkBackup(Array.isArray(raw)?raw:raw&&raw.items),prof=backupProfile(raw&&raw.profile);if(!confirm('今の入力内容を、選んだファイルの内容に置き換えます。よろしいですか？')){e.target.value='';say('読み込みを中止しました。今の入力内容は変わっていません。');return}custom=dropDevNotes(data);migrateDone(custom);refreshCustom(custom);
   if(prof){profile=prof;try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}setupProfile()}
-  const saved=save();e.target.value='';if(saved){window.backupDone();alert('インポートしました')}}
- catch{e.target.value='';alert('このページのバックアップ出力（JSON）ではないため、読み込めませんでした。今の入力内容は変わっていません。')}
+  const saved=save();e.target.value='';if(saved){window.backupDone();say('インポートしました');alert('インポートしました')}}
+ catch{e.target.value='';say('読み込めませんでした。今の入力内容は変わっていません。');alert('このページのバックアップ出力（JSON）ではないため、読み込めませんでした。今の入力内容は変わっていません。')}
 });
 setupProfile();
 if(migrateDone(custom)){try{localStorage.setItem(KEY,JSON.stringify(custom))}catch(e){}}
