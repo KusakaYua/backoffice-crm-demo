@@ -581,3 +581,6 @@ html:root body main #calview .t{font-size:14px!important}
 html:root body main #calview .calgrid .ev.mk+.ev.mk{margin-top:0;padding-top:0;border-top:0}
 html:root body main #calview .ev.mk.pub i{border-color:currentColor!important}
 html:root body main #calview .daylist .t{font-weight:500!important}
+/* 「毎月の作業」「翌月の最初」の中も、上の一覧と太さ・字の始まる位置・行間をそろえる */
+html:root body main #calview .daylist .t,html:root body main #calview .dayfold .t{font-weight:500!important;line-height:1.6}
+html:root body main #calview .dayfold ul{padding:0 2px 10px 112px;line-height:1.6}
