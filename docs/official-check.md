@@ -130,3 +130,8 @@
 
 - 社会保険：法人の事業所は、事業主のみの場合も強制適用（[日本年金機構](https://www.nenkin.go.jp/service/kounen/tekiyo/jigyosho/20150518.html)）
 - 年末調整：会社などは役員または使用人の給与について行う（[国税庁 No.2662](https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2662.htm)）
+
+## 注記の根拠（2027-01-01）
+
+- 納期の特例の対象は、給与・退職金と、税理士・弁護士・司法書士などの一定の報酬に限られる（[国税庁 No.2505](https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2505.htm)）
+- 消費税の選択届出は、提出時期の特例などの例外がある（[国税庁 No.6629](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6629.htm)）
