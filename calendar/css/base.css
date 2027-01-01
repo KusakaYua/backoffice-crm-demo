@@ -572,3 +572,8 @@ html:root body main #profile #dateGuide li+li{margin-top:.5em}
 html:root body main #calview .calgrid .ev{line-height:1.35}
 html:root body main #calview .calgrid .ev+.ev{margin-top:8px;padding-top:8px;border-top:1px solid #9ca3af}
 html:root body main #cal .est{line-height:1.45!important;margin-bottom:.5em}
+/* 上の3か所は文字も大きくする */
+html:root body main #profile #dateGuide ul,html:root body main #profile #dateGuide li{font-size:15px!important}
+html:root body main #calview .calgrid .ev,html:root body main #calview .calgrid .ev u{font-size:15px!important}
+html:root body main #calview .calgrid .ev i{font-size:13px!important}
+html:root body main #cal .est,html:root body main #cal .est+*{font-size:15px!important}
