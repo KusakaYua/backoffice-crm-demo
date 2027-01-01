@@ -101,7 +101,7 @@ const plan = {
     d27: '分割できるのは、概算保険料が40万円以上（労災保険か雇用保険の一方だけなら20万円以上）か、労働保険事務組合に委託している場合です。第3期の納期限は原則1月31日（事務組合に委託している場合は原則2月14日）',
     d49: '点検は機器点検が6か月に1回、総合点検が1年に1回。報告は特定防火対象物（飲食店・宿泊施設など）が1年に1回、それ以外（事務所など）が3年に1回です',
     d45: '毎年6月1日現在の状況を、7月15日までに報告します。障害者は従業員37.5人以上の会社が対象です。高年齢者の報告は、法令上、会社の人数で限られていません。用紙が届かない場合は、ハローワークに確認してください',
-  }).map(([id, checkNote]) => [id, { bucket: 'check', memoClass: 'E', due: CHECK_DUE[id] || null, cond: ANY, needsCheck: true, checkNote }])),
+  }).map(([id, checkNote]) => [id, { bucket: 'check', memoClass: 'E', due: CHECK_DUE[id] || null, cond: id === 'd26' || id === 'd27' ? EMP : ANY, needsCheck: true, checkNote }])),
   // F. 法人デモでは外す（個人の手続き）。CRMと法人タスクは読み飛ばす。カレンダーは「個人事業」を選んだときだけ出す
   // 日付は国税庁のタックスアンサー No.2024・No.6601・No.2040 で確認（2026-12-24。docs/official-check.md）
   d10: { bucket: 'excluded', memoClass: 'F', due: { type: 'fixed', month: 3, day: 15 }, cond: ANY,
