@@ -560,3 +560,4 @@ html:root body main .graphrow{display:flex;flex-wrap:wrap;align-items:center;jus
 html:root body main .graphrow #yearSeg{margin:0!important}
 html:root body main .graphrow .scale{margin:0!important;white-space:nowrap}
 @media(max-width:640px){html:root body main .graphrow .wide{display:none}html:root body main .graphrow #yearSeg button{padding:4px 9px}}
+html:root body main #yearSeg button span{color:inherit!important;font:inherit!important}
