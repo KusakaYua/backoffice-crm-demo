@@ -101,11 +101,10 @@ h1{overflow-wrap:anywhere;word-break:keep-all}.sub{font-size:15px;color:#444;mar
 <label>根拠URL（任意）<input id="fbUrl" placeholder="公式ページのURL"></label>
 <label>連絡先（任意）<input id="fbContact" placeholder="返信が必要な場合だけ"></label>
 <p>
-<button class="cta" type="button" onclick="sendFeedbackMail()">メールで送る</button>
 <button type="button" onclick="copyFeedback()">内容をコピーしてXで送る</button>
 </p>
 </form>
-<small style="display:block;margin-top:8px">※個別の税務・労務相談ではなく、この一覧の修正指摘を受け付ける窓口です。送信先メールは公開時に確定します。</small>
+<small style="display:block;margin-top:8px">※個別の税務・労務相談ではなく、この一覧の修正指摘を受け付ける窓口です。</small>
 <script>
 function feedbackText(){
   const item=document.getElementById('fbItem').value.trim();
@@ -113,11 +112,6 @@ function feedbackText(){
   const url=document.getElementById('fbUrl').value.trim();
   const contact=document.getElementById('fbContact').value.trim();
   return ['バックオフィスカレンダー指摘','項目名：'+item,'指摘内容：'+body,'根拠URL：'+url,'連絡先：'+contact].join('\n');
-}
-function sendFeedbackMail(){
-  const subject=encodeURIComponent('バックオフィスカレンダー指摘');
-  const body=encodeURIComponent(feedbackText());
-  location.href='mailto:feedback@justanap.com?subject='+subject+'&body='+body;
 }
 async function copyFeedback(){
   await navigator.clipboard.writeText(feedbackText());

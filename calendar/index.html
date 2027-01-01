@@ -110,11 +110,10 @@
 <label>根拠URL（任意）<input id="fbUrl" placeholder="公式ページのURL"></label>
 <label>連絡先（任意）<input id="fbContact" placeholder="返信が必要な場合だけ"></label>
 <p>
-<button class="cta" type="button" onclick="sendFeedbackMail()" hidden>メールで送る</button>
 <button type="button" onclick="copyFeedback()">内容をコピーしてXで送る</button>
 </p>
 </form>
-<small style="display:block;margin-top:8px">※個別の税務・労務相談ではなく、この一覧の修正指摘を受け付ける窓口です。送信先メールは公開時に確定します。</small>
+<small style="display:block;margin-top:8px">※個別の税務・労務相談ではなく、この一覧の修正指摘を受け付ける窓口です。</small>
 <script>
 function feedbackText(){
   const item=document.getElementById('fbItem').value.trim();
@@ -122,11 +121,6 @@ function feedbackText(){
   const url=document.getElementById('fbUrl').value.trim();
   const contact=document.getElementById('fbContact').value.trim();
   return ['バックオフィスカレンダー指摘','項目名：'+item,'指摘内容：'+body,'根拠URL：'+url,'連絡先：'+contact].join('\n');
-}
-function sendFeedbackMail(){
-  const subject=encodeURIComponent('バックオフィスカレンダー指摘');
-  const body=encodeURIComponent(feedbackText());
-  location.href='mailto:feedback@justanap.com?subject='+subject+'&body='+body;
 }
 async function copyFeedback(){
   await navigator.clipboard.writeText(feedbackText());
@@ -171,6 +165,8 @@ async function copyFeedback(){
 
 <footer>
 <p><b>運営：Just a nap</b></p>
+<p><b>お問い合わせ</b><br>挙動の不具合や期日の間違いは、<a href="https://docs.google.com/forms/d/e/1FAIpQLSfBsAeWfMjiyvzP8kEVgmAlJsbdIVv8Mx8SsUsXqBnRaHyzUQ/viewform" target="_blank" rel="noopener noreferrer">お問い合わせフォーム</a>からお知らせください。<br>個別の税務・労務のご相談にはお答えできません。</p>
+<p>最新情報は X（<a href="https://x.com/justanap_wt" target="_blank" rel="noopener noreferrer">@justanap_wt</a>）でお知らせします。</p>
 <p>バックオフィス期限カレンダー（経理・労務・総務の期限一覧）／最終更新：2026-12-31</p>
 <p>このページは一般的な情報提供を目的としたもので、税務・労務の個別判断を提供するものではありません。制度・期限は改正されることがあります。最新の内容は国税庁・厚生労働省・自治体等の公式情報で確認してください。</p>
 <p>入力データはブラウザ内にのみ保存され、外部へ送信されません。</p>
