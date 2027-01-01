@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- 使い方のページ。期限の一覧は index.html -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使い方｜バックオフィス期限カレンダー</title>
+<script>try{document.documentElement.dataset.skin=localStorage.getItem('backoffice-calendar-skin')||'ai'}catch(e){document.documentElement.dataset.skin='ai'}</script>
+<link rel="stylesheet" href="fonts/noto-sans-jp.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/skin-ai.css">
+<link rel="stylesheet" href="css/skin-fuji.css">
+<link rel="stylesheet" href="css/skin-midori.css">
+<link rel="stylesheet" href="css/skin-sumi.css">
+<link rel="stylesheet" href="css/skin-original.css">
+<link rel="stylesheet" href="css/skin-cvd.css">
+</head><body><main>
+<div class="asofbar"><p>2027年1月1日時点</p></div><nav class="pagenav" aria-label="ページ"><a href="index.html">カレンダー</a><a href="usage.html" aria-current="page">使い方</a><a href="news.html">お知らせ</a></nav>
+<div class="intro"><div class="titlerow"><h1>使い方</h1></div></div>
+<details class="topnote" id="must" open><summary>期限は目安です｜<b>ご利用前の注意！</b></summary>
+<div class="must"><p class="asof">最終更新：2027年1月1日</p><ul><li><span class="ph">これは一般形の一覧で、</span><span class="ph">個別の税務・労務の判断を</span><span class="ph">するものではありません。</span></li><li><span class="ph">期限は会社の決算月・</span><span class="ph">従業員数・自治体・</span><span class="ph">特例の有無で変わります。</span><br><span class="ph">判断が必要なところは</span><span class="ph">税理士・社労士へ</span><span class="ph">確認してください。</span></li><li><span class="ph">入力した内容は</span><span class="ph">この端末のブラウザ内に保存され、</span><span class="ph">サーバーには送られません。</span></li><li><span class="ph">保存した内容は</span><span class="ph">消えることがあります。</span><br><span class="ph">変更したら</span><span class="ph">バックアップ出力（JSON）を</span><span class="ph">してください。</span><br><span class="ph">別の端末へ移すときも使います。</span></li><li><span class="ph">個人制作のため、</span><span class="ph">必ず一次情報を</span><span class="ph">ご確認ください。</span></li></ul><a class="srclink" href="index.html#sources">一次情報へのリンクはこちら</a></div>
+</details>
+<div class="howtoBox"><strong>3つの手順</strong>
+<div class="steps">
+<a class="step" href="index.html#yearTitle"><span class="no">STEP 1</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="26" rx="3" fill="none" stroke="#234" stroke-width="2.5"/><path d="M6 15h28M13 8v-3M27 8v-3" stroke="#234" stroke-width="2.5" fill="none"/><circle cx="14" cy="22" r="2.4" fill="#234"/><circle cx="21" cy="22" r="2.4" fill="#234"/><circle cx="28" cy="22" r="2.4" fill="#234"/></svg><b>関係する項目を確認する</b></div><p>一般的な法人に関係する<br><span style="display:inline-block">手続きや支払いが</span><span style="display:inline-block">一覧で分かります</span></p></a>
+<a class="step" href="index.html#cal"><span class="no">STEP 2</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 5l8 8L16 32l-10 3 3-10z" fill="none" stroke="#234" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 9l8 8" stroke="#234" stroke-width="2.5"/></svg><b>自社の日付に直す</b></div><p>社内の作業日、手順書の場所、<br>メモを入力できます</p></a>
+<a class="step" href="index.html#outBtns"><span class="no">STEP 3</span><div class="steprow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v18M12 16l8 8 8-8" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 30v5h26v-5" fill="none" stroke="#234" stroke-width="2.5" stroke-linecap="round"/></svg><b>社内で共有する</b></div><p><span style="display:inline-block">Excel・PDF・</span><span style="display:inline-block">カレンダー（.ics）に</span><br>書き出して渡せます</p></a>
+</div>
+</div>
+<h2 id="export">書き出しの使い方</h2>
+<div class="card"><ul class="picklist"><li><b>Googleカレンダーに予定を入れたい</b><span>カレンダー（.ics）</span></li><li><b>社内で表にして見たい・直したい</b><span>Excel</span></li><li><b>紙に印刷して貼りたい・配りたい</b><span>PDF（1枚）か PDF（詳細）</span></li><li><b>別のパソコンに移したい・控えを残したい</b><span>バックアップ出力</span></li></ul><p>ボタンは、カレンダーのページの下の「<a href="index.html#outBtns">書き出し・保存</a>」にあります。</p></div>
+<div class="card"><p><b>Googleカレンダーに入れる</b></p><ol><li>「カレンダー（.ics）」を押して、ファイルを保存する</li><li>パソコンで Googleカレンダーを開く</li><li>右上の設定メニューから「設定」を押す</li><li>左の「インポート / エクスポート」を押す</li><li>「パソコンからファイルを選択」で、保存した .ics を選ぶ</li><li>入れる先のカレンダーを選んで「インポート」を押す</li></ol><p><b>自動では同期されません。</b>日付を直した後は、もう一度書き出してください。</p><p>手順の根拠：<a href="https://support.google.com/calendar/answer/37118?hl=ja" target="_blank" rel="noopener">Googleカレンダー ヘルプ</a></p></div>
+<div class="card"><p><b>Excel</b></p><ol><li>「Excel」を押す</li><li>保存されたファイルを開く</li></ol><p>社内で見るための表です。直した内容は、この画面には戻せません。</p><p><b>PDF</b></p><ol><li>「PDF（1枚）」か「PDF（詳細）」を押す</li><li>印刷の画面で、印刷するか PDF として保存する</li></ol><p><b>控え（バックアップ）</b></p><ol><li>「バックアップ出力（JSON）」を押して、ファイルを残す</li><li>戻す時は「インポート」で、そのファイルを選ぶ</li></ol></div>
+<footer>
+<p><b>運営：Just a nap</b></p>
+<p><a href="index.html">カレンダーに戻る</a></p>
+<p>© 2026 Just a nap</p>
+</footer>
+</main></body></html>
