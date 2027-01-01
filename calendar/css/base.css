@@ -639,3 +639,15 @@ html:root body main h2,html:root body main .howtoBox>strong,html:root body main 
 @media(min-width:641px){:root:is([data-skin],:not([data-skin])) body main #cal .head .box>.daychip.empty,:root:is([data-skin],:not([data-skin])) body main #cal .head .box>.daychip.empty::before{font-size:16px!important}}
 /* 印刷とPDFの字の大きさは変えない */
 html:root body.printing{--fs-body:14px;--fs-ui:14px;--fs-small:12px;--fs-row:18px}
+/* スマホ幅：説明文の太字をやめて、行間を詰める */
+@media(max-width:640px){
+:root:is([data-skin],:not([data-skin])) body main .intro .sub.sub,:root:is([data-skin],:not([data-skin])) body main .intro .sub.sub span,
+:root:is([data-skin],:not([data-skin])) body main .devnote.devnote.devnote,:root:is([data-skin],:not([data-skin])) body main .devnote.devnote.devnote span,
+:root:is([data-skin],:not([data-skin])) body main .cautionline.cautionline,
+:root:is([data-skin],:not([data-skin])) body main #profile #dateGuide ul li{font-weight:400!important}
+:root:is([data-skin],:not([data-skin])) body main .devnote.devnote.devnote a,:root:is([data-skin],:not([data-skin])) body main .cautionline.cautionline a{font-weight:700!important}
+:root:is([data-skin],:not([data-skin])) body main .intro.intro .sub,:root:is([data-skin],:not([data-skin])) body main .intro.intro .lead,:root:is([data-skin],:not([data-skin])) body main .intro.intro .lead span,
+:root:is([data-skin],:not([data-skin])) body main .intro.intro dl.facts :is(dt,dd,span),:root:is([data-skin],:not([data-skin])) body main .devnote.devnote.devnote,:root:is([data-skin],:not([data-skin])) body main .devnote.devnote.devnote *{line-height:1.4!important}
+:root:is([data-skin],:not([data-skin])) body main #cal .head .grow{line-height:1.3!important}
+:root:is([data-skin],:not([data-skin])) body main #cal .head .est,:root:is([data-skin],:not([data-skin])) body main #cal .child{line-height:1.35!important}
+}
