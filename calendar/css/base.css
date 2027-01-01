@@ -695,3 +695,7 @@ html:root body main #cal .head .due-note{margin-top:10px!important;padding-top:1
 @media print{.topsteps{display:none!important}}
 /* 開発中の文はタイトルの下。下の行とくっつかないようにする */
 html:root:root body main .intro p.devnote.devnote{margin-top:12px!important;margin-bottom:16px!important}
+/* 使い方のページの、押すボタンを示す画像 */
+.shot{margin:10px 0 16px;max-width:343px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--accent-dark,#163a6b);border-radius:8px}
+.shot figcaption{font-size:14px;font-weight:700;margin-top:4px;color:#15171a}
