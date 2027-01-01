@@ -574,3 +574,9 @@ html:root body main #calview .calgrid .ev+.ev{margin-top:8px;padding-top:8px;bor
 html:root body main #cal .est{line-height:1.45!important;margin-bottom:.5em}
 /* 上の3か所は、少し太くする */
 html:root body main #profile #dateGuide li,html:root body main #cal .est+*,html:root body main #calview .calgrid .ev u{font-weight:500!important}
+/* 一覧と説明の印は、マスと同じ見た目。一覧の予定名は一回り小さく */
+html:root body main #calview .ev.mk{display:inline;margin:0 3px 0 0;padding:0;border:0;font-style:normal}
+html:root body main #calview .ev.mk i{display:inline-block;margin:0;padding:1px 4px;line-height:1.35}
+html:root body main #calview .t{font-size:14px!important}
+html:root body main #calview .calgrid .ev.mk+.ev.mk{margin-top:0;padding-top:0;border-top:0}
+html:root body main #calview .ev.mk.pub i{border-color:currentColor!important}
