@@ -35,7 +35,7 @@
 
 <p class="cautionline">期限は目安です｜<a href="usage.html#must">ご利用前の注意！</a></p>
 <div class="card"><div class="chead"><strong>月ごとの締め切り数</strong><div class="seg" id="seg" role="group" aria-label="数える期限"><button type="button" data-m="pub">公的</button><button type="button" data-m="own">社内</button><button type="button" data-m="both" class="on">両方</button></div></div><div class="graphrow"><div class="seg" id="yearSeg" role="group" aria-label="グラフの年"><button type="button" data-y="2027" onclick="setBarYear(2027)">2027年</button><button type="button" data-y="2028" onclick="setBarYear(2028)"><span>2028年<span class="wide">（1〜3月）</span></span></button></div><label class="scale"><span class="wide">グラフの</span>上限 <select id="barMax"><option value="10">10件</option><option value="30">30件</option><option value="50">50件</option><option value="100">100件</option></select></label></div><p class="yearnote" id="yearNote" style="visibility:hidden">2028年の祝日は未反映です。</p><div class="yearbar" id="yearbar"></div><div class="yearlabels" id="yearlabels"></div><small class="chartnote">棒を押すと、その月の期限が見られます。<br><span style="display:inline-block">毎月の締め切りは数えていません。</span></small></div>
-<div class="yearhead"><h2 id="yearTitle">期限の一覧</h2><label class="datecheck"><input type="checkbox" id="dateMode" onchange="setDateMode(this.checked?'real':'rule')"> 期日が土日祝の場合は次の平日を表示</label></div>
+<div class="yearhead"><h2 id="yearTitle">期限の一覧</h2><label class="datecheck"><input type="checkbox" id="dateMode" onchange="setDateMode(this.checked?'real':'rule')"> 期限が土日祝の場合は次の平日を表示</label></div>
 <div class="card" id="profile">
 <div id="nextDue"></div>
 <div id="summary"></div>
@@ -47,7 +47,7 @@
 </div>
 <p class="pfnote">役員に給与がある会社は、0人でも社会保険料や年末調整などが必要なため、出しています。</p>
 </details>
-<div id="dateGuide"><span class="cap">日付の見方</span><ul><li id="dateNote"></li><li>ExcelとPDFは「毎月末」などの決まりの言葉のまま</li><li>「要確認」は、条件で変わる項目</li></ul></div>
+<div id="dateGuide"><span class="cap">日付の見方</span><ul><li id="dateNote"></li><li>ExcelとPDFは「毎月末」などの決まりの言葉のまま</li><li>「要確認」は条件で変わる項目（箱は決まりの日）</li></ul></div>
 </div>
 <div id="filters">
 <button data-f="all" class="on">全部</button><button data-f="keiri">経理</button><button data-f="roumu">労務</button><button data-f="soumu">総務</button>
@@ -158,7 +158,7 @@ async function copyFeedback(){
 
 <footer>
 <p><b>運営：Just a nap</b></p>
-<p><b>お問い合わせ</b><br>挙動の不具合や期日の間違いは、<a href="https://docs.google.com/forms/d/e/1FAIpQLSfBsAeWfMjiyvzP8kEVgmAlJsbdIVv8Mx8SsUsXqBnRaHyzUQ/viewform" target="_blank" rel="noopener noreferrer">お問い合わせフォーム</a>からお知らせください。<br>個別の税務・労務のご相談にはお答えできません。</p>
+<p><b>お問い合わせ</b><br>挙動の不具合や期限の間違いは、<a href="https://docs.google.com/forms/d/e/1FAIpQLSfBsAeWfMjiyvzP8kEVgmAlJsbdIVv8Mx8SsUsXqBnRaHyzUQ/viewform" target="_blank" rel="noopener noreferrer">お問い合わせフォーム</a>からお知らせください。<br>個別の税務・労務のご相談にはお答えできません。</p>
 <p>更新の内容は<a href="news.html">お知らせ</a>に載せます。<br>最新情報は X（<a href="https://x.com/justanap_wt" target="_blank" rel="noopener noreferrer">@justanap_wt</a>）でお知らせします。</p>
 <p>バックオフィス期限カレンダー（経理・労務・総務の期限一覧）／最終更新：2027-01-01</p>
 <p>このページは一般的な情報提供を目的としたもので、税務・労務の個別判断を提供するものではありません。制度・期限は改正されることがあります。最新の内容は国税庁・厚生労働省・自治体等の公式情報で確認してください。</p>
@@ -271,7 +271,7 @@ function dateOf(y,m,day){const last=new Date(y,m+1,0);return day==='end'?last:ne
 function fiscalDueMonth(d){return ((((profile.fiscalMonth-1+d.monthsAfterFiscalEnd)%12)+12)%12)+1}
 // 次に来る期限（原則の日付）。日付を決められない項目は null。CRM の next_due と同じ決め方
 function hasDate(i){return isDated(i)||(i.bucket==='check'&&!!i.due)} // 画面のカレンダーに日付が出る項目
-// forExport は .ics の出力だけで使う（要確認の項目は、目安や次の期日は出さないが、予定には入れる）
+// forExport は .ics の出力だけで使う（要確認の項目は、目安や次の期限は出さないが、予定には入れる）
 function nextDue(i,from,forExport){
  const d=i.due;if(!d||(i.bucket&&!(forExport?hasDate(i):isDated(i))))return null;const t=from||today0();
  const yearly=(m,day)=>{let x=dateOf(t.getFullYear(),m-1,day);if(x<t)x=dateOf(t.getFullYear()+1,m-1,day);return x};
@@ -322,15 +322,15 @@ function dueText2(o,next=''){return (+o.date!==+o.raw?`${mdText(o.raw)}が${clos
 function daysUntil(x){return Math.round((x-today0())/86400000)}
 function fmtDate(x){return `${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()}`}
 function leftText(n){return n===0?'今日':`あと${n}日`}
-// 一覧の左の箱には次の期日を出し、右の1行には決まりの日と、ずらした時の理由だけを書く
+// 一覧の左の箱には次の期限を出し、右の1行には決まりの日と、ずらした時の理由だけを書く
 function shortMd(x){return `${x.getMonth()+1}/${x.getDate()}`}
 function dueHtml(i){
  if(!i.bucket||!isDated(i))return '';
  const d=i.due,o=dueDates(i),x=o&&o.date;
  const note=i.dueNote?`<div class="due-note">${esc(i.dueNote)}</div>`:'';
- const moved=!!o&&+o.date!==+o.raw,why='期日が休日のため',paren=t=>t?`（${t}）`:'';
+ const moved=!!o&&+o.date!==+o.raw,why='期限が休日のため',paren=t=>t?`（${t}）`:'';
  let label='';
- if(d&&d.type==='monthly')label=x?`毎月${d.day==='end'?'末':d.day+'日'}`+paren(moved?why:''):'';
+ if(d&&d.type==='monthly')label=moved?`次回は${shortMd(x)}（${why}）`:''; // 決まりの日は左の箱に出る
  else if(d&&d.type==='period')label=`${d.from.month}月${d.from.day?d.from.day+'日':''}〜${d.to.month}月${d.to.day?d.to.day+'日':''}`+paren(x&&moved?`${why}、本来${shortMd(o.raw)}`:'');
  else if(x)label=moved?`${why}（本来${shortMd(o.raw)}）`:'';
  if(x&&i.dateLabel==='確認日')label=`確認日：${mdText(x)}`+paren(moved?label:'');
@@ -367,7 +367,7 @@ function renderSummary(){
  const why=[...new Set(same.filter(o=>+o.o.date!==+o.o.raw).map(o=>`${mdText(o.o.raw)}が${closedReason(o.o.raw)}のため`))];
  const reason=(why.length?`${why.join('、')}、この日になります`:'')+(same.some(o=>o.o.noHoliday)?'（祝日未反映）':'');
  const n=daysUntil(first);
- el.innerHTML=`<span class="nl"><span class="cap">次の期日</span><b>${mdText(first)}（${'日月火水木金土'[first.getDay()]}）</b><span class="after">${n===0?'今日':n+'日後'}</span></span><span class="nt">${same.map(o=>esc(o.i.title)).join('、')}</span>${reason?`<span class="nw">${reason}</span>`:''}`;
+ el.innerHTML=`<span class="nl"><span class="cap">次の期限</span><b>${mdText(first)}（${'日月火水木金土'[first.getDay()]}）</b><span class="after">${n===0?'今日':n+'日後'}</span></span><span class="nt">${same.map(o=>esc(o.i.title)).join('、')}</span>${reason?`<span class="nw">${reason}</span>`:''}`;
 }
 function setupProfile(){
  const f=document.getElementById('pfFiscal'),e=document.getElementById('pfEmployees'),p=document.getElementById('pfSpecial');
@@ -515,9 +515,11 @@ function monthlyOwnDay(i){
 }
 // 「毎月」の並び順。月末は31、日付が無いものは最後
 function monthlyOrder(i){const l=isDay(dayLabelOf(i))?dayLabelOf(i):monthlyOwnDay(i);return l==='月末'?31:parseInt(l)||99}
-// 要確認の項目は次の期日を出さないので、決まりの日（31日など）のまま
+// 要確認の項目は次の期限を出さないので、決まりの日（31日など）のまま
 function dayChip(i,l){
  const o=i.bucket&&isDated(i)?dueDates(i):null;
+ // 毎月の項目は決まりの日（10日・月末）のまま。ずれる月は右の行に次回の日を出す
+ if(o&&i.due&&i.due.type==='monthly')return `<span class="daychip${daysUntil(o.date)<=7?' soon':''}">${esc(l)}</span>`;
  return o?`<span class="daychip next${daysUntil(o.date)<=7?' soon':''}">${shortMd(o.date)}</span>`:`<span class="daychip">${esc(l)}</span>`;
 }
 function boxHtml(i){

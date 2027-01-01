@@ -257,14 +257,14 @@ const { chromium } = require('playwright');
   const byMode = await page.evaluate(() => ['rule', 'real'].map(m => { setDateMode(m); const o = dueDates(defaults.find(i => i.id === 'd3'));
     return [fmtDate(o.date), pubEventsIn(2026, 12).filter(e => e.i.id === 'd3').map(e => e.day), shiftedEvents(defaults.find(i => i.id === 'd3')).length > 0]; }));
   assert.deepEqual(byMode, [['2026/12/31', [31], false], ['2027/1/4', [], true]]);
-  // 上の「次の期日」は、日付・曜日・何日後の順。ずれたときだけ理由の行が出る
+  // 上の「次の期限」は、日付・曜日・何日後の順。ずれたときだけ理由の行が出る
   await page.evaluate(() => { profile.fiscalMonth = 3; renderSummary(); });
-  assert.match(await page.textContent('#nextDue'), /次の期日1月4日（月）4日後社会保険料.*12月31日が年末年始のため、この日になります/);
-  // 一覧の箱は次の期日、右の1行は決まりの日と理由。「・」は使わない
+  assert.match(await page.textContent('#nextDue'), /次の期限1月4日（月）4日後社会保険料.*12月31日が年末年始のため、この日になります/);
+  // 毎月の箱は決まりの日、右の1行はずれた時の次回の日と理由。「・」は使わない
   const row = await page.evaluate(() => { const i = defaults.find(i => i.id === 'd1'); return dueHtml(i) + boxHtml(i); });
-  assert.ok(row.includes('>毎月10日（期日が休日のため）<') && row.includes('>1/12<'), row);
+  assert.ok(row.includes('>次回は1/12（期限が休日のため）<') && row.includes('>10日<'), row);
   await page.uncheck('#dateMode');
-  assert.match(await page.textContent('#nextDue'), /次の期日12月31日（木）今日社会保険料/);
+  assert.match(await page.textContent('#nextDue'), /次の期限12月31日（木）今日社会保険料/);
   await page.reload();
   assert.equal(await page.isChecked('#dateMode'), false); // 外した状態を覚えている
   await page.check('#dateMode');

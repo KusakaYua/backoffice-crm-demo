@@ -665,8 +665,8 @@ html:root body main #cal .head .badges{display:block!important;margin:4px 0 0!im
 html:root body main #cal .head .badges .tag{margin-left:0!important}
 /* スマホ幅：業種の見出しを、日付の箱と同じ横幅にする */
 @media(max-width:640px){
-html:root body main #cal .head .box>.tag{align-self:stretch!important;width:100%!important;box-sizing:border-box!important;text-align:center!important;margin-left:0!important;margin-right:0!important;left:0!important;border-radius:4px 4px 0 0!important}
-html:root body main #cal .head .box>.daychip:not(.empty){border-top-left-radius:0!important;border-top-right-radius:0!important;margin-left:0!important}
+html:root:not([data-skin="original"]) body main #cal .head .box>.tag{align-self:stretch!important;width:100%!important;box-sizing:border-box!important;text-align:center!important;margin-left:0!important;margin-right:0!important;left:0!important;border-radius:4px 4px 0 0!important}
+html:root:not([data-skin="original"]) body main #cal .head .box>.daychip:not(.empty){border-top-left-radius:0!important;border-top-right-radius:0!important;margin-left:0!important}
 }
 /* 一覧の左の箱は次の期日。残り7日以内は赤 */
 html:root body main #cal .head .daychip.soon{color:#9e2f28!important}
