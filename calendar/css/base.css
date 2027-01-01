@@ -663,3 +663,14 @@ html:root body.printing{--fs-body:14px;--fs-ui:14px;--fs-small:12px;--fs-row:18p
 /* 要確認の印は、いつも題名の下の行にそろえる */
 html:root body main #cal .head .badges{display:block!important;margin:4px 0 0!important}
 html:root body main #cal .head .badges .tag{margin-left:0!important}
+/* スマホ幅：業種の見出しを、日付の箱と同じ横幅にする */
+@media(max-width:640px){
+html:root body main #cal .head .box>.tag{align-self:stretch!important;width:100%!important;box-sizing:border-box!important;text-align:center!important;margin-left:0!important;margin-right:0!important;left:0!important;border-radius:4px 4px 0 0!important}
+html:root body main #cal .head .box>.daychip:not(.empty){border-top-left-radius:0!important;border-top-right-radius:0!important;margin-left:0!important}
+}
+/* 一覧の左の箱は次の期日。残り7日以内は赤 */
+html:root body main #cal .head .daychip.soon{color:#9e2f28!important}
+html:root body main #cal .head .est{margin-top:4px}
+html:root body main #cal .head .due-note{margin-top:10px!important;padding-top:10px!important;border-top:1px solid #9aa1ab!important}
+/* PC幅の項目名は20px */
+@media(min-width:641px){:root:is([data-skin],:not([data-skin])) body main #cal .head>.grow{font-size:20px!important}}
