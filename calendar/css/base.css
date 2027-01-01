@@ -566,3 +566,9 @@ html:root body main #yearSeg button span{color:inherit!important;font:inherit!im
 .ev.both i.o{background:var(--own-bg);color:var(--own-ink);border-color:var(--own-line2)}
 .ev.both i+i{margin-left:2px}
 @media(max-width:640px){.ev.both i+i{margin:1px 0 0}}
+/* 同じ内容は詰めて、変わる所は空ける（日付の見方・カレンダーのマス・項目の目安と補足） */
+html:root body main #profile #dateGuide ul{line-height:1.5}
+html:root body main #profile #dateGuide li+li{margin-top:.5em}
+html:root body main #calview .calgrid .ev{line-height:1.35}
+html:root body main #calview .calgrid .ev+.ev{margin-top:8px;padding-top:8px;border-top:1px solid #9ca3af}
+html:root body main #cal .est{line-height:1.45!important;margin-bottom:.5em}
