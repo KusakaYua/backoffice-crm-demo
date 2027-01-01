@@ -11,7 +11,7 @@
   "employeeBands": [
     {
       "code": "0",
-      "label": "0人",
+      "label": "0人（役員のみ）",
       "min": 0,
       "max": 0
     },
@@ -87,9 +87,7 @@
         "day": 10
       },
       "dueNote": "給与を受ける人が常時10人未満の事業所は、市町村の承認を受けていれば、年2回（12月10日と6月10日）の納付にできます",
-      "conditions": {
-        "employeesMin": 1
-      },
+      "conditions": {},
       "needsCheck": false,
       "field": "税務"
     },
@@ -109,9 +107,7 @@
         "type": "monthly",
         "day": "end"
       },
-      "conditions": {
-        "employeesMin": 1
-      },
+      "conditions": {},
       "needsCheck": false,
       "field": "社会保険"
     },
@@ -133,9 +129,7 @@
         "type": "monthly",
         "day": null
       },
-      "conditions": {
-        "employeesMin": 1
-      },
+      "conditions": {},
       "needsCheck": false,
       "field": "労務"
     },
@@ -377,9 +371,7 @@
         "month": 7,
         "day": 10
       },
-      "conditions": {
-        "employeesMin": 1
-      },
+      "conditions": {},
       "needsCheck": false,
       "note": "元の d14「算定基礎届／源泉 納期特例分（1〜6月分）」から分割",
       "field": "社会保険"
@@ -591,9 +583,7 @@
           "month": 1
         }
       },
-      "conditions": {
-        "employeesMin": 1
-      },
+      "conditions": {},
       "needsCheck": false,
       "field": "労務"
     },
@@ -722,9 +712,7 @@
         "type": "month",
         "month": 5
       },
-      "conditions": {
-        "employeesMin": 1
-      },
+      "conditions": {},
       "needsCheck": false,
       "field": "税務"
     },
@@ -746,9 +734,7 @@
         "month": 3
       },
       "dueNote": "健康保険組合に加入している場合は、組合に確認してください",
-      "conditions": {
-        "employeesMin": 1
-      },
+      "conditions": {},
       "needsCheck": false,
       "field": "社会保険"
     },
@@ -793,9 +779,7 @@
         "type": "month",
         "month": 9
       },
-      "conditions": {
-        "employeesMin": 1
-      },
+      "conditions": {},
       "needsCheck": false,
       "field": "社会保険"
     },

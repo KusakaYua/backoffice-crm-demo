@@ -55,7 +55,9 @@ assert.deepEqual(items.filter(i => i.title.includes('源泉')).map(i => i.id).so
 // 区分ごとに、境目の項目が順に加わる
 const ids = (band, s = false) => items.filter(i => visible(i, { band, withholdingSpecial: s })).map(i => i.id);
 const [b0, b1, b10, b50, b101] = bands;
-assert.ok(!ids(b0).includes('d2') && ids(b1).includes('d2'));
+// 役員の給与に要る項目は0人でも出る。従業員がいる場合だけの項目は出ない
+assert.ok(['d2', 'd3', 'd4', 'd14a', 'd22', 'd28', 'd29', 'd31'].every(id => ids(b0).includes(id)));
+assert.ok(!ids(b0).includes('d13') && ids(b1).includes('d13'));
 assert.ok(!ids(b1).includes('d48') && ids(b10).includes('d48'));
 assert.ok(!ids(b10).includes('d18') && ids(b50).includes('d18'));
 assert.ok(!ids(b50).includes('d51') && ids(b101).includes('d51'));

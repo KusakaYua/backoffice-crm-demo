@@ -551,3 +551,5 @@ html:root body main .devnote .ph{display:inline-block}
 /* 画面の下の欄：同じ話の中は行を詰め、話が変わる所を半行分あける */
 html:root body main footer p{line-height:1.45!important;margin:0 0 11px!important;font-size:15px!important}
 html:root body main footer p:last-child{margin-bottom:0!important}
+html:root body main #profile .pfnote{margin:8px 0 0!important}
+@media(max-width:640px){html:root body main #profile #pfBox .grid select{padding-left:6px!important;padding-right:0!important}}

@@ -19,6 +19,7 @@ const CHECK_DUE = {
   d45: { type: 'fixed', month: 7, day: 15 },
 };
 
+// 人数は役員を除く従業員の数。役員の給与にも要る項目は ANY にする（根拠は docs/official-check.md）
 // 条件: employees は「この人数ならこの項目を出す」の下限（min）か超過（over）。
 const ANY = {};
 const EMP = { employeesMin: 1 };
@@ -38,19 +39,19 @@ const plan = {
   d23: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
   d24: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 1, day: 31 }, cond: ANY },
   // A. 従業員がいる場合・毎月
-  d2: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 10 }, cond: EMP,
+  d2: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 10 }, cond: ANY,
         dueNote: '給与を受ける人が常時10人未満の事業所は、市町村の承認を受けていれば、年2回（12月10日と6月10日）の納付にできます' },
-  d3: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 'end' }, cond: EMP, title: '社会保険料の納付' },
-  d4: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: EMP },
+  d3: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: 'end' }, cond: ANY, title: '社会保険料の納付' },
+  d4: { bucket: 'annual', memoClass: 'A', due: { type: 'monthly', day: null }, cond: ANY },
   // A. 従業員がいる場合・固定/時期固定
-  d22: { bucket: 'annual', memoClass: 'A', due: { type: 'period', from: { month: 12 }, to: { month: 1 } }, cond: EMP },
+  d22: { bucket: 'annual', memoClass: 'A', due: { type: 'period', from: { month: 12 }, to: { month: 1 } }, cond: ANY },
   // 画面の p.html に合わせ、締め切りの 7/10 で並べる（2026-12-24）
   d13: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 7, day: 10 }, cond: EMP, when: '6月1日〜7月10日' },
-  d28: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 5 }, cond: EMP },
-  d29: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 3 }, cond: EMP,
+  d28: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 5 }, cond: ANY },
+  d29: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 3 }, cond: ANY,
          dueNote: '健康保険組合に加入している場合は、組合に確認してください' },
   d30: { bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 4, day: 1 }, cond: EMP },
-  d31: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 9 }, cond: EMP },
+  d31: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 9 }, cond: ANY },
   d32: { bucket: 'annual', memoClass: 'A', due: { type: 'month', month: 10 }, cond: EMP },
   // B. 決算月で計算（決算月からの月数。day:'end' は月末）。7項目とも日付を出す（2026-12-18 Issue #1）
   // dateLabel が '確認日' の項目は、法定の期限そのものではなく、確認するための日を出す。dueNote はその注記
@@ -124,7 +125,7 @@ for (const s of src) {
     // 7/10 の合体項目を2つに分ける
     items.push(pick(s, {
       id: 'd14a', title: '算定基礎届', subtasks: ['4〜6月の報酬を確認', '算定基礎届を提出'],
-      bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 7, day: 10 }, conditions: EMP, needsCheck: false,
+      bucket: 'annual', memoClass: 'A', due: { type: 'fixed', month: 7, day: 10 }, conditions: ANY, needsCheck: false,
       note: '元の d14「算定基礎届／源泉 納期特例分（1〜6月分）」から分割',
     }));
     items.push(pick(s, {
@@ -145,7 +146,7 @@ for (const s of src) {
 // 従業員数の入力は5区分から選ぶ（カレンダーとCRMで同じ区分を使う）。
 // 境目は 1人・10人・50人・100人超 の4つだけなので、区分はこの5つで足りる。
 const employeeBands = [
-  { code: '0', label: '0人', min: 0, max: 0 },
+  { code: '0', label: '0人（役員のみ）', min: 0, max: 0 },
   { code: '1-9', label: '1〜9人', min: 1, max: 9 },
   { code: '10-49', label: '10〜49人', min: 10, max: 49 },
   { code: '50-100', label: '50〜100人', min: 50, max: 100 },
