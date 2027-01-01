@@ -584,3 +584,31 @@ html:root body main #calview .daylist .t{font-weight:500!important}
 /* 「毎月の作業」「翌月の最初」の中も、上の一覧と太さ・字の始まる位置・行間をそろえる */
 html:root body main #calview .daylist .t,html:root body main #calview .dayfold .t{font-weight:500!important;line-height:1.6}
 html:root body main #calview .dayfold ul{padding:0 2px 10px 112px;line-height:1.6}
+
+/* ── 文字をそろえる：書体は1つ、大きさは 18（見出し）・14（本文）・12（小さい字）、太さは 700 まで。ページの題の大きさは変えない ── */
+:root{--fs-head:18px;--fs-row:18px;--fs-body:14px}
+@media(max-width:640px){:root{--fs-head:18px;--fs-row:14px}}
+html:root body:not(.printing),html:root body:not(.printing) *{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif!important}
+html:root body main h1,html:root body main .titlerow h1,html:root body main .group-head>span:not(.gchev):not(.gsmall){font-weight:700!important}
+html:root body main h2,html:root body main .howtoBox>strong,html:root body main .chead>strong,html:root body main .must>strong,html:root body main .group-head,html:root body main .group-head>span:not(.gchev):not(.gsmall),
+html:root body main #nextDue .nl b,html:root body main #summary b,html:root body main #detailPanel h2{font-size:18px!important}
+html:root body main .intro .sub,html:root body main .intro .sub span,html:root body main .intro .lead,html:root body main .intro .lead span,
+html:root body main .howtoBox .step b,html:root body main .howtoBox .step p,html:root body main .howtoBox .step p span,
+html:root body main .yearnote,html:root body main .chartnote,html:root body main .chartnote span,html:root body main input,html:root body main select,
+html:root body main #nextDue .nt,html:root body main #nextDue .nw,html:root body main #nextDue .cap,html:root body main #nextDue .after,
+html:root body main #profile #summary,html:root body main #profile #summary .cap,html:root body main #profile #pfLine .chip,html:root body main #profile .pfnote,
+html:root body main #profile #dateGuide .cap,html:root body main #profile #dateGuide ul,html:root body main #profile #dateGuide li,
+html:root body main #calview .calhead strong,html:root body main #calview .calhead strong span,html:root body main #calview .holrow,
+html:root body main .head .grow,html:root body main .box>.daychip:not(.empty),
+html:root body main .outsec>b,html:root body main .outlist>button,html:root body main .outlist>label,html:root body main .card>p,html:root body main .card>p>a,html:root body main li>strong,html:root body main details>p,
+html:root body main p>b,html:root body footer p,html:root body footer p a,html:root body main .editfoot button,html:root body main .editdel button{font-size:14px!important}
+html:root body main .howtoBox a.step p,html:root body main .howtoBox a.step p span,html:root body main .card>small.chartnote,html:root body main .card>small.chartnote span,
+html:root body main #nextDue .nl span.after,html:root body main #nextDue>span.nw,html:root body main .outbox .outlist label.filebtn,html:root body footer.site-foot p,html:root body footer.site-foot p a,html:root body footer p,html:root body footer p a{font-size:14px!important}
+html:root body main #nextDue .nl b,html:root body main #profile #summary b{font-size:18px!important}
+/* 入力欄は、スマホでは16pxにする（14pxだと iPhone で押したときに画面が拡大するため） */
+@media(max-width:640px){html:root body main input,html:root body main select,html:root body main textarea{font-size:16px!important}}
+html:root body main #profile #nextDue .nl b,html:root body main #profile #summary b{font-size:18px!important}
+html:root body main #profile #nextDue .nw,html:root body main #profile #nextDue .nl span.after,html:root body main footer p,html:root body main footer p a{font-size:14px!important}
+html:root body main .howtoBox .steprow a.step p,html:root body main .howtoBox .steprow a.step p span,html:root body main .card>small.chartnote.chartnote,html:root body main .card>small.chartnote.chartnote span{font-size:14px!important}
+html:root body main a.step.step p,html:root body main a.step.step p span,html:root body main a.step.step p span span{font-size:14px!important}
+:root:is([data-skin],:not([data-skin])) body main .howtoBox a.step p{font-size:14px!important}
