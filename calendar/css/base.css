@@ -651,3 +651,12 @@ html:root body.printing{--fs-body:14px;--fs-ui:14px;--fs-small:12px;--fs-row:18p
 :root:is([data-skin],:not([data-skin])) body main #cal .head .grow{line-height:1.3!important}
 :root:is([data-skin],:not([data-skin])) body main #cal .head .est,:root:is([data-skin],:not([data-skin])) body main #cal .child{line-height:1.35!important}
 }
+/* スマホ幅：グラフより上の区切りの余白 */
+@media(max-width:640px){
+:root:is([data-skin],:not([data-skin])) body main .pagenav.pagenav{margin:16px 0 24px!important}
+:root:is([data-skin],:not([data-skin])) body main .intro.intro dl.facts{margin:0 0 28px!important}
+:root:is([data-skin],:not([data-skin])) body main .intro.intro dl.facts :is(dt,dd){padding-top:14px!important;padding-bottom:14px!important}
+:root:is([data-skin],:not([data-skin])) body main .devnote.devnote.devnote{margin:0 0 24px!important;padding:20px 16px!important}
+:root:is([data-skin],:not([data-skin])) body main .cautionline.cautionline{margin:0 0 4px!important}
+}
+@media(max-width:640px){:root:is([data-skin],:not([data-skin])) body main .cautionline.cautionline + .card{margin-top:4px!important}}
