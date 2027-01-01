@@ -554,3 +554,5 @@ html:root body main footer p:last-child{margin-bottom:0!important}
 html:root body main #profile .pfnote{margin:8px 0 0!important}
 @media(max-width:640px){html:root body main #profile #pfBox .grid select{padding-left:6px!important;padding-right:0!important}}
 @media(max-width:640px){html:root body main #profile #pfBox .grid label:has(#pfSpecial){grid-column:1/-1!important}}
+html:root body main #yearSeg{margin-top:10px}
+html:root body main .yearnote{margin:8px 0 0!important}
