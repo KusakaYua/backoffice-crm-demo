@@ -580,3 +580,4 @@ html:root body main #calview .ev.mk i{display:inline-block;margin:0;padding:1px 
 html:root body main #calview .t{font-size:14px!important}
 html:root body main #calview .calgrid .ev.mk+.ev.mk{margin-top:0;padding-top:0;border-top:0}
 html:root body main #calview .ev.mk.pub i{border-color:currentColor!important}
+html:root body main #calview .daylist .t{font-weight:500!important}
