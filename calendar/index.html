@@ -279,8 +279,9 @@ function dateOf(y,m,day){const last=new Date(y,m+1,0);return day==='end'?last:ne
 function fiscalDueMonth(d){return ((((profile.fiscalMonth-1+d.monthsAfterFiscalEnd)%12)+12)%12)+1}
 // 次に来る期限（原則の日付）。日付を決められない項目は null。CRM の next_due と同じ決め方
 function hasDate(i){return isDated(i)||(i.bucket==='check'&&!!i.due)} // 画面のカレンダーに日付が出る項目
-function nextDue(i,from){
- const d=i.due;if(!d||(i.bucket&&!hasDate(i)))return null;const t=from||today0();
+// forExport は .ics の出力だけで使う（要確認の項目は、目安や次の期日は出さないが、予定には入れる）
+function nextDue(i,from,forExport){
+ const d=i.due;if(!d||(i.bucket&&!(forExport?hasDate(i):isDated(i))))return null;const t=from||today0();
  const yearly=(m,day)=>{let x=dateOf(t.getFullYear(),m-1,day);if(x<t)x=dateOf(t.getFullYear()+1,m-1,day);return x};
  if(d.type==='monthly'){if(d.day==null)return null;let x=dateOf(t.getFullYear(),t.getMonth(),d.day);if(x<t)x=dateOf(t.getFullYear(),t.getMonth()+1,d.day);return x}
  if(d.type==='fixed')return yearly(d.month,d.day);
@@ -312,7 +313,6 @@ function isClosed(x,rule){
 }
 // {raw:原則の日付, date:ずらした日付, noHoliday:祝日一覧の範囲外でずらしていない}
 function dueDates(i){
- if(i.bucket&&!isDated(i))return null; // 要確認の項目は、目安も次の期日も出さない
  const rule=shiftRule(i);
  const t=today0();
  if(!rule){const x=nextDue(i);return x&&{raw:x,date:x}}
@@ -741,7 +741,7 @@ function monthlyRule(day){
 function icsDateFor(i){
  if(/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return{date:i.date,rrule:i.repeat==='monthly'?monthlyRule(Number(i.date.slice(8))):i.repeat==='yearly'?'RRULE:FREQ=YEARLY':''};
  if(i.bucket){
-  const x=nextDue(i);if(!x)return null;
+  const x=nextDue(i,null,true);if(!x)return null;
   const ymd=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
   if(i.due.type==='monthly')return{date:ymd,rrule:monthlyRule(i.due.day)};
   return{date:ymd,rrule:'RRULE:FREQ=YEARLY'};
@@ -784,12 +784,12 @@ function shiftedEvents(i){
  if(!rule||!i.bucket||/^\d{4}-\d{2}-\d{2}$/.test(i.date||''))return [];
  const t=today0(),last=HOLIDAY_YEARS[HOLIDAY_YEARS.length-1],out=[];
  const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
- let x=nextDue(i,new Date(t.getFullYear(),t.getMonth(),t.getDate()-10));
+ let x=nextDue(i,new Date(t.getFullYear(),t.getMonth(),t.getDate()-10),true);
  const end=new Date(CAL_LAST.y,CAL_LAST.m,0);
  while(x&&x<=end){
   let y=x;while(x.getFullYear()<=last&&isClosed(y,rule))y=new Date(y.getFullYear(),y.getMonth(),y.getDate()+1);
   if(y>=t)out.push({date:iso(y),rrule:'',why:x.getFullYear()>last?'（土日祝のずらし未反映）':+y===+x?'':`（${mdText(x)}が${closedReason(x)}のため後ろ倒し${y.getFullYear()>last?'、祝日未反映':''}）`});
-  x=nextDue(i,new Date(x.getFullYear(),x.getMonth(),x.getDate()+1));
+  x=nextDue(i,new Date(x.getFullYear(),x.getMonth(),x.getDate()+1),true);
  }
  return out;
 }
