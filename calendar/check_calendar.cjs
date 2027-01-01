@@ -81,7 +81,9 @@ const { chromium } = require('playwright');
 
   // 境目の項目が区分で加わる
   const has = async (band, id) => { await set(3, band, false); return (await state()).ids.includes(id); };
-  assert.ok(!(await has('0', 'd2')) && (await has('1-9', 'd2')));
+  // 役員の給与に要る項目は0人でも出る。従業員がいる場合だけの項目は出ない
+  assert.ok((await has('0', 'd2')) && (await has('0', 'd3')) && (await has('0', 'd22')));
+  assert.ok(!(await has('0', 'd13')) && (await has('1-9', 'd13')));
   assert.ok(!(await has('1-9', 'd48')) && (await has('10-49', 'd48')));
   assert.ok(!(await has('10-49', 'd18')) && (await has('50-100', 'd18')));
   assert.ok(!(await has('50-100', 'd51')) && (await has('101+', 'd51')));
