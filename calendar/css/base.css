@@ -553,3 +553,4 @@ html:root body main footer p{line-height:1.45!important;margin:0 0 11px!importan
 html:root body main footer p:last-child{margin-bottom:0!important}
 html:root body main #profile .pfnote{margin:8px 0 0!important}
 @media(max-width:640px){html:root body main #profile #pfBox .grid select{padding-left:6px!important;padding-right:0!important}}
+@media(max-width:640px){html:root body main #profile #pfBox .grid label:has(#pfSpecial){grid-column:1/-1!important}}
