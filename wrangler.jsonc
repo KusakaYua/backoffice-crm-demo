@@ -1,0 +1,7 @@
+// Cloudflare の GitHub 連携（Workers Builds）用。ビルドコマンドは bash calendar/build_pages.sh
+// name は Cloudflare 側の Worker の名前と同じにする（違うとビルドが失敗する）
+{
+  "name": "long-resonance-dcb7",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist/pages" }
+}
