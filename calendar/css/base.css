@@ -47,7 +47,7 @@ h1{overflow-wrap:anywhere;word-break:keep-all}
 h2{line-height:1.4;margin:44px 0 12px;padding-left:12px;scroll-margin-top:16px}
 .lead{max-width:42em}
 p{margin:.6em 0}
-small{line-height:1.55}
+small{line-height:1.4}
 .card{background:var(--card);border:1px solid var(--line);padding:20px;margin:14px 0}
 button{font:inherit;border:1px solid #c5cbd2;color:var(--ink);padding:8px 14px;margin:3px;cursor:pointer;min-height:40px;transition:background .15s,border-color .15s}
 button:hover{border-color:var(--accent)}
@@ -110,7 +110,7 @@ button{padding:8px 12px;min-height:40px}
 }
 /* G: 移行メモの注意に沿った版 */
 :root{--card:#f7f8f9;--ink:#14181f;--muted:#14181f;--line:#a9b1bb;--alert:#9e2f28}
-body{line-height:1.55}
+body{line-height:1.4}
 h2{border-left:6px solid var(--accent)}
 .card,.row,.group-head,.step,button,.cta,input,select,textarea,.pill,.tag,.daychip,.calgrid div,.consult a.cta,.ad{border-radius:2px}
 .card{box-shadow:none}
@@ -140,9 +140,9 @@ main>.card:first-of-type{background:none;border:0;padding:0}
 .keiri{background:var(--c-keiri)}
 .roumu{background:var(--c-roumu)}
 .soumu{background:var(--c-soumu)}
-.head{line-height:1.6}
+.head{line-height:1.4}
 .grow{position:relative}
-.grow>.tag{display:table;font-size:14px;line-height:1.6;padding:0 12px;margin:0 0 4px;border-radius:4px}
+.grow>.tag{display:table;font-size:14px;line-height:1.4;padding:0 12px;margin:0 0 4px;border-radius:4px}
 .grow>.daychip,.grow>.daychip.empty{position:absolute;left:0;top:0;width:108px;min-height:80px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:4px;font-size:24px;line-height:1.25;font-weight:700;border-radius:6px}
 .grow>.daychip{background:#1b1340;border:0;color:#fff}
 .grow>.daychip.empty{background:#ecebf3;color:#14181f}
@@ -182,7 +182,7 @@ main>.card:first-of-type{background:none;border:0;padding:0}
 /* N: スマホ幅を詰める */
 .grow{word-break:auto-phrase;line-break:strict}
 @media(max-width:640px){
-.head{line-height:1.45;padding:8px 6px 8px 8px;gap:2px}
+.head{line-height:1.4;padding:8px 6px 8px 8px;gap:2px}
 .row{margin:6px 0;border-left-width:9px}
 .grow{padding-left:68px;min-height:56px}
 .grow>.box{width:58px}
@@ -190,11 +190,11 @@ main>.card:first-of-type{background:none;border:0;padding:0}
 .box>.daychip{height:40px}
 .paren{display:block;font-size:14px;line-height:1.4}
 .cond{line-height:1.4}
-.grow>div.own small{font-size:12px;line-height:1.5;padding:0 7px}
+.grow>div.own small{font-size:12px;line-height:1.4;padding:0 7px}
 }
 /* O: 個人タスク */
 .other{background:#4a5260}
-.note{font-size:14px;line-height:1.5}
+.note{font-size:14px;line-height:1.4}
 .ev.task i{background:#4a5260;color:#fff;border-color:#4a5260}
 body{background:var(--bg)}
 #filters{background:var(--bg)}
@@ -213,7 +213,7 @@ main{position:relative}
 #skinMenu i{width:18px;height:18px;border-radius:3px}
 .howtoBox summary{padding:12px 0;font-size:16px}
 .notice{margin:0 0 20px}
-.notice>small{display:block;font-size:14px;line-height:1.55;border-left:4px solid var(--accent);padding:2px 0 2px 12px;color:#14181f}
+.notice>small{display:block;font-size:14px;line-height:1.4;border-left:4px solid var(--accent);padding:2px 0 2px 12px;color:#14181f}
 /* 色弱対応の3種類: 分類3色は共通 */
 #skinMenu p{margin:6px 6px 2px;font-size:12px;text-align:left}
 #skinMenu button{min-height:36px}
@@ -235,12 +235,12 @@ main{padding-top:16px}
 #backupNow{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media(max-width:400px){#backupBar{flex-wrap:wrap}#backupBar span{flex-basis:100%}}
 body.has-bar{padding-bottom:110px}
-.intro .terms+.terms{margin-top:4px;line-height:1.55}
+.intro .terms+.terms{margin-top:4px;line-height:1.4}
 .intro{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.01em}
 .intro .ph{display:inline-block}
-.intro .lead{line-height:1.55;font-weight:400;color:var(--ink2)}
+.intro .lead{line-height:1.4;font-weight:400;color:var(--ink2)}
 .intro .fine{border-top:1px solid #0002;padding-top:10px}
-.intro .fine p{margin:0;font-size:12px;line-height:1.55;color:#14181f}
+.intro .fine p{margin:0;font-size:12px;line-height:1.4;color:#14181f}
 .intro .fine p+p{margin-top:2px}
 /* 薄い文字を濃く・少し太く */
 :root{--sub-ink:#1f232b}
@@ -252,7 +252,7 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
 .must{border-radius:4px}
 .must strong{display:block;font-size:14px;margin-bottom:6px;color:var(--ink2)}
 .must ul{margin:0}
-.must li{line-height:1.55;color:var(--sub-ink)}
+.must li{line-height:1.4;color:var(--sub-ink)}
 .must .ph{display:inline-block}
 .must ul{list-style:none;padding:0}
 .must li{padding-left:1em;text-indent:-1em;margin-top:8px}
@@ -282,14 +282,14 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
 .srclist{list-style:none;padding:0;margin:10px 0}
 .srclist li{padding:10px 0;border-top:1px solid #c5c9d0}
 .srclist strong{display:block;margin-bottom:2px}
-.srclist span{display:block;line-height:1.55;color:var(--sub-ink)}
+.srclist span{display:block;line-height:1.4;color:var(--sub-ink)}
 .srclist span.nw{display:inline-block}
 /* 開いた行：1件1行に詰める */
 .children{padding:6px 12px 8px}
 .children .child{padding:5px 0}
 .children .child.due{color:var(--sub-ink)}
 .children .child.line{display:flex;flex-wrap:wrap;align-items:center;column-gap:5px;row-gap:2px}
-.children .line>b,.children .line>label{flex:1 1 0;min-width:0;margin:0;line-height:1.45}
+.children .line>b,.children .line>label{flex:1 1 0;min-width:0;margin:0;line-height:1.4}
 .children .line .dayinput{width:44px!important;height:36px;min-height:0;padding:2px!important;margin:0!important}
 .children .line button{margin:0;min-height:36px;padding:2px 12px;white-space:nowrap}
 .children .line.add>input[id^="subtask-"]:not(.dayinput){flex:1 1 0;min-width:0;width:auto!important;height:36px;min-height:0;margin:0;padding:2px 8px}
@@ -302,9 +302,9 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
 .flow{margin:0 0 10px}
 .flow .now{color:var(--primary-ink)}
 .demo-note{margin:8px 0 12px;color:#1f232b;background:#fff;border:2px solid #1f4e8c}
-.est{font-size:12px;font-weight:400;color:#14181f;margin-top:2px;line-height:1.5}
+.est{font-size:12px;font-weight:400;color:#14181f;margin-top:2px;line-height:1.4}
 .est.soon{color:#9e2f28;font-weight:700}
-.due-note{font-size:12px;font-weight:400;color:#14181f;line-height:1.5}
+.due-note{font-size:12px;font-weight:400;color:#14181f;line-height:1.4}
 .badges{margin-left:4px}
 .consult-btn{display:inline-block;font-size:12px;font-weight:700;text-decoration:none;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:3px;padding:1px 10px;margin-top:4px;white-space:nowrap}
 .consult-btn:hover{background:var(--accent);color:#fff}
@@ -313,7 +313,7 @@ p:not([class]),span:not([class]),small{color:var(--sub-ink)}
 #profile .grid{grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 @media(min-width:641px){#profile .grid{grid-template-columns:repeat(3,1fr)}}
 #profile>small{background:none;border:0;padding:0;margin:8px 0 0;font-weight:400}
-#cal .child.chk{line-height:1.6}
+#cal .child.chk{line-height:1.4}
 #summary{margin-top:12px}
 #nextDue{margin-top:4px}
 /* S: カレンダー表示の曜日の行と改行。hidden の部品は出さない */
@@ -330,13 +330,13 @@ main .card>small,main>small{background:none;border:0;border-radius:0;padding:0;m
  body.printing>*{display:none!important}
  body.printing>#printArea{display:block!important;font-family:"Noto Sans JP","Hiragino Sans",sans-serif;color:#111;print-color-adjust:exact}
  #printArea .pt{font-size:15pt;font-weight:700;margin:0}
- #printArea .pc{font-size:8.5pt;margin:2mm 0;line-height:1.5}
+ #printArea .pc{font-size:8.5pt;margin:2mm 0;line-height:1.4}
  #printArea .cols{columns:3;column-gap:4mm}
  #printArea .blk{break-inside:avoid;margin-bottom:3mm}
- #printArea .gh{font-size:10pt;font-weight:700;background:#234;color:#fff;padding:.5mm 2mm;line-height:1.6}
- #printArea .ln{display:flex;gap:1.5mm;font-size:8pt;line-height:1.45;border-bottom:.2mm solid #bbb;padding:.6mm 0}
+ #printArea .gh{font-size:10pt;font-weight:700;background:#234;color:#fff;padding:.5mm 2mm;line-height:1.4}
+ #printArea .ln{display:flex;gap:1.5mm;font-size:8pt;line-height:1.4;border-bottom:.2mm solid #bbb;padding:.6mm 0}
  #printArea .ln b{flex:none;width:9mm}
- #printArea table{width:calc(100% - .4mm);border-collapse:collapse;margin:0 0 4mm;font-size:8.5pt;line-height:1.45}
+ #printArea table{width:calc(100% - .4mm);border-collapse:collapse;margin:0 0 4mm;font-size:8.5pt;line-height:1.4}
  #printArea caption{text-align:left;font-weight:700;font-size:10.5pt;break-after:avoid}
  #printArea td,#printArea th{border:.2mm solid #777;padding:1mm 1.5mm;text-align:left;vertical-align:top;overflow-wrap:anywhere;color:#111;background:#fff}
  #printArea th{background:#eee}
@@ -369,7 +369,7 @@ main .howtoBox .step .steprow{display:flex;align-items:center;gap:10px;margin:10
 main .howtoBox .step svg{display:block;flex:none}
 main .howtoBox .step svg [stroke]{stroke:var(--accent)}
 main .howtoBox .step svg circle{fill:var(--accent)}
-main .howtoBox .step p{margin:0;line-height:1.55}
+main .howtoBox .step p{margin:0;line-height:1.4}
 
 @media(min-width:641px) and (max-width:899px){
  main .howtoBox{padding:14px}
@@ -482,7 +482,7 @@ html:root body main #profile #pfBox .pfopen{margin-left:auto;border:1px solid va
 html:root body main #profile #pfBox .pfopen::before{content:none}
 html:root body main #profile #pfBox[open] .pfopen{background:var(--accent-dark,#163a6b);color:#fff!important}
 html:root body main #profile #dateGuide{padding-top:12px}
-html:root body main #profile #dateGuide ul{margin:4px 0 0;padding-left:1.2em;font-size:13px;line-height:1.8}
+html:root body main #profile #dateGuide ul{margin:4px 0 0;padding-left:1.2em;font-size:13px;line-height:1.4}
 html:root body main .calgrid .ev u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 /* 年間カレンダーの見出しの右に、日付の出し方のチェック */
 html:root body main .yearhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:24px 0 8px}
@@ -542,14 +542,14 @@ html:root body main #calview .dayfold>summary::-webkit-details-marker{display:no
 html:root body main #calview .dayfold>summary::before{content:none}
 html:root body main #calview .dayfold>summary::after{content:"開く ▼";font-size:13px;white-space:nowrap;color:var(--accent-dark,#163a6b)}
 html:root body main #calview .dayfold[open]>summary::after{content:"閉じる ▲"}
-html:root body main #calview .dayfold ul{margin:0;padding:0 2px 10px;list-style:none;line-height:1.8}
+html:root body main #calview .dayfold ul{margin:0;padding:0 2px 10px;list-style:none;line-height:1.4}
 html:root body main #calview .holrow{margin-top:8px;font-weight:700;font-size:13px}
 html:root body main #calview .noholiday{margin:10px 0 0;font-weight:700;font-size:13px}
 html:root body main #calview .calhead button:disabled{border-style:dashed;cursor:default}
-html:root body main .devnote{margin:12px 0 0;padding:10px 12px;border:2px solid var(--accent-dark,#163a6b);border-radius:6px;background:#fff;color:#14171c;font-size:14px;font-weight:700;line-height:1.7;text-align:left}
+html:root body main .devnote{margin:12px 0 0;padding:10px 12px;border:2px solid var(--accent-dark,#163a6b);border-radius:6px;background:#fff;color:#14171c;font-size:14px;font-weight:700;line-height:1.4;text-align:left}
 html:root body main .devnote .ph{display:inline-block}
 /* 画面の下の欄：同じ話の中は行を詰め、話が変わる所を半行分あける */
-html:root body main footer p{line-height:1.45!important;margin:0 0 11px!important;font-size:15px!important}
+html:root body main footer p{line-height:1.4!important;margin:0 0 11px!important;font-size:15px!important}
 html:root body main footer p:last-child{margin-bottom:0!important}
 html:root body main #profile .pfnote{margin:8px 0 0!important}
 @media(max-width:640px){html:root body main #profile #pfBox .grid select{padding-left:6px!important;padding-right:0!important}}
@@ -567,11 +567,11 @@ html:root body main #yearSeg button span{color:inherit!important;font:inherit!im
 .ev.both i+i{margin-left:2px}
 @media(max-width:640px){.ev.both i+i{margin:1px 0 0}}
 /* 同じ内容は詰めて、変わる所は空ける（日付の見方・カレンダーのマス・項目の目安と補足） */
-html:root body main #profile #dateGuide ul{line-height:1.5}
+html:root body main #profile #dateGuide ul{line-height:1.4}
 html:root body main #profile #dateGuide li+li{margin-top:.5em}
 html:root body main #calview .calgrid .ev{line-height:1.35}
 html:root body main #calview .calgrid .ev+.ev{margin-top:8px;padding-top:8px;border-top:1px solid #9ca3af}
-html:root body main #cal .est{line-height:1.45!important;margin-bottom:.5em}
+html:root body main #cal .est{line-height:1.4!important;margin-bottom:.5em}
 /* 上の3か所は、少し太くする */
 html:root body main #profile #dateGuide li,html:root body main #cal .est+*,html:root body main #calview .calgrid .ev u{font-weight:500!important}
 /* 一覧と説明の印は、マスと同じ見た目。一覧の予定名は一回り小さく */
@@ -582,8 +582,8 @@ html:root body main #calview .calgrid .ev.mk+.ev.mk{margin-top:0;padding-top:0;b
 html:root body main #calview .ev.mk.pub i{border-color:currentColor!important}
 html:root body main #calview .daylist .t{font-weight:500!important}
 /* 「毎月の作業」「翌月の最初」の中も、上の一覧と太さ・字の始まる位置・行間をそろえる */
-html:root body main #calview .daylist .t,html:root body main #calview .dayfold .t{font-weight:500!important;line-height:1.6}
-html:root body main #calview .dayfold ul{padding:0 2px 10px 112px;line-height:1.6}
+html:root body main #calview .daylist .t,html:root body main #calview .dayfold .t{font-weight:500!important;line-height:1.4}
+html:root body main #calview .dayfold ul{padding:0 2px 10px 112px;line-height:1.4}
 
 /* ── 文字をそろえる：書体は1つ、大きさは スマホは 18（見出し）・16（項目名と本文）・14（小さい字）、PCは 20・18・16・14、太さは 700 まで。ページの題の大きさは変えない ── */
 :root{--fs-head:18px;--fs-row:18px;--fs-body:16px;--fs-ui:16px;--fs-small:14px}
@@ -689,7 +689,7 @@ html:root body main #cal .head .due-note{margin-top:10px!important;padding-top:1
 :root:is([data-skin],:not([data-skin])) body main .topsteps li a{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px solid var(--accent-dark,#163a6b);border-radius:10px;padding:10px 4px;text-decoration:none;color:#15171a!important}
 .topsteps small{background:var(--accent-dark,#163a6b);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
 .topsteps svg{width:40px;height:40px;flex:none}
-.topsteps b{font-size:14px;line-height:1.5;text-align:center}
+.topsteps b{font-size:14px;line-height:1.4;text-align:center}
 .topsteps p{margin:10px 0 0;text-align:right;font-size:16px;font-weight:700}
 :root:is([data-skin],:not([data-skin])) body main .topsteps p a{color:var(--accent-dark,#163a6b)!important}
 @media print{.topsteps{display:none!important}}
@@ -701,3 +701,28 @@ html:root:root body main .intro p.devnote.devnote{margin-top:12px!important;marg
 .shot figcaption{font-size:14px;font-weight:700;margin-top:4px;color:#15171a}
 /* 短いページでもスクロールバーの場所を空けて、ページを切り替えても中身の左端をそろえる */
 html{scrollbar-gutter:stable}
+/* 右の追従メニュー。左右に空きがある幅でだけ出す。左の空きは将来の広告用 */
+.sidenav{display:none}
+@media screen and (min-width:1240px){
+.sidenav{display:block;position:fixed;left:calc(50% + 452px);top:64px;width:152px;max-height:calc(100vh - 80px);overflow-y:auto;z-index:5;color:#15171a}
+.sidenav p{margin:0 0 6px;font-size:14px;font-weight:700}
+.sidemonths{background:#fff;border:1px solid var(--accent-dark,#163a6b);border-radius:3px;padding:8px;margin-bottom:12px}
+.sidemonths div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+:root:is([data-skin],:not([data-skin])) body .sidenav button{min-width:0;min-height:0;margin:0;padding:6px 0;border:1px solid var(--accent-dark,#163a6b);border-radius:3px;background:#fff;color:var(--accent-dark,#163a6b)!important;font-family:inherit;font-size:14px!important;font-weight:700;line-height:1.4;cursor:pointer}
+:root:is([data-skin],:not([data-skin])) body .sidenav button:disabled{border-style:dashed;cursor:default;text-decoration:line-through}
+:root:is([data-skin],:not([data-skin])) body .sidenav button[aria-current]{background:var(--accent-dark,#163a6b);color:#fff!important}
+.sidelinks{border-left:2px solid var(--accent-dark,#163a6b)}
+:root:is([data-skin],:not([data-skin])) body .sidenav a{display:block;color:var(--accent-dark,#163a6b)!important;font-size:15px;font-weight:700;line-height:1.4;text-decoration:none}
+:root:is([data-skin],:not([data-skin])) body .sidelinks a{padding:7px 0 7px 10px;margin-left:-2px;border-left:5px solid transparent}
+:root:is([data-skin],:not([data-skin])) body .sidelinks a[aria-current]{border-left-color:var(--accent-dark,#163a6b);background:#fff}
+:root:is([data-skin],:not([data-skin])) body .sidenav .sidetop{margin-top:10px;padding:4px 0}
+}
+/* 追従メニューは、マウスを乗せても文字が消えないようにする */
+@media screen and (min-width:1240px){
+:root:is([data-skin],:not([data-skin])) body .sidenav button:not(:disabled):not([aria-current]):hover{background:#e7eaee;color:var(--accent-dark,#163a6b)!important}
+:root:is([data-skin],:not([data-skin])) body .sidenav button[aria-current]:hover{background:var(--accent-dark,#163a6b);color:#fff!important;filter:none}
+}
+/* 上に固定される絞り込みの帯（高さ約64px）の下に、移った先の見出しが隠れないようにする */
+@media screen and (min-width:1240px){.group-head,#calBox,#addTask,#outTitle,#sources,#faq{scroll-margin-top:72px}}
+/* 行間は1.4にそろえる。「要確認」の札は共通の見た目の指定が残るので、ここで上書きする */
+html:root:root body main .tag.check{line-height:1.4!important}
