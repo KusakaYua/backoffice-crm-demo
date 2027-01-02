@@ -728,7 +728,7 @@ html{scrollbar-gutter:stable}
 html:root:root body main .tag.check{line-height:1.4!important}
 /* バックアップのお知らせ：出さない選択と、再表示 */
 #backupBar{flex-wrap:wrap}
-#backupBar label.nomore{flex-basis:100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:32px;margin:0;font-size:14px!important;font-weight:700;color:#15171a!important;cursor:pointer}
+#backupBar label.nomore{flex-basis:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:32px;margin:0;font-size:14px!important;font-weight:700;color:#15171a!important;cursor:pointer}
 #backupBar label.nomore input,.remind input{width:20px;height:20px;margin:0;flex:none}
 #backupBar[hidden]{display:none}
 .remind{grid-column:1/-1;flex-basis:100%;width:100%;display:flex!important;align-items:center;gap:8px;margin:10px 0 0;font-weight:700;color:#15171a!important;cursor:pointer}
