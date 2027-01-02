@@ -1,12 +1,12 @@
 /* きせかえ：元の見た目 */
 /* R: きせかえ「オリジナル」。2026-12-16 版（publish-ready.css）の色と形を、今の画面の部品に当てはめる */
 :root[data-skin="original"]{--accent:#234;--ink2:#111;--bg:#f6f4ef;--group:transparent;--tint:#faf8f3;--card:#fff;--line:#ddd;--c-keiri:#2f6f5e;--c-roumu:#7a5aa6;--c-soumu:#b06a2c}
-:root[data-skin="original"] body{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;background:#f6f4ef;color:#111;line-height:1.55}
+:root[data-skin="original"] body{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;background:#f6f4ef;color:#111;line-height:1.4}
 :root[data-skin="original"] main{max-width:880px;padding-top:32px}
 :root[data-skin="original"] h1,:root[data-skin="original"] .intro h1,:root[data-skin="original"] .titlerow h1{color:#111}
-:root[data-skin="original"] h2{margin-top:48px;line-height:1.45;border-left:0;padding-left:0}
+:root[data-skin="original"] h2{margin-top:48px;line-height:1.4;border-left:0;padding-left:0}
 :root[data-skin="original"] .intro{background:none;padding:0;font-family:inherit}
-:root[data-skin="original"] .intro .lead{line-height:1.6;color:#111;max-width:42em}
+:root[data-skin="original"] .intro .lead{line-height:1.4;color:#111;max-width:42em}
 :root[data-skin="original"] .card,:root[data-skin="original"] main>.card:first-of-type{background:#fff;border:0;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 1px 6px #0001}
 :root[data-skin="original"] .card.consult{border:2px solid #234}
 :root[data-skin="original"] .must{border-radius:14px}
@@ -41,8 +41,8 @@
 :root[data-skin="original"] .head{padding:13px 6px;color:#111}
 :root[data-skin="original"] .grow{padding-left:0;min-height:0}
 :root[data-skin="original"] .grow>.box{position:static;display:inline-flex;flex-direction:row;align-items:center;gap:4px;width:auto;margin-right:4px;vertical-align:1px}
-:root[data-skin="original"] .box>.tag{display:inline-block;width:auto;min-width:44px;border-radius:999px;font-size:12px;line-height:1.6;padding:1px 9px;align-self:center}
-:root[data-skin="original"] .box>.daychip,:root[data-skin="original"] .box>.daychip.empty{display:inline-block;width:64px;height:auto;border:1px solid #c9c2b2;background:#faf8f3;color:#111;border-radius:999px;line-height:1.6;padding:1px 7px;text-align:center}
+:root[data-skin="original"] .box>.tag{display:inline-block;width:auto;min-width:44px;border-radius:999px;font-size:12px;line-height:1.4;padding:1px 9px;align-self:center}
+:root[data-skin="original"] .box>.daychip,:root[data-skin="original"] .box>.daychip.empty{display:inline-block;width:64px;height:auto;border:1px solid #c9c2b2;background:#faf8f3;color:#111;border-radius:999px;line-height:1.4;padding:1px 7px;text-align:center}
 :root[data-skin="original"] .box>.daychip.empty{border-color:transparent;background:transparent;color:transparent!important;white-space:nowrap;overflow:hidden;padding:1px 0}
 :root[data-skin="original"] .box>.daychip.mine{background:var(--own-bg);color:var(--own-ink);border-color:var(--own-line);box-shadow:none}
 :root[data-skin="original"] .children{background:#faf8f3;margin:0 0 12px 8px;padding:10px 12px;border-radius:10px;border-top:0}
@@ -58,7 +58,7 @@
   :root[data-skin="original"] .grow>.box{width:auto}
   :root[data-skin="original"] .box>.daychip,:root[data-skin="original"] .box>.daychip.empty{width:56px;height:auto;padding:1px 5px}
   :root[data-skin="original"] .box>.tag{font-size:12px;min-width:0;padding:1px 8px}
-  :root[data-skin="original"] .head{line-height:1.6;padding:11px 2px}
+  :root[data-skin="original"] .head{line-height:1.4;padding:11px 2px}
   :root[data-skin="original"] .children{margin-left:0}
   :root[data-skin="original"] #filters{position:static}
  }
