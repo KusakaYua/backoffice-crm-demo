@@ -701,3 +701,26 @@ html:root:root body main .intro p.devnote.devnote{margin-top:12px!important;marg
 .shot figcaption{font-size:14px;font-weight:700;margin-top:4px;color:#15171a}
 /* 短いページでもスクロールバーの場所を空けて、ページを切り替えても中身の左端をそろえる */
 html{scrollbar-gutter:stable}
+/* 右の追従メニュー。左右に空きがある幅でだけ出す。左の空きは将来の広告用 */
+.sidenav{display:none}
+@media screen and (min-width:1240px){
+.sidenav{display:block;position:fixed;left:calc(50% + 452px);top:64px;width:152px;max-height:calc(100vh - 80px);overflow-y:auto;z-index:5;color:#15171a}
+.sidenav p{margin:0 0 6px;font-size:14px;font-weight:700}
+.sidemonths{background:#fff;border:1px solid var(--accent-dark,#163a6b);border-radius:3px;padding:8px;margin-bottom:12px}
+.sidemonths div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+:root:is([data-skin],:not([data-skin])) body .sidenav button{min-width:0;min-height:0;margin:0;padding:6px 0;border:1px solid var(--accent-dark,#163a6b);border-radius:3px;background:#fff;color:var(--accent-dark,#163a6b)!important;font-family:inherit;font-size:14px!important;font-weight:700;line-height:1.4;cursor:pointer}
+:root:is([data-skin],:not([data-skin])) body .sidenav button:disabled{border-style:dashed;cursor:default;text-decoration:line-through}
+:root:is([data-skin],:not([data-skin])) body .sidenav button[aria-current]{background:var(--accent-dark,#163a6b);color:#fff!important}
+.sidelinks{border-left:2px solid var(--accent-dark,#163a6b)}
+:root:is([data-skin],:not([data-skin])) body .sidenav a{display:block;color:var(--accent-dark,#163a6b)!important;font-size:15px;font-weight:700;line-height:1.4;text-decoration:none}
+:root:is([data-skin],:not([data-skin])) body .sidelinks a{padding:7px 0 7px 10px;margin-left:-2px;border-left:5px solid transparent}
+:root:is([data-skin],:not([data-skin])) body .sidelinks a[aria-current]{border-left-color:var(--accent-dark,#163a6b);background:#fff}
+:root:is([data-skin],:not([data-skin])) body .sidenav .sidetop{margin-top:10px;padding:4px 0}
+}
+/* 追従メニューは、マウスを乗せても文字が消えないようにする */
+@media screen and (min-width:1240px){
+:root:is([data-skin],:not([data-skin])) body .sidenav button:not(:disabled):not([aria-current]):hover{background:#e7eaee;color:var(--accent-dark,#163a6b)!important}
+:root:is([data-skin],:not([data-skin])) body .sidenav button[aria-current]:hover{background:var(--accent-dark,#163a6b);color:#fff!important;filter:none}
+}
+/* 上に固定される絞り込みの帯（高さ約64px）の下に、移った先の見出しが隠れないようにする */
+@media screen and (min-width:1240px){.group-head,#calBox,#addTask,#outTitle,#sources,#faq{scroll-margin-top:72px}}

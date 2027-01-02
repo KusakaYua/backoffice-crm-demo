@@ -149,7 +149,7 @@ async function copyFeedback(){
 <p style="margin:10px 0 0"><a href="evidence.html">期限の根拠を見る</a></p>
 </div>
 
-<h2>よくある質問</h2>
+<h2 id="faq">よくある質問</h2>
 <div class="card">
 <details><summary>入力した内容はどこに保存されますか？</summary><p>このブラウザ内（localStorage）に保存され、サーバーには送られません。パソコンやブラウザを変えると移らないので、バックアップ出力（JSON）を保管してください。</p></details>
 <details><summary>期限はそのまま使えますか？</summary><p>一般形の一覧です。決算月・従業員数・自治体・特例の有無で変わるため、自社の条件に合わせて社内作業日を入れてください。個別の税務・労務判断は税理士・社労士へ確認してください。</p></details>
@@ -1020,4 +1020,36 @@ renderYearBar();
 </script><script>
 document.getElementById('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;window.barMode=b.dataset.m;document.querySelectorAll('#seg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});renderYearBar()};
 document.querySelector('#seg .on').setAttribute('aria-pressed','true');
-</script><script>document.getElementById('barMax').onchange=e=>{window.chartLimit=Number(e.target.value);renderYearBar()};document.getElementById('barMax').value='10';</script></body></html>
+</script><script>document.getElementById('barMax').onchange=e=>{window.chartLimit=Number(e.target.value);renderYearBar()};document.getElementById('barMax').value='10';</script><nav class="sidenav" aria-label="このページの中">
+<div class="sidemonths"><p>月へ移る</p><div><button type="button" data-month="1月">1月</button><button type="button" data-month="2月">2月</button><button type="button" data-month="3月">3月</button><button type="button" data-month="4月">4月</button><button type="button" data-month="5月">5月</button><button type="button" data-month="6月">6月</button><button type="button" data-month="7月">7月</button><button type="button" data-month="8月">8月</button><button type="button" data-month="9月">9月</button><button type="button" data-month="10月">10月</button><button type="button" data-month="11月">11月</button><button type="button" data-month="12月">12月</button></div></div>
+<div class="sidelinks"><a href="#yearbar">月ごとの数</a><a href="#yearTitle">期限の一覧</a><a href="#calBox">カレンダー</a><a href="#addTask">タスクを追加</a><a href="#outTitle">書き出し・保存</a><a href="#sources">公式の情報源</a><a href="#faq">よくある質問</a></div>
+<a class="sidetop" href="#">↑ 一番上へ</a>
+</nav>
+<script>
+/* 右の追従メニュー：月はjumpMonthで移り、今見ている場所を濃くする */
+(function(){
+ const nav=document.querySelector('.sidenav');if(!nav)return;
+ const buttons=[...nav.querySelectorAll('[data-month]')],links=[...nav.querySelectorAll('.sidelinks a')];
+ const heads=()=>[...document.querySelectorAll('.group-head')];
+ const top=e=>e.getBoundingClientRect().top;
+ const mark=(e,on)=>{if(on)e.setAttribute('aria-current','true');else e.removeAttribute('aria-current')};
+ function update(){
+  const line=140,end=innerHeight+scrollY>=document.documentElement.scrollHeight-2;
+  const targets=links.map(a=>[a,document.getElementById(a.hash.slice(1))]).filter(x=>x[1]&&x[1].getClientRects().length).sort((x,y)=>top(x[1])-top(y[1]));
+  const passed=targets.filter(x=>top(x[1])<=line),cal=document.getElementById('calBox');
+  let now=end?targets[targets.length-1]:passed[passed.length-1];
+  const all=heads(),seen=all.filter(h=>top(h)<=line).pop();
+  /* 月ごとの一覧はカレンダーの下にあるので、そこでは「期限の一覧」を濃くする */
+  if(seen&&now&&now[1]===cal&&cal.getBoundingClientRect().bottom<=line)now=targets.find(x=>x[0].hash==='#yearTitle');
+  links.forEach(a=>mark(a,!!now&&now[0]===a));
+  const inList=!!now&&(now[0].hash==='#yearTitle'||now[0].hash==='#calBox');
+  buttons.forEach(b=>{const m=b.dataset.month;b.disabled=!all.some(h=>h.textContent.trim().startsWith(m));mark(b,inList&&!!seen&&seen.textContent.trim().startsWith(m))});
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>jumpMonth(b.dataset.month)));
+ nav.querySelector('.sidetop').addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})});
+ addEventListener('scroll',update,{passive:true});addEventListener('resize',update);
+ new MutationObserver(update).observe(document.querySelector('main'),{childList:true,subtree:true});
+ update();
+})();
+</script>
+</body></html>
